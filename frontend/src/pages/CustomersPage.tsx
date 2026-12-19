@@ -291,12 +291,12 @@ export default function CustomersPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={() => refetch()}
             disabled={isRefetching}
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-[#E5EAF1] bg-white text-[#667085] hover:text-[#152238] hover:bg-slate-50 transition-colors shadow-2xs"
+            className="btn-tactile-ghost flex items-center gap-1.5 h-11 px-3.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-700 hover:text-slate-900 hover:bg-slate-50 cursor-pointer"
             title="Refresh customer data"
           >
             <RefreshCw size={14} className={isRefetching ? 'animate-spin text-[#0052FF]' : ''} />
@@ -306,78 +306,80 @@ export default function CustomersPage() {
           <button
             type="button"
             onClick={() => setIsAddModalOpen(true)}
-            className="flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl bg-[#0052FF] text-white hover:bg-blue-600 shadow-md shadow-blue-600/20 active:scale-95 transition-all"
+            className="btn-tactile-primary flex items-center gap-2 h-11 px-4 text-sm font-semibold rounded-xl bg-[#0052FF] text-white hover:bg-[#0047E0] cursor-pointer"
           >
-            <UserPlus size={15} />
-            <span>+ Add Customer</span>
+            <UserPlus size={16} />
+            <span>Add Customer</span>
           </button>
         </div>
       </div>
 
       {/* Metric Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-white rounded-2xl border border-[#E5EAF1] p-4 sm:p-5 shadow-xs">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#667085]">Total Customers</span>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-card">
+          <div className="flex items-center justify-between mb-2.5">
+            <span className="text-xs font-semibold text-slate-600">Total Customers</span>
             <Users size={16} className="text-[#0052FF]" />
           </div>
-          <div className="text-2xl sm:text-3xl font-black text-[#152238]">
+          <div className="text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">
             {stats.total_customers}
           </div>
-          <p className="text-[11px] text-[#667085] mt-1">Across online and direct store</p>
+          <p className="text-xs text-slate-500 mt-1">Across online and direct store</p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-[#E5EAF1] p-4 sm:p-5 shadow-xs">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Signed Up Accounts</span>
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-card">
+          <div className="flex items-center justify-between mb-2.5">
+            <span className="text-xs font-semibold text-emerald-800">Signed Up Accounts</span>
             <UserCheck size={16} className="text-emerald-600" />
           </div>
-          <div className="text-2xl sm:text-3xl font-black text-emerald-600">
+          <div className="text-2xl sm:text-3xl font-bold text-emerald-700 tabular-nums">
             {stats.registered_accounts}
           </div>
-          <p className="text-[11px] text-[#667085] mt-1">Registered password accounts</p>
+          <p className="text-xs text-slate-500 mt-1">Registered password accounts</p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-[#E5EAF1] p-4 sm:p-5 shadow-xs">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-purple-700">Repeat Buyers</span>
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-card">
+          <div className="flex items-center justify-between mb-2.5">
+            <span className="text-xs font-semibold text-slate-600">Repeat Buyers</span>
             <ShoppingBag size={16} className="text-[#0052FF]" />
           </div>
-          <div className="text-2xl sm:text-3xl font-black text-[#0052FF]">
+          <div className="text-2xl sm:text-3xl font-bold text-[#0052FF] tabular-nums">
             {stats.repeat_buyers}
           </div>
-          <p className="text-[11px] text-[#667085] mt-1">Placed 2+ verified orders</p>
+          <p className="text-xs text-slate-500 mt-1">Placed 2+ verified orders</p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-[#E5EAF1] p-4 sm:p-5 shadow-xs">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700">Lifetime Value</span>
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-card">
+          <div className="flex items-center justify-between mb-2.5">
+            <span className="text-xs font-semibold text-slate-600">Lifetime Value</span>
             <IndianRupee size={16} className="text-amber-600" />
           </div>
-          <div className="text-2xl sm:text-3xl font-black text-[#152238] tabular-nums">
+          <div className="text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">
             ₹{stats.total_revenue.toLocaleString('en-IN')}
           </div>
-          <p className="text-[11px] text-[#667085] mt-1">Total revenue generated</p>
+          <p className="text-xs text-slate-500 mt-1">Total revenue generated</p>
         </div>
       </div>
 
-      {/* Customer Segments Navigation Bar */}
-      <div className="bg-white rounded-2xl border border-[#E5EAF1] p-3 sm:p-4 shadow-xs space-y-3">
+      {/* Customer Segments Navigation Bar (nav-rule.md compliant) */}
+      <div className="bg-white rounded-2xl border border-slate-200/90 p-3 sm:p-4 shadow-card space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           {/* Segment Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+          <div role="tablist" aria-label="Customer segments" className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80 overflow-x-auto no-scrollbar max-w-full">
             <button
               type="button"
+              role="tab"
+              aria-selected={selectedSegmentId === 'all'}
               onClick={() => setSelectedSegmentId('all')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer ${
                 selectedSegmentId === 'all'
-                  ? 'bg-[#152238] text-white shadow-xs'
-                  : 'bg-slate-100 text-[#667085] hover:text-[#152238] hover:bg-slate-200'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
               }`}
             >
               <span>All Customers</span>
-              <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
-                selectedSegmentId === 'all' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
+              <span className={`text-xs px-1.5 py-0.5 rounded-md tabular-nums ${
+                selectedSegmentId === 'all' ? 'bg-[#EFF6FF] text-[#0052FF]' : 'bg-slate-200/80 text-slate-600'
               }`}>
                 {customersList.length}
               </span>
@@ -397,17 +399,19 @@ export default function CustomersPage() {
                 <button
                   key={seg.id}
                   type="button"
+                  role="tab"
+                  aria-selected={isSelected}
                   onClick={() => setSelectedSegmentId(seg.id)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer ${
                     isSelected
-                      ? 'bg-[#0052FF] text-white shadow-xs'
-                      : 'bg-blue-50/70 text-[#0052FF] hover:bg-blue-100/80 border border-blue-100'
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
                   }`}
                 >
                   <Layers size={13} />
                   <span>{seg.name}</span>
-                  <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
-                    isSelected ? 'bg-white/20 text-white' : 'bg-blue-200/60 text-[#0052FF]'
+                  <span className={`text-xs px-1.5 py-0.5 rounded-md tabular-nums ${
+                    isSelected ? 'bg-[#EFF6FF] text-[#0052FF]' : 'bg-slate-200/80 text-slate-600'
                   }`}>
                     {matchCount}
                   </span>
@@ -424,7 +428,7 @@ export default function CustomersPage() {
                 setSegmentInitialTemplate(null);
                 setIsSegmentModalOpen(true);
               }}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-[#0052FF] border border-blue-200 hover:bg-blue-50 transition-all shadow-2xs"
+              className="btn-tactile-ghost flex items-center gap-1.5 h-10 px-3.5 rounded-xl text-xs font-semibold bg-white text-[#0052FF] border border-blue-200 hover:bg-blue-50 cursor-pointer"
             >
               <Plus size={14} />
               <span>Create segment</span>
@@ -469,7 +473,7 @@ export default function CustomersPage() {
 
       {/* Customer Segment Educational Guide */}
       {showSegmentGuide && (
-        <div className="bg-gradient-to-r from-blue-50/80 via-indigo-50/50 to-white rounded-2xl border border-blue-100/80 p-4 sm:p-5 text-xs text-slate-700 space-y-3 relative shadow-2xs">
+        <div className="bg-gradient-to-r from-blue-50/80 via-blue-50/50 to-white rounded-2xl border border-blue-100/80 p-4 sm:p-5 text-xs text-slate-700 space-y-3 relative shadow-2xs">
           <button
             type="button"
             onClick={() => setShowSegmentGuide(false)}

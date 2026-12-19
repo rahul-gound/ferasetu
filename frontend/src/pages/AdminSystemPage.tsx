@@ -138,7 +138,7 @@ function HealthTab({ stats, loading }: any) {
         <StatusCard 
           label="AI Engine (Fera AI)" 
           status="online" 
-          icon={<Bot className="text-purple-500" />}
+          icon={<Bot className="text-blue-500" />}
           detail="v1.0 / Complex Models"
         />
         <a href="/admin/security" className="block hover:opacity-95 transition-opacity">

@@ -38,34 +38,28 @@ export default function CompareIndexPage() {
             <span className="text-slate-900 font-semibold">Compare Platforms</span>
           </nav>
 
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-xs font-semibold text-blue-700 mb-5">
-            <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
-            <span>Factual, Zero-Slop Architecture &amp; Fee Matrix</span>
-          </div>
-
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.15] max-w-3xl mb-6">
-            Compare FeraSetu Against Legacy E-Commerce Platforms
+          <h1 className="font-display text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#091124] tracking-[-0.03em] leading-[1.1] max-w-3xl mb-5">
+            Compare FeraSetu against legacy e-commerce platforms
           </h1>
 
-          <p className="text-lg md:text-xl text-slate-600 leading-relaxed max-w-2xl mb-8">
-            See how sovereign B2B commerce infrastructure with 0% platform commission, direct payment
-            settlements, and Cloudflare edge performance stacks up against legacy competitors.
+          <p className="text-lg text-[#334155] leading-relaxed max-w-2xl mb-8">
+            See how 0% platform commission, direct payment settlements, and Cloudflare edge performance stack up side by side.
           </p>
 
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => register()}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#0052FF] text-white font-semibold text-sm shadow-sm hover:bg-[#0045d8] transition-all cursor-pointer"
+              className="btn-tactile inline-flex min-h-[48px] items-center justify-center gap-2 px-6 rounded-2xl bg-[#EA580C] text-white font-semibold text-sm shadow-orange-btn hover:bg-[#C2410C] cursor-pointer"
             >
-              <span>Launch Store for ₹0</span>
+              <span>Open free store</span>
               <ArrowRight size={16} />
             </button>
             <Link
               to="/pricing"
-              className="inline-flex items-center justify-center px-5 py-3.5 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold text-sm hover:bg-slate-50 transition-colors"
+              className="inline-flex min-h-[48px] items-center justify-center px-5 rounded-2xl border border-[#D5DCE8] bg-white text-[#091124] font-semibold text-sm hover:bg-[#F7F9FC] transition-colors"
             >
-              View Pricing
+              View pricing
             </Link>
           </div>
         </div>

@@ -429,7 +429,7 @@ export default function WebsiteBuilderPage() {
             </button>
           )}
 
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center font-black text-sm shadow-xs shadow-blue-500/25 flex-shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-blue-600 text-white flex items-center justify-center font-black text-sm shadow-xs shadow-blue-500/25 flex-shrink-0">
             FS
           </div>
 

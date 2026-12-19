@@ -393,7 +393,7 @@ export default function ShopifyAlternativeIndia() {
       </section>
 
       {/* Final CTA */}
-      <section className="py-16 bg-gradient-to-r from-blue-600 to-indigo-900 text-white text-center">
+      <section className="py-16 bg-gradient-to-r from-blue-600 to-blue-900 text-white text-center">
         <div className="max-w-[800px] mx-auto px-4 sm:px-6">
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight mb-4">
             Mehenge Subscriptions Chhodiye, FeraSetu Par Shuru Karein

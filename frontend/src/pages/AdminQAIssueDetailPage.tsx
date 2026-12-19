@@ -181,20 +181,20 @@ export default function AdminQAIssueDetailPage() {
             </div>
 
             {/* Hypothesis Box */}
-            <div className="p-4 rounded-xl bg-indigo-50/60 border border-indigo-100 space-y-2">
-              <div className="text-xs font-bold text-indigo-900 uppercase tracking-wider flex items-center gap-1.5">
-                <Info size={14} className="text-indigo-600" /> Diagnostic Hypothesis & Subsystem
+            <div className="p-4 rounded-xl bg-blue-50/60 border border-blue-100 space-y-2">
+              <div className="text-xs font-bold text-blue-900 uppercase tracking-wider flex items-center gap-1.5">
+                <Info size={14} className="text-blue-600" /> Diagnostic Hypothesis & Subsystem
               </div>
-              <div className="text-xs text-indigo-950 font-medium leading-relaxed">
-                <strong>Likely Subsystem:</strong> <span className="font-mono text-indigo-800">{issue?.likely_subsystem || 'Application Logic'}</span>
+              <div className="text-xs text-blue-950 font-medium leading-relaxed">
+                <strong>Likely Subsystem:</strong> <span className="font-mono text-blue-800">{issue?.likely_subsystem || 'Application Logic'}</span>
               </div>
               {issue?.likely_cause && (
-                <div className="text-xs text-indigo-900 leading-relaxed">
+                <div className="text-xs text-blue-900 leading-relaxed">
                   <strong>Hypothesis:</strong> {issue.likely_cause}
                 </div>
               )}
               {issue?.suggested_investigation && (
-                <div className="text-xs text-indigo-800 bg-white/80 p-2.5 rounded-lg border border-indigo-200 mt-2">
+                <div className="text-xs text-blue-800 bg-white/80 p-2.5 rounded-lg border border-blue-200 mt-2">
                   <strong>Suggested Fix:</strong> {issue.suggested_investigation}
                 </div>
               )}

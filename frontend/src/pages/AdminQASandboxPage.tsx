@@ -62,7 +62,7 @@ export default function AdminQASandboxPage() {
         {/* Sandbox Header */}
         <div className="bg-[#111827] text-white p-6 sm:p-8 rounded-2xl shadow-xl border border-slate-800">
           <div className="flex items-center gap-3 mb-2">
-            <div className="p-2.5 bg-purple-500 text-white rounded-xl shadow-lg shadow-purple-500/20">
+            <div className="p-2.5 bg-blue-500 text-white rounded-xl shadow-lg shadow-blue-500/20">
               <Sparkles size={24} />
             </div>
             <div>

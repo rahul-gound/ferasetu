@@ -52,13 +52,13 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   ) || navItems[0];
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#F4F7FE] font-sans antialiased">
+    <div className="flex h-screen overflow-hidden bg-[#F7F9FC] font-sans antialiased">
       <SEO title="FeraSetu Admin" noindex />
 
       {/* Sidebar Overlay for Mobile Viewports */}
       {sidebarOpen && (
         <div 
-          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs lg:hidden transition-opacity" 
+          className="fixed inset-0 z-40 bg-[#091124]/60 backdrop-blur-xs lg:hidden transition-opacity" 
           onClick={() => setSidebarOpen(false)}
           aria-hidden="true"
         />
@@ -67,21 +67,21 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       {/* Persistent Left Sidebar: Position fixed/pinned on desktop, independent scroll for items */}
       <aside 
         className={`
-          fixed inset-y-0 left-0 z-50 w-72 bg-[#111827] text-white flex flex-col h-screen
+          fixed inset-y-0 left-0 z-50 w-72 bg-[#091124] text-white flex flex-col h-screen
           transition-transform duration-300 ease-in-out shadow-2xl lg:shadow-none
           ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:static lg:translate-x-0 lg:shrink-0
         `}
       >
         <div className="flex flex-col h-full min-h-0">
           {/* Brand header - pinned at top */}
-          <div className="p-6 sm:p-7 border-b border-white/5 shrink-0">
+          <div className="p-6 sm:p-7 border-b border-white/10 shrink-0">
             <div className="flex items-center gap-3.5">
-              <div className="flex items-center justify-center w-10 h-10 font-black rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 shadow-lg shadow-orange-500/20 text-white shrink-0">
+              <div className="flex items-center justify-center w-10 h-10 font-black rounded-xl bg-[#EA580C] text-white shrink-0">
                 F
               </div>
               <div className="min-w-0">
-                <div className="text-base font-black tracking-tight text-white truncate">FeraSetu CEO</div>
-                <div className="text-[10px] uppercase tracking-widest text-orange-500 font-bold opacity-90">Command Center</div>
+                <div className="font-display text-base font-bold tracking-tight text-white truncate">FeraSetu Admin</div>
+                <div className="text-xs text-[#FB923C] font-medium">Operations Console</div>
               </div>
             </div>
           </div>
@@ -115,7 +115,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
           {/* Sidebar Footer - pinned at bottom of sidebar */}
           <div className="p-5 mt-auto border-t border-white/5 bg-slate-900/50 shrink-0">
-            <div className="p-3.5 mb-3 rounded-xl bg-gradient-to-br from-blue-600/10 to-purple-600/10 border border-blue-500/20">
+            <div className="p-3.5 mb-3 rounded-xl bg-gradient-to-br from-blue-600/10 to-blue-600/10 border border-blue-500/20">
               <div className="flex items-center gap-2 mb-1.5 text-blue-400">
                 <Zap size={15} fill="currentColor" className="shrink-0" />
                 <span className="text-[11px] font-bold uppercase tracking-wider">System Health</span>

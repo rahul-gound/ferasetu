@@ -302,7 +302,7 @@ export default function AdminAICreditsPage() {
             value={summary.totalCreditsPurchased?.toLocaleString() || '0'}
             subtext={`₹${(summary.totalPurchaseRevenue || 0).toLocaleString()} extra pack revenue`}
             badge={`${summary.purchaseCount} packs`}
-            icon={<CreditCard className="text-purple-500" size={20} />}
+            icon={<CreditCard className="text-blue-500" size={20} />}
             color="purple"
           />
         </div>
@@ -347,8 +347,8 @@ export default function AdminAICreditsPage() {
               title="Customer Storefront AI"
               description="Shopper product search, conversational shopping cart recommendations"
               costNote="2 credits per shopper query"
-              icon={<MessageSquare size={20} className="text-purple-600" />}
-              bgClass="bg-purple-50/60 border-purple-100"
+              icon={<MessageSquare size={20} className="text-blue-600" />}
+              bgClass="bg-blue-50/60 border-blue-100"
               usageItem={usageByType.find(u => u.usage_type === 'customer_assistant')}
               totalCredits={summary.totalCreditsUsed}
             />
@@ -387,7 +387,7 @@ export default function AdminAICreditsPage() {
               onClick={() => setActiveTab('purchases')}
               className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
                 activeTab === 'purchases'
-                  ? 'bg-white text-purple-600 shadow-xs'
+                  ? 'bg-white text-blue-600 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -539,7 +539,7 @@ export default function AdminAICreditsPage() {
                               shopkeeper.plan === 'pro'
                                 ? 'bg-amber-100 text-amber-900 border border-amber-300'
                                 : shopkeeper.plan === 'business'
-                                ? 'bg-purple-100 text-purple-900 border border-purple-300'
+                                ? 'bg-blue-100 text-blue-900 border border-blue-300'
                                 : shopkeeper.plan === 'starter'
                                 ? 'bg-blue-100 text-blue-900 border border-blue-300'
                                 : 'bg-slate-100 text-slate-700 border border-slate-200'
@@ -701,7 +701,7 @@ export default function AdminAICreditsPage() {
                             log.usage_type === 'website_ai'
                               ? 'bg-orange-100 text-orange-800'
                               : log.usage_type === 'customer_assistant'
-                              ? 'bg-purple-100 text-purple-800'
+                              ? 'bg-blue-100 text-blue-800'
                               : 'bg-blue-100 text-blue-800'
                           }`}>
                             {getUsageTypeName(log.usage_type)}
@@ -741,7 +741,7 @@ export default function AdminAICreditsPage() {
                 <h3 className="text-base font-black text-slate-900">Credit Pack Purchases</h3>
                 <p className="text-xs text-slate-500 font-medium">Extra AI credit packs purchased by shopkeepers via Cashfree</p>
               </div>
-              <span className="text-xs font-bold text-purple-700 bg-purple-50 px-3 py-1 rounded-full tabular-nums">
+              <span className="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1 rounded-full tabular-nums">
                 ₹{(summary.totalPurchaseRevenue || 0).toLocaleString()} Total Earned
               </span>
             </div>
@@ -970,7 +970,7 @@ function KpiMetricCard({ title, value, subtext, badge, icon, color }: any) {
     orange: 'bg-orange-50 text-orange-600',
     blue: 'bg-blue-50 text-blue-600',
     emerald: 'bg-emerald-50 text-emerald-600',
-    purple: 'bg-purple-50 text-purple-600',
+    purple: 'bg-blue-50 text-blue-600',
   };
 
   return (

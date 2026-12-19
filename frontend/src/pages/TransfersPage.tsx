@@ -159,13 +159,13 @@ export default function TransfersPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="p-1.5 rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-100">
+            <span className="p-1.5 rounded-lg bg-blue-50 text-blue-600 border border-blue-100">
               <Truck size={18} />
             </span>
             <h1 className="text-xl sm:text-2xl font-black text-[#152238] tracking-tight">
               Inventory Transfers
             </h1>
-            <span className="px-2 py-0.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-[10px] font-black uppercase tracking-wider shadow-2xs">
+            <span className="px-2 py-0.5 rounded-full bg-gradient-to-r from-blue-600 to-blue-600 text-white text-[10px] font-black uppercase tracking-wider shadow-2xs">
               BETA
             </span>
           </div>
@@ -181,14 +181,14 @@ export default function TransfersPage() {
             disabled={isRefetching}
             className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-[#E5EAF1] bg-white text-[#667085] hover:text-[#152238] hover:bg-slate-50 transition-colors shadow-2xs"
           >
-            <RefreshCw size={14} className={isRefetching ? 'animate-spin text-indigo-600' : ''} />
+            <RefreshCw size={14} className={isRefetching ? 'animate-spin text-blue-600' : ''} />
             <span className="hidden sm:inline">Refresh</span>
           </button>
 
           <button
             type="button"
             onClick={() => navigate('/transfers/new')}
-            className="flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 shadow-md shadow-indigo-600/20 active:scale-95 transition-all"
+            className="flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl bg-blue-600 text-white hover:bg-blue-700 shadow-md shadow-blue-600/20 active:scale-95 transition-all"
           >
             <Plus size={15} />
             <span>+ Create transfer</span>
@@ -241,7 +241,7 @@ export default function TransfersPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search transfer number, reference, or warehouse..."
-            className="w-full pl-9 pr-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-[#E5EAF1] bg-[#F6F8FC] focus:bg-white focus:outline-none focus:border-indigo-600 transition-all"
+            className="w-full pl-9 pr-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-[#E5EAF1] bg-[#F6F8FC] focus:bg-white focus:outline-none focus:border-blue-600 transition-all"
           />
         </div>
 
@@ -276,12 +276,12 @@ export default function TransfersPage() {
       <div className="bg-white rounded-2xl border border-[#E5EAF1] shadow-xs overflow-hidden">
         {isLoading ? (
           <div className="p-12 text-center">
-            <div className="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+            <div className="w-8 h-8 border-3 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
             <p className="text-xs text-slate-500">Loading transfers…</p>
           </div>
         ) : filteredTransfers.length === 0 ? (
           <div className="p-12 text-center max-w-sm mx-auto">
-            <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3 font-bold text-xl">
+            <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3 font-bold text-xl">
               <Truck size={24} />
             </div>
             <h3 className="text-base font-bold text-slate-900 mb-1">No transfers found</h3>
@@ -293,7 +293,7 @@ export default function TransfersPage() {
             <button
               type="button"
               onClick={() => navigate('/transfers/new')}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl shadow-sm hover:bg-indigo-700"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl shadow-sm hover:bg-blue-700"
             >
               <Plus size={14} /> Create First Transfer
             </button>

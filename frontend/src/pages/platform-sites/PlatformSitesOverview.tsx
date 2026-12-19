@@ -168,7 +168,7 @@ export default function PlatformSitesOverview() {
         <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-2xs hover:border-slate-300 transition-colors">
           <div className="flex items-center justify-between text-slate-500 mb-2">
             <span className="text-xs font-semibold uppercase tracking-wider">Reserved Hostnames</span>
-            <Activity size={18} className="text-indigo-600" />
+            <Activity size={18} className="text-blue-600" />
           </div>
           <div className="text-2xl font-bold text-slate-900 tracking-tight">
             {stats.totalSites}

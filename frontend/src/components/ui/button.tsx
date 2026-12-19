@@ -4,33 +4,36 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition-all duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052FF]/40 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none cursor-pointer",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap font-semibold transition-all duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052FF]/45 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none cursor-pointer",
   {
     variants: {
       variant: {
         default:
-          "border-t border-white/20 bg-[#0052FF] text-white shadow-[0_4px_0_0_#003BB5,0_8px_18px_rgba(0,82,255,0.35)] hover:bg-[#0047E0] hover:shadow-[0_5px_0_0_#003BB5,0_12px_22px_rgba(0,82,255,0.45)] hover:-translate-y-0.5 active:bg-[#003BB5] active:translate-y-1 active:shadow-[0_0px_0_0_#003BB5,inset_0_3px_6px_rgba(0,0,0,0.3)]",
+          "bg-[#0052FF] text-white shadow-[0_2px_4px_rgba(0,82,255,0.20),0_1px_2px_rgba(9,17,36,0.08)] hover:bg-[#0042D6] hover:shadow-[0_8px_20px_-4px_rgba(0,82,255,0.32),0_2px_6px_rgba(9,17,36,0.08)] hover:-translate-y-0.5 active:bg-[#0033A8] active:translate-y-[1.5px] active:scale-[0.985] active:shadow-[inset_0_2px_4px_rgba(9,17,36,0.22)]",
         brand:
-          "border-t border-white/20 bg-[#EA580C] text-white shadow-[0_4px_0_0_#9A3412,0_8px_18px_rgba(234,88,12,0.35)] hover:bg-[#D9480F] hover:shadow-[0_5px_0_0_#9A3412,0_12px_22px_rgba(234,88,12,0.45)] hover:-translate-y-0.5 active:bg-[#C2410C] active:translate-y-1 active:shadow-[0_0px_0_0_#9A3412,inset_0_3px_6px_rgba(0,0,0,0.3)]",
+          "bg-[#EA580C] text-white shadow-[0_2px_4px_rgba(234,88,12,0.22),0_1px_2px_rgba(9,17,36,0.08)] hover:bg-[#C2410C] hover:shadow-[0_8px_20px_-4px_rgba(234,88,12,0.34),0_2px_6px_rgba(9,17,36,0.08)] hover:-translate-y-0.5 active:bg-[#9A3412] active:translate-y-[1.5px] active:scale-[0.985] active:shadow-[inset_0_2px_4px_rgba(9,17,36,0.22)]",
+        navy:
+          "bg-[#091124] text-white shadow-[0_2px_4px_rgba(9,17,36,0.18),0_1px_2px_rgba(9,17,36,0.08)] hover:bg-[#101C36] hover:shadow-[0_8px_20px_-4px_rgba(9,17,36,0.28)] hover:-translate-y-0.5 active:bg-[#060B18] active:translate-y-[1.5px] active:scale-[0.985] active:shadow-inner",
         destructive:
-          "border-t border-white/20 bg-rose-600 text-white shadow-[0_4px_0_0_#9f1239,0_8px_18px_rgba(225,29,72,0.35)] hover:bg-rose-700 hover:shadow-[0_5px_0_0_#9f1239,0_12px_22px_rgba(225,29,72,0.45)] hover:-translate-y-0.5 active:bg-rose-800 active:translate-y-1 active:shadow-[0_0px_0_0_#9f1239,inset_0_3px_6px_rgba(0,0,0,0.3)]",
+          "bg-[#DC2626] text-white shadow-[0_2px_4px_rgba(220,38,38,0.18)] hover:bg-[#B91C1C] hover:-translate-y-0.5 active:translate-y-[1.5px] active:scale-[0.985] active:shadow-inner",
         outline:
-          "border border-slate-200/90 bg-white text-slate-800 shadow-[0_3px_0_0_#e2e8f0,0_4px_12px_rgba(0,0,0,0.05)] hover:bg-slate-50 hover:border-slate-300 hover:shadow-[0_4px_0_0_#cbd5e1,0_6px_16px_rgba(0,0,0,0.08)] hover:-translate-y-0.5 active:bg-slate-100 active:translate-y-1 active:shadow-[0_0px_0_0_#cbd5e1,inset_0_2px_4px_rgba(0,0,0,0.08)]",
+          "border border-[#D5DCE8] bg-white text-[#091124] shadow-[0_1px_2px_rgba(9,17,36,0.04)] hover:bg-[#F7F9FC] hover:border-[#0052FF]/40 hover:shadow-[0_4px_12px_-2px_rgba(9,17,36,0.08)] hover:-translate-y-0.5 active:bg-[#EFF3F8] active:translate-y-[1.5px] active:scale-[0.985] active:shadow-inner",
         secondary:
-          "bg-slate-100 text-slate-900 shadow-[0_3px_0_0_#cbd5e1,0_4px_10px_rgba(0,0,0,0.04)] hover:bg-slate-200/80 hover:shadow-[0_4px_0_0_#94a3b8,0_6px_14px_rgba(0,0,0,0.06)] hover:-translate-y-0.5 active:bg-slate-200 active:translate-y-1 active:shadow-[0_0px_0_0_#94a3b8,inset_0_2px_4px_rgba(0,0,0,0.08)]",
+          "bg-[#EFF5FF] text-[#0052FF] border border-[#DBEAFE] hover:bg-[#DBEAFE]/80 hover:-translate-y-0.5 active:translate-y-[1.5px] active:scale-[0.985]",
         ghost:
-          "text-slate-700 hover:bg-slate-100/80 active:bg-slate-200/70 active:translate-y-0.5",
+          "text-[#334155] hover:bg-[#EFF3F8] hover:text-[#091124] active:bg-[#E5EAF2]",
         link:
-          "text-[#0052FF] underline-offset-4 hover:underline",
+          "text-[#0052FF] underline-offset-4 hover:underline font-semibold",
         whatsapp:
-          "border-t border-white/20 bg-emerald-600 text-white shadow-[0_4px_0_0_#065f46,0_8px_18px_rgba(5,150,105,0.35)] hover:bg-emerald-700 hover:shadow-[0_5px_0_0_#065f46,0_12px_22px_rgba(5,150,105,0.45)] hover:-translate-y-0.5 active:bg-emerald-800 active:translate-y-1 active:shadow-[0_0px_0_0_#065f46,inset_0_3px_6px_rgba(0,0,0,0.3)]",
+          "bg-[#059669] text-white shadow-[0_2px_4px_rgba(5,150,105,0.18)] hover:bg-[#047857] hover:-translate-y-0.5 active:translate-y-[1.5px] active:scale-[0.985] active:shadow-inner",
       },
       size: {
-        default: "h-11 px-6 py-2.5 text-sm rounded-full min-h-[44px]",
-        sm: "h-9 rounded-full px-4 text-xs",
-        lg: "h-12 min-h-[48px] rounded-full px-8 text-base font-semibold",
-        pill: "h-12 min-h-[48px] rounded-full px-8 text-base font-semibold",
-        icon: "h-11 w-11 min-h-[44px] min-w-[44px] rounded-full",
+        default: "h-11 px-5 py-2.5 text-sm rounded-xl min-h-[44px]",
+        sm: "h-9 rounded-lg px-3.5 text-xs",
+        lg: "h-12 min-h-[48px] rounded-2xl px-7 text-[15px] font-semibold",
+        xl: "h-14 min-h-[52px] rounded-2xl px-8 text-base font-semibold",
+        pill: "h-12 min-h-[48px] rounded-full px-8 text-[15px] font-semibold",
+        icon: "h-11 w-11 min-h-[44px] min-w-[44px] rounded-xl",
       },
     },
     defaultVariants: {

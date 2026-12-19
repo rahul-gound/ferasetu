@@ -323,7 +323,7 @@ export default function AdminErrorLogsPage() {
               placeholder="Search error, URL, user, plan..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="w-full pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
             />
           </div>
         </div>
@@ -382,7 +382,7 @@ export default function AdminErrorLogsPage() {
                           </div>
                           <div>
                             {log.is_paid || (log.plan_tier && log.plan_tier !== 'free' && log.plan_tier !== 'trial') ? (
-                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold tracking-wider uppercase bg-indigo-50 text-indigo-700 border border-indigo-200">
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold tracking-wider uppercase bg-blue-50 text-blue-700 border border-blue-200">
                                 PAID: {(log.plan_tier || 'PRO').toUpperCase()}
                               </span>
                             ) : (
@@ -394,7 +394,7 @@ export default function AdminErrorLogsPage() {
                         </div>
                       </td>
                       <td className="px-4 py-3.5 max-w-xs sm:max-w-md">
-                        <p className="font-semibold text-slate-900 truncate group-hover:text-indigo-600 transition-colors">
+                        <p className="font-semibold text-slate-900 truncate group-hover:text-blue-600 transition-colors">
                           {log.error_message}
                         </p>
                         <p className="font-mono text-[10px] text-slate-400 truncate mt-0.5">
@@ -481,7 +481,7 @@ export default function AdminErrorLogsPage() {
                 <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
                   <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
                     <span className="font-bold text-slate-800 text-xs flex items-center gap-1.5">
-                      <User size={14} className="text-indigo-600" /> User & Subscription Specifications
+                      <User size={14} className="text-blue-600" /> User & Subscription Specifications
                     </span>
                     {selectedLog.is_paid || (selectedLog.plan_tier && selectedLog.plan_tier !== 'free' && selectedLog.plan_tier !== 'trial') ? (
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200">
@@ -508,7 +508,7 @@ export default function AdminErrorLogsPage() {
                     </div>
                     <div>
                       <div className="text-[10px] uppercase font-bold text-slate-400">Exact Plan Tier</div>
-                      <div className="font-bold uppercase text-indigo-700">
+                      <div className="font-bold uppercase text-blue-700">
                         {selectedLog.plan_tier || 'free'}
                       </div>
                     </div>

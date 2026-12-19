@@ -1,686 +1,591 @@
-import { Component, useEffect, useState, useRef, lazy, Suspense, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Component, lazy, Suspense, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  ShieldCheck,
   Check,
-  Store,
-  CheckCircle2,
   ChevronDown,
-  Sparkles,
-  Zap,
-  TrendingUp,
-  Coins,
-  Bot
+  Globe,
+  ShieldCheck,
+  Store,
+  Wallet,
 } from 'lucide-react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import PublicLayout from '../components/public/PublicLayout';
-import { useLanguage } from '../contexts/LanguageContext';
+import SEO from '../components/SEO';
+import { Button } from '../components/ui/button';
 import { useAuth } from '../contexts/AuthContext';
+import { useLanguage } from '../contexts/LanguageContext';
 import { useMarket } from '../contexts/MarketContext';
 import { getMarketPlans } from '../config/plans';
-import { getMarketDemoConfig } from '../config/marketDemo';
-import StorefrontShowcase from '../components/marketing/StorefrontShowcase';
-import FAQSection from '../components/marketing/FAQSection';
-import HeroConnectedJourney from '../components/marketing/HeroConnectedJourney';
-import FeroGuardianSection from '../components/marketing/FeroGuardianSection';
-import CommissionCalculatorMatrix from '../components/marketing/CommissionCalculatorMatrix';
-import HowItWorksFeraAIShowcase from '../components/marketing/HowItWorksFeraAIShowcase';
-import CompleteCircuit from '../components/marketing/CompleteCircuit';
-import ScrollViewCinema from '../components/marketing/ScrollViewCinema';
-import SEO from '../components/SEO';
-import { trackCtaClick, trackSectionView, trackSignupStart } from '../lib/analytics/tracker';
+import { trackCtaClick, trackSignupStart } from '../lib/analytics/tracker';
 
-const HeroScene = lazy(() => import('../components/three/HeroScene'));
+const HeroCommerce3D = lazy(() => import('../components/three/HeroCommerce3D'));
 
-class ThreeErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
+class SceneBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
   state = { hasError: false };
   static getDerivedStateFromError() {
     return { hasError: true };
   }
   render() {
-    return this.state.hasError ? null : this.props.children;
+    if (this.state.hasError) {
+      return (
+        <div className="aspect-[4/3] w-full overflow-hidden rounded-3xl border border-[#E5EAF2] bg-white shadow-ambient-lg">
+          <img
+            src="/redesign/hero-shopkeeper.jpg"
+            alt="Independent shopkeeper behind a clean white retail counter"
+            className="h-full w-full object-cover"
+          />
+        </div>
+      );
+    }
+    return this.props.children;
   }
 }
 
-gsap.registerPlugin(ScrollTrigger);
+const FAQS = [
+  {
+    q: 'Does FeraSetu really charge 0% commission on orders?',
+    a: 'Yes. FeraSetu takes 0% platform commission on your sales. Standard payment gateway fees from providers like UPI, Cashfree, Razorpay, or Stripe still apply when customers pay online.',
+  },
+  {
+    q: 'Can I connect my own domain name?',
+    a: 'Yes. Every store starts free on a clean ferasetu.store address, and you can connect your own custom domain from the Domains section whenever you are ready.',
+  },
+  {
+    q: 'Do I own my customer list and order history?',
+    a: 'Completely. Your customers, phone numbers, orders, and product catalog belong to your store. You can view and export your records anytime with no lock-in.',
+  },
+  {
+    q: 'Can I run online orders alongside my walk-in counter?',
+    a: 'Yes. Log counter and cash sales in the same dashboard as online orders so inventory, receipts, and daily totals stay accurate across both.',
+  },
+  {
+    q: 'How fast can I put my store live?',
+    a: 'Create your account, add your store name and first products, and share your store link on WhatsApp or social media in minutes.',
+  },
+];
 
 export default function LandingPage() {
-  const { language, translate, getLocalizedLink } = useLanguage();
+  const { getLocalizedLink } = useLanguage();
   const { user, register } = useAuth();
-  const { market, config, formatPrice } = useMarket();
-  const navigate = useNavigate();
-  const previewPlans = getMarketPlans(market);
-  const demo = getMarketDemoConfig(market);
-  const [philosophyExpanded, setPhilosophyExpanded] = useState(false);
-  const landingRef = useRef<HTMLDivElement>(null);
+  const { market, formatPrice } = useMarket();
+  const plans = getMarketPlans(market);
+  const [monthlySales, setMonthlySales] = useState(market === 'IN' ? 150000 : 8000);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isTouchOrCoarse =
-      window.matchMedia('(pointer: coarse)').matches ||
-      ('ontouchstart' in window) ||
-      navigator.maxTouchPoints > 0 ||
-      window.innerWidth < 1024;
+  const sliderMin = market === 'IN' ? 25000 : 1000;
+  const sliderMax = market === 'IN' ? 1000000 : 50000;
+  const sliderStep = market === 'IN' ? 25000 : 1000;
+  const marketplaceCutAnnual = Math.round(monthlySales * 0.15 * 12);
 
-    if (prefersReducedMotion || isTouchOrCoarse || !landingRef.current) return;
-
-    const ctx = gsap.context(() => {
-      // Choreographed above-the-fold Hero entrance
-      gsap.fromTo(
-        '.hero-stagger',
-        { opacity: 0, y: 18 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.65,
-          stagger: 0.08,
-          ease: 'power3.out',
-          clearProps: 'transform',
-        }
-      );
-
-      // Staggered row reveal for comparison table
-      gsap.fromTo(
-        '.comparison-row',
-        { opacity: 0.2, y: 12 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.4,
-          stagger: 0.05,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: '#comparison table',
-            start: 'top 88%',
-            once: true,
-          },
-        }
-      );
-    }, landingRef);
-
-    return () => ctx.revert();
-  }, []);
-
-  // Recalibrate ScrollTrigger positions after lazy components settle
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const timer = setTimeout(() => {
-      ScrollTrigger.refresh();
-    }, 350);
-    return () => clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting && entry.intersectionRatio >= 0.25) {
-            trackSectionView(entry.target.id);
-          }
-        });
-      },
-      { threshold: [0.25] }
-    );
-
-    const sections = document.querySelectorAll('section[id]');
-    sections.forEach((s) => observer.observe(s));
-
-    return () => observer.disconnect();
-  }, []);
-
-  const handleStart = (source: string) => {
-    trackCtaClick(source, 'Bring my business online', source, '/register');
-    trackSignupStart(market, source);
-    if (user) {
-      navigate('/dashboard');
-    } else {
+  const handleGetStarted = (source: string) => {
+    trackCtaClick('Open free store', source, market);
+    if (!user) {
+      trackSignupStart(market, source);
       register();
     }
   };
 
-  const isDefaultLang = language === 'en';
-  const pageTitle = isDefaultLang
-    ? 'FeraSetu — Your business is yours. The internet should be too.'
-    : translate('seo.landing.title');
-  const pageDescription = isDefaultLang
-    ? 'Run your own branded online store with direct customer orders, instant bank settlement, and Fero — your autonomous 24/7 AI shop monitor. 0% FeraSetu platform commission.'
-    : translate('seo.landing.desc');
-
   return (
-    <>
+    <PublicLayout>
       <SEO
-        title={pageTitle}
-        description={pageDescription}
-        url={isDefaultLang ? 'https://ferasetu.com/' : undefined}
-        noindex={false}
-        structuredData={{
-          '@context': 'https://schema.org',
-          '@type': 'SoftwareApplication',
-          name: 'FeraSetu',
-          applicationCategory: 'BusinessApplication',
-          description:
-            'Independent digital commerce platform with Fero autonomous AI shop monitor. Connects storefront, ordering, payments, and fulfillment with 0% FeraSetu platform commission.',
-          offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: market === 'IN' ? 'INR' : market === 'EU' ? 'EUR' : 'USD',
-            description:
-              market === 'IN'
-                ? 'Permanent Free plan · No credit card to start'
-                : '14-day trial · No credit card to start',
-          },
-          operatingSystem: 'Web, Mobile',
-          url: 'https://ferasetu.com',
-        }}
+        title="FeraSetu — Your business is yours. The internet should be too."
+        description="Run your own branded online store, receive direct customer orders, and keep what you make after payment processing. 0% FeraSetu platform commission."
+        canonicalPath="/"
       />
 
-      <PublicLayout>
-        <div ref={landingRef} className="bg-white text-slate-900 selection:bg-orange-100 selection:text-orange-950 overflow-x-clip">
+      {/* 1. HERO — Interactive 3D Commerce Sculpture + Direct Value Proposition */}
+      <section className="relative overflow-hidden bg-[#F7F9FC] bg-grid-architect border-b border-[#E5EAF2]">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 pt-12 pb-16 lg:pt-16 lg:pb-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+            {/* Left Copy */}
+            <div className="lg:col-span-6 space-y-6">
+              <h1 className="font-display text-[2.6rem] sm:text-[3.4rem] lg:text-[4rem] font-extrabold leading-[1.04] tracking-[-0.035em] text-[#091124]">
+                Your shop, online. Zero commission.
+              </h1>
 
-          {/* ================================================================
-            SECTION 1 — HERO: IMMEDIATE UNDERSTANDING, SOVEREIGN COMMERCE & PROOF
-          ================================================================ */}
-          <section
-            id="hero"
-            className="relative pt-12 pb-16 md:pt-18 md:pb-24 overflow-hidden bg-white border-b border-slate-200/80 scroll-mt-24"
-          >
-            {/* The Main Big Circle (The Sovereign Core) 3D Canvas Backdrop — Confined strictly to upper hero above #product-proof */}
-            <div
-              className="absolute top-0 left-0 right-0 h-[560px] md:h-[640px] z-0 opacity-80 sm:opacity-90 overflow-hidden pointer-events-auto cursor-grab active:cursor-grabbing"
-              style={{
-                maskImage: 'radial-gradient(ellipse 95% 80% at 50% 35%, black 50%, transparent 95%)',
-                WebkitMaskImage: 'radial-gradient(ellipse 95% 80% at 50% 35%, black 50%, transparent 95%)',
-              }}
-              aria-hidden="true"
-            >
-              <ThreeErrorBoundary>
-                <Suspense fallback={null}>
-                  <HeroScene interactive={true} />
-                </Suspense>
-              </ThreeErrorBoundary>
-            </div>
+              <p className="text-[17px] sm:text-[19px] leading-relaxed text-[#334155] max-w-[52ch]">
+                Launch a fast branded storefront on <span className="font-mono text-[15px] text-[#0052FF]">ferasetu.store</span> or your own domain. Customers order directly from you, and payouts go straight to your bank.
+              </p>
 
-            {/* Swiss Architectural Background Grid + Atmospheric Ambient Light */}
-            <div
-              className="absolute inset-0 pointer-events-none z-0 opacity-20"
-              style={{
-                backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(0, 82, 255, 0.12) 1.2px, transparent 0)',
-                backgroundSize: '36px 36px',
-              }}
-              aria-hidden="true"
-            />
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1100px] h-[550px] bg-gradient-to-b from-blue-500/10 via-orange-500/5 to-transparent blur-3xl pointer-events-none z-0" />
-
-            <div className="max-w-[1240px] mx-auto px-4 sm:px-6 relative z-10 pointer-events-none">
-              
-              {/* Main Headline & Core Proposition */}
-              <div className="max-w-3xl mx-auto text-center mb-10 sm:mb-12">
-                {/* Architectural HUD Pill (Anti-Slop compliant, zero pulsing dots) */}
-                <div className="hero-stagger pointer-events-auto inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/90 border border-slate-200/90 mb-6 text-xs font-semibold text-slate-800 shadow-xs backdrop-blur-md">
-                  <span className="font-mono text-[11px] uppercase tracking-wider text-slate-500">Sovereign Retail Commerce</span>
-                  <span className="text-slate-300">•</span>
-                  <span className="text-orange-600 font-bold">0% Commission Guaranteed</span>
-                </div>
-
-                <h1 className="hero-stagger text-4xl sm:text-5xl md:text-6xl lg:text-[62px] font-black text-slate-950 tracking-[-0.03em] leading-[1.08] mb-6 drop-shadow-xs">
-                  Your business is yours.{' '}
-                  <span className="text-slate-800">
-                    The internet should be too.
-                  </span>
-                </h1>
-
-                <p className="hero-stagger text-lg sm:text-xl text-slate-700 mb-8 max-w-2xl mx-auto leading-relaxed font-normal bg-white/60 sm:bg-transparent backdrop-blur-xs sm:backdrop-blur-none rounded-2xl p-2 sm:p-0">
-                  FeraSetu connects your physical shop directly to online buyers with zero intermediary commissions and instant bank settlement. Built inside is <strong>Fero</strong> — your autonomous 24/7 AI agent monitoring stock, auditing payouts, and defending your store.
-                </p>
-
-                {/* Primary Action Row */}
-                <div className="hero-stagger pointer-events-auto flex flex-col sm:flex-row items-center justify-center gap-3.5 mb-8 max-w-md mx-auto">
-                  <button
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+                {user ? (
+                  <Button asChild variant="brand" size="xl">
+                    <Link to="/dashboard">
+                      <span>Open dashboard</span>
+                      <ArrowRight className="h-5 w-5" strokeWidth={2} />
+                    </Link>
+                  </Button>
+                ) : (
+                  <Button
                     type="button"
-                    onClick={() => handleStart('hero_primary')}
-                    className="group w-full sm:w-auto min-h-[52px] px-8 py-3.5 rounded-2xl bg-[#EA580C] hover:bg-[#D9480F] active:bg-[#C2410C] text-white font-bold text-base transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer shadow-[0_2px_4px_rgba(234,88,12,0.16),0_1px_2px_rgba(0,0,0,0.06)] hover:shadow-[0_6px_16px_rgba(234,88,12,0.24)] hover:-translate-y-0.5 active:translate-y-0.5 active:scale-[0.985] active:shadow-inner select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
+                    variant="brand"
+                    size="xl"
+                    onClick={() => handleGetStarted('hero_primary')}
                   >
-                    <span>Bring my business online</span>
-                    <ArrowRight size={18} className="transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
-                  </button>
+                    <span>Open free store</span>
+                    <ArrowRight className="h-5 w-5" strokeWidth={2} />
+                  </Button>
+                )}
 
-                  <a
-                    href="#fero-agent"
-                    className="w-full sm:w-auto min-h-[52px] px-7 py-3.5 rounded-2xl bg-white/95 hover:bg-white border border-slate-200 hover:border-slate-300 text-slate-800 hover:text-slate-950 font-bold text-base transition-all duration-150 flex items-center justify-center gap-2 shadow-xs hover:shadow-sm hover:-translate-y-0.5 active:translate-y-0.5 active:scale-[0.985] select-none backdrop-blur-sm"
-                  >
-                    <ShieldCheck size={18} className="text-[#0052FF]" />
-                    <span>Store Intelligence</span>
-                  </a>
-                </div>
-
-                {/* Trust Invariants */}
-                <div className="hero-stagger pointer-events-auto text-xs sm:text-sm text-slate-700 font-medium flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
-                  <span className="inline-flex items-center gap-1.5 bg-white/95 px-3 py-1.5 rounded-xl border border-slate-200/90 shadow-2xs backdrop-blur-sm">
-                    <CheckCircle2 size={15} className="text-emerald-600" aria-hidden="true" />
-                    <span>{market === 'IN' ? 'Permanent Free Plan' : '14-day trial'}</span>
-                  </span>
-                  <span className="text-slate-300 hidden sm:inline">•</span>
-                  <span className="inline-flex items-center gap-1.5 bg-white/95 px-3 py-1.5 rounded-xl border border-slate-200/90 shadow-2xs backdrop-blur-sm">
-                    <CheckCircle2 size={15} className="text-emerald-600" aria-hidden="true" />
-                    <span>No credit card to start</span>
-                  </span>
-                  <span className="text-slate-300 hidden sm:inline">•</span>
-                  <span className="inline-flex items-center gap-1.5 bg-orange-50/90 px-3 py-1.5 rounded-xl border border-orange-200/90 text-orange-950 font-semibold shadow-2xs backdrop-blur-sm">
-                    <ShieldCheck size={15} className="text-orange-600" aria-hidden="true" />
-                    <span>0% FeraSetu platform commission</span>
-                  </span>
-                </div>
+                <Button asChild variant="outline" size="xl">
+                  <Link to={getLocalizedLink('/pricing')}>View pricing</Link>
+                </Button>
               </div>
 
-              {/* Product Proof & Live Interactive Loop */}
-              <div id="product-proof" className="scroll-mt-24 pointer-events-auto relative z-20">
-                <HeroConnectedJourney
-                  market={market}
-                  onExplorePlans={() => {
-                    document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5 pt-3 text-sm font-medium text-[#334155]">
+                <span className="inline-flex items-center gap-2">
+                  <ShieldCheck className="h-4 w-4 text-[#0052FF]" strokeWidth={2} />
+                  0% platform fee
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <Wallet className="h-4 w-4 text-[#EA580C]" strokeWidth={2} />
+                  Direct bank payouts
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <Globe className="h-4 w-4 text-[#0052FF]" strokeWidth={2} />
+                  Custom domain ready
+                </span>
+              </div>
+            </div>
+
+            {/* Right Interactive 3D Model Showcase */}
+            <div className="lg:col-span-6 h-[380px] sm:h-[460px] lg:h-[540px] relative">
+              <SceneBoundary>
+                <Suspense
+                  fallback={
+                    <div className="h-full w-full flex items-center justify-center">
+                      <img
+                        src="/redesign/hero-shopkeeper.jpg"
+                        alt="Independent shopkeeper behind a modern store counter"
+                        className="h-full w-full max-h-[460px] rounded-3xl object-cover border border-[#E5EAF2] shadow-ambient-md"
+                      />
+                    </div>
+                  }
+                >
+                  <HeroCommerce3D />
+                </Suspense>
+              </SceneBoundary>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. EDITORIAL SPLIT — Real Retail, Direct Relationships */}
+      <section className="bg-white py-20 lg:py-28">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+            <div className="lg:col-span-7">
+              <div className="overflow-hidden rounded-3xl border border-[#E5EAF2] shadow-ambient-md bg-[#F7F9FC]">
+                <img
+                  src="/redesign/hero-shopkeeper.jpg"
+                  alt="Independent shop owner standing calmly behind a clean white and oak store counter"
+                  className="aspect-[16/10] w-full object-cover object-center"
                 />
               </div>
-
             </div>
-          </section>
 
-
-          {/* ================================================================
-            SECTION 1C — SCROLL-VIEW: FRAME-BY-FRAME COMMERCE WALKTHROUGH
-          ================================================================ */}
-          <ScrollViewCinema market={market} />
-
-
-          {/* ================================================================
-            SECTION 2 — FERO: AUTONOMOUS AI SHOPKEEPER AGENT & MONITOR
-          ================================================================ */}
-          <FeroGuardianSection
-            onStart={() => handleStart('fero_guardian_cta')}
-            market={market}
-          />
-
-
-          {/* ================================================================
-            SECTION 3 — HOW FERASETU WORKS: 3-STEP SOVEREIGN COMMERCE CIRCUIT
-          ================================================================ */}
-          <HowItWorksFeraAIShowcase
-            onStart={() => handleStart('how_it_works_cta')}
-            market={market}
-          />
-
-          {/* ================================================================
-            SECTION 4 — REAL MERCHANT STOREFRONTS
-          ================================================================ */}
-          <StorefrontShowcase />
-
-
-          {/* ================================================================
-            SECTION 5 — 0% COMMISSION CALCULATOR & SAVINGS MATRIX
-          ================================================================ */}
-          <section id="commission-calculator" className="py-20 md:py-28 bg-slate-50 border-b border-slate-200 scroll-mt-24">
-            <CommissionCalculatorMatrix
-              market={market}
-              onStart={() => handleStart('calculator_cta')}
-            />
-          </section>
-
-
-          {/* ================================================================
-            SECTION 6 — WHY FERASETU: HONEST OPERATIONAL BELIEFS
-          ================================================================ */}
-          <section id="why" className="py-20 md:py-28 bg-white border-b border-slate-200 scroll-mt-24">
-            <div className="max-w-[900px] mx-auto px-4 sm:px-6">
-
-              {/* Header */}
-              <div className="text-center mb-10">
-                <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight mb-5">
-                  You already built the hard part.
+            <div className="lg:col-span-5 space-y-8">
+              <div className="space-y-4">
+                <h2 className="font-display text-3xl sm:text-[2.35rem] font-bold tracking-[-0.03em] leading-[1.12] text-[#091124]">
+                  Keep the customers who trust your store.
                 </h2>
-                <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal max-w-2xl mx-auto">
-                  A physical store takes real work: finding inventory, earning neighbor trust, and opening the door every single morning. Putting that store online should be dependable software, not a toll booth taking 15% to 25% of your turnover or walling off your customers. We built FeraSetu so shopkeepers sell online without giving away their business.
+                <p className="text-[16px] leading-relaxed text-[#334155]">
+                  Marketplaces hide buyer phone numbers and take a slice of every order. FeraSetu gives independent shops the same clean online storefront—without standing between you and your regulars.
                 </p>
               </div>
 
-              {/* Core Operational Beliefs (Expandable) */}
-              <div className="max-w-2xl mx-auto">
-                <button
-                  type="button"
-                  onClick={() => setPhilosophyExpanded(!philosophyExpanded)}
-                  className="w-full flex items-center justify-between p-4 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-900 font-bold text-sm transition-colors cursor-pointer"
-                  aria-expanded={philosophyExpanded}
-                >
-                  <span>Read our core operational beliefs</span>
-                  <ChevronDown
-                    size={16}
-                    className={`text-slate-500 transition-transform duration-200 ${
-                      philosophyExpanded ? 'rotate-180 text-blue-600' : ''
-                    }`}
-                  />
-                </button>
+              <div className="divide-y divide-[#E5EAF2] border-y border-[#E5EAF2]">
+                <div className="py-5 flex gap-4">
+                  <div className="mt-1 h-2.5 w-2.5 rounded-full bg-[#0052FF] shrink-0" />
+                  <div>
+                    <h3 className="font-display text-[17px] font-bold text-[#091124]">Direct customer ownership</h3>
+                    <p className="text-sm text-[#526077] mt-1 leading-relaxed">
+                      Every order records full customer details so repeat buyers come back to your link directly.
+                    </p>
+                  </div>
+                </div>
 
-                {philosophyExpanded && (
-                  <div className="mt-4 p-6 sm:p-7 rounded-2xl bg-slate-50 border border-slate-200 space-y-5 text-sm text-slate-700 leading-relaxed">
-                    <div>
-                      <h3 className="font-bold text-slate-900 text-base mb-1">
-                        1. Marketplaces turn independent shops into packing stations.
-                      </h3>
-                      <p className="text-slate-600">
-                        Marketplaces promised new buyers but quietly turned local merchants into replaceable packing stations. When a platform hides customer contacts from you, you are working for their catalog instead of building your own goodwill. FeraSetu gives you an independent storefront so your customers stay yours.
-                      </p>
+                <div className="py-5 flex gap-4">
+                  <div className="mt-1 h-2.5 w-2.5 rounded-full bg-[#EA580C] shrink-0" />
+                  <div>
+                    <h3 className="font-display text-[17px] font-bold text-[#091124]">Counter and online in one ledger</h3>
+                    <p className="text-sm text-[#526077] mt-1 leading-relaxed">
+                      Walk-in bills, WhatsApp orders, and website checkouts share one live stock count.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="py-5 flex gap-4">
+                  <div className="mt-1 h-2.5 w-2.5 rounded-full bg-[#091124] shrink-0" />
+                  <div>
+                    <h3 className="font-display text-[17px] font-bold text-[#091124]">Export everything anytime</h3>
+                    <p className="text-sm text-[#526077] mt-1 leading-relaxed">
+                      Your catalog, invoices, and customer records stay portable. No lock-in fees or exit traps.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. HOW IT WORKS — Clean 3-Plate Photography Flow */}
+      <section id="how-it-works" className="bg-[#F7F9FC] border-y border-[#E5EAF2] py-20 lg:py-28">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
+          <div className="max-w-2xl mb-14 space-y-3">
+            <h2 className="font-display text-3xl sm:text-[2.4rem] font-bold tracking-[-0.03em] leading-[1.12] text-[#091124]">
+              From shelf to online order in three clear steps.
+            </h2>
+            <p className="text-[16px] text-[#334155] leading-relaxed">
+              No plugins to patch, no theme code to edit, and no commission surprises after your first sale.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <article className="flex flex-col">
+              <div className="overflow-hidden rounded-2xl border border-[#E5EAF2] bg-white mb-5">
+                <img
+                  src="/redesign/showcase-pantry.jpg"
+                  alt="Artisan pantry goods arranged neatly on a bright white marble counter"
+                  loading="lazy"
+                  className="aspect-[4/3] w-full object-cover transition-transform duration-500 hover:scale-[1.02]"
+                />
+              </div>
+              <div className="flex items-center gap-2 text-xs font-bold text-[#0052FF] mb-1.5">
+                <span>Step 1</span>
+              </div>
+              <h3 className="font-display text-xl font-bold text-[#091124] mb-2">Add your products</h3>
+              <p className="text-[15px] text-[#526077] leading-relaxed">
+                Upload photos, prices, and stock quantities manually or import a CSV spreadsheet in one shot.
+              </p>
+            </article>
+
+            <article className="flex flex-col">
+              <div className="overflow-hidden rounded-2xl border border-[#E5EAF2] bg-white mb-5">
+                <img
+                  src="/redesign/showcase-boutique.jpg"
+                  alt="Curated boutique products displayed on white architectural plinths"
+                  loading="lazy"
+                  className="aspect-[4/3] w-full object-cover transition-transform duration-500 hover:scale-[1.02]"
+                />
+              </div>
+              <div className="flex items-center gap-2 text-xs font-bold text-[#EA580C] mb-1.5">
+                <span>Step 2</span>
+              </div>
+              <h3 className="font-display text-xl font-bold text-[#091124] mb-2">Publish your storefront</h3>
+              <p className="text-[15px] text-[#526077] leading-relaxed">
+                Pick a crisp layout, connect payments, and share your store link directly on WhatsApp or Instagram.
+              </p>
+            </article>
+
+            <article className="flex flex-col">
+              <div className="overflow-hidden rounded-2xl border border-[#E5EAF2] bg-white mb-5">
+                <img
+                  src="/redesign/counter-fulfillment.jpg"
+                  alt="Shopkeeper hands sealing a clean white and orange parcel box on a counter"
+                  loading="lazy"
+                  className="aspect-[4/3] w-full object-cover transition-transform duration-500 hover:scale-[1.02]"
+                />
+              </div>
+              <div className="flex items-center gap-2 text-xs font-bold text-[#091124] mb-1.5">
+                <span>Step 3</span>
+              </div>
+              <h3 className="font-display text-xl font-bold text-[#091124] mb-2">Confirm, pack, and ship</h3>
+              <p className="text-[15px] text-[#526077] leading-relaxed">
+                Verify deliveries with handshake codes, generate GST invoices, and keep every rupee after gateway fees.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. COMMISSION CALCULATOR — Deep Navy Anchor Surface */}
+      <section className="bg-[#091124] bg-grid-navy text-white py-20 lg:py-24">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div className="lg:col-span-6 space-y-5">
+              <h2 className="font-display text-3xl sm:text-[2.5rem] font-bold tracking-[-0.03em] leading-[1.1] text-white">
+                See what 15% commission costs your shop each year.
+              </h2>
+              <p className="text-[16px] text-[#CBD5E1] leading-relaxed max-w-lg">
+                Slide to match your monthly sales. Compare a typical marketplace commission against FeraSetu's 0% platform commission.
+              </p>
+
+              <div className="pt-4 space-y-3 max-w-lg">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-[#CBD5E1]">Estimated monthly sales</span>
+                  <span className="font-display text-xl font-bold text-white tabular-nums">
+                    {formatPrice(monthlySales)}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  aria-label="Estimated monthly sales"
+                  min={sliderMin}
+                  max={sliderMax}
+                  step={sliderStep}
+                  value={monthlySales}
+                  onChange={(e) => setMonthlySales(Number(e.target.value))}
+                  className="w-full h-2 rounded-full appearance-none cursor-pointer bg-[#182848] accent-[#EA580C]"
+                />
+                <div className="flex justify-between text-xs text-[#94A3B8] tabular-nums">
+                  <span>{formatPrice(sliderMin)}/mo</span>
+                  <span>{formatPrice(sliderMax)}/mo</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6">
+              <div className="rounded-3xl bg-[#101C36] border border-[#26385E] p-8 sm:p-10 space-y-6">
+                <div className="flex items-baseline justify-between gap-4 pb-6 border-b border-[#26385E]">
+                  <div>
+                    <p className="text-sm font-medium text-[#CBD5E1]">Yearly commission kept</p>
+                    <p className="font-display text-4xl sm:text-5xl font-extrabold text-white tabular-nums mt-2 tracking-tight">
+                      {formatPrice(marketplaceCutAnnual)}
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center rounded-full bg-[#EA580C] px-3.5 py-1 text-xs font-bold text-white whitespace-nowrap">
+                    0% FeraSetu fee
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-6">
+                  <div>
+                    <p className="text-xs text-[#94A3B8]">Typical marketplace (15%)</p>
+                    <p className="font-display text-xl font-bold text-[#FB923C] tabular-nums mt-1">
+                      -{formatPrice(Math.round(monthlySales * 0.15))}/mo
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-[#94A3B8]">FeraSetu commission</p>
+                    <p className="font-display text-xl font-bold text-[#60A5FA] tabular-nums mt-1">
+                      {formatPrice(0)}/mo
+                    </p>
+                  </div>
+                </div>
+
+                <p className="text-xs text-[#94A3B8] leading-relaxed">
+                  Illustrative estimate comparing against a 15% marketplace fee. Standard bank/payment gateway transaction charges still apply on online payments.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. WORKBENCH SHOWCASE — Calm Studio Frame */}
+      <section id="showcase" className="bg-white py-20 lg:py-28">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div className="lg:col-span-5 space-y-6 order-2 lg:order-1">
+              <h2 className="font-display text-3xl sm:text-[2.3rem] font-bold tracking-[-0.03em] leading-[1.12] text-[#091124]">
+                One calm workspace for your entire business.
+              </h2>
+              <p className="text-[16px] text-[#334155] leading-relaxed">
+                Check today’s sales, confirm pending orders, edit product stock, download GST invoices, and talk to FeraSetu AI—all from one fast dashboard built for phones and shop counters.
+              </p>
+
+              <ul className="space-y-3 text-[15px] text-[#091124]">
+                <li className="flex items-start gap-3">
+                  <Check className="h-5 w-5 text-[#0052FF] shrink-0 mt-0.5" strokeWidth={2.2} />
+                  <span>Live orders with delivery code verification and quick cancellations</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Check className="h-5 w-5 text-[#0052FF] shrink-0 mt-0.5" strokeWidth={2.2} />
+                  <span>WhatsApp order assistant grounded directly in your real catalog</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Check className="h-5 w-5 text-[#EA580C] shrink-0 mt-0.5" strokeWidth={2.2} />
+                  <span>Instant Website Builder and custom domain DNS setup</span>
+                </li>
+              </ul>
+
+              <div className="pt-2">
+                <Button asChild size="lg" variant="default">
+                  <Link to={user ? '/dashboard' : getLocalizedLink('/register')}>
+                    <Store className="h-4 w-4" strokeWidth={2} />
+                    <span>{user ? 'Go to dashboard' : 'Try the merchant workspace'}</span>
+                  </Link>
+                </Button>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 order-1 lg:order-2">
+              <div className="overflow-hidden rounded-3xl border border-[#E5EAF2] shadow-ambient-lg bg-[#F7F9FC]">
+                <img
+                  src="/redesign/merchant-studio.jpg"
+                  alt="Modern independent merchant desk with laptop, blue ledger notebook, and burnt orange espresso cup"
+                  loading="lazy"
+                  className="aspect-[16/10] w-full object-cover"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. PRICING PREVIEW */}
+      <section className="bg-[#F7F9FC] border-y border-[#E5EAF2] py-20 lg:py-28">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+            <div className="max-w-xl space-y-3">
+              <h2 className="font-display text-3xl sm:text-[2.4rem] font-bold tracking-[-0.03em] leading-[1.12] text-[#091124]">
+                Simple plans. No hidden cuts.
+              </h2>
+              <p className="text-[16px] text-[#334155]">
+                Start free or pick a plan that matches your monthly order volume.
+              </p>
+            </div>
+            <Button asChild variant="outline" size="lg">
+              <Link to={getLocalizedLink('/pricing')}>
+                Compare all features
+                <ArrowRight className="h-4 w-4" strokeWidth={2} />
+              </Link>
+            </Button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {plans.map((plan) => {
+              const isFeatured = plan.id === 'business' || plan.popular;
+              return (
+                <div
+                  key={plan.id}
+                  className={`flex flex-col justify-between rounded-3xl p-8 transition-all ${
+                    isFeatured
+                      ? 'bg-[#091124] text-white border border-[#182848] shadow-ambient-lg'
+                      : 'bg-white text-[#091124] border border-[#E5EAF2]'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-4">
+                      <h3 className="font-display text-xl font-bold">{plan.name}</h3>
+                      {isFeatured && (
+                        <span className="rounded-full bg-[#EA580C] px-3 py-1 text-xs font-bold text-white">
+                          Popular
+                        </span>
+                      )}
                     </div>
-                    <div>
-                      <h3 className="font-bold text-slate-900 text-base mb-1">
-                        2. Software is an operating tool, not an equity partner.
-                      </h3>
-                      <p className="text-slate-600">
-                        You pay a clear subscription. If your shop has a record-breaking weekend, your software cost stays unchanged. FeraSetu takes 0% platform commission on your sales.
-                      </p>
+
+                    <div className="flex items-baseline gap-1 mb-3">
+                      <span className="font-display text-4xl font-extrabold tabular-nums">
+                        {formatPrice(plan.price.monthly)}
+                      </span>
+                      <span className={`text-sm ${isFeatured ? 'text-[#CBD5E1]' : 'text-[#526077]'}`}>
+                        /month
+                      </span>
                     </div>
-                    <div>
-                      <h3 className="font-bold text-slate-900 text-base mb-1">
-                        3. Customer records are your shop's long-term asset.
-                      </h3>
-                      <p className="text-slate-600">
-                        When repeat buyers order, their numbers and purchase records stay in your private dashboard. You can download your entire customer list whenever you want.
+
+                    <p className={`text-sm leading-relaxed mb-6 ${isFeatured ? 'text-[#CBD5E1]' : 'text-[#526077]'}`}>
+                      {plan.description}
+                    </p>
+
+                    <ul className="space-y-3 text-sm mb-8">
+                      {plan.features.slice(0, 5).map((feature) => (
+                        <li key={feature} className="flex items-start gap-2.5">
+                          <Check
+                            className={`h-4 w-4 shrink-0 mt-0.5 ${isFeatured ? 'text-[#60A5FA]' : 'text-[#0052FF]'}`}
+                            strokeWidth={2.2}
+                          />
+                          <span className={isFeatured ? 'text-[#E2E8F0]' : 'text-[#334155]'}>{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <Button
+                    asChild
+                    size="lg"
+                    variant={isFeatured ? 'brand' : 'outline'}
+                    className="w-full"
+                  >
+                    <Link to={getLocalizedLink('/pricing')}>
+                      {plan.price.monthly === 0 ? 'Start free' : `Choose ${plan.name}`}
+                    </Link>
+                  </Button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 7. FAQ — Smooth 700ms Accordion */}
+      <section className="bg-white py-20 lg:py-24">
+        <div className="mx-auto max-w-3xl px-5 sm:px-8">
+          <h2 className="font-display text-3xl sm:text-[2.2rem] font-bold tracking-[-0.03em] text-[#091124] mb-10">
+            Common questions
+          </h2>
+
+          <div className="divide-y divide-[#E5EAF2] border-y border-[#E5EAF2]">
+            {FAQS.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div key={item.q} className="py-1">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    className="flex w-full min-h-[60px] items-center justify-between gap-4 py-4 text-left font-display text-[17px] font-semibold text-[#091124] hover:text-[#0052FF] transition-colors"
+                  >
+                    <span>{item.q}</span>
+                    <ChevronDown
+                      className={`h-5 w-5 shrink-0 text-[#526077] transition-transform duration-500 ease-smooth ${
+                        isOpen ? 'rotate-180 text-[#0052FF]' : ''
+                      }`}
+                      strokeWidth={1.75}
+                    />
+                  </button>
+                  <div
+                    className={`grid accordion-smooth ${
+                      isOpen ? 'grid-rows-[1fr] opacity-100 pb-5' : 'grid-rows-[0fr] opacity-0'
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <p className="text-[15px] leading-relaxed text-[#526077] max-w-[65ch]">
+                        {item.a}
                       </p>
                     </div>
                   </div>
-                )}
-              </div>
-
-            </div>
-          </section>
-
-
-          {/* ================================================================
-            SECTION 7 — COMPARISON: FLAT SOFTWARE VS. PERCENTAGE TOLLS
-          ================================================================ */}
-          <section id="comparison" className="py-20 md:py-28 bg-slate-50 border-b border-slate-200 scroll-mt-24">
-            <div className="max-w-[1100px] mx-auto px-4 sm:px-6">
-              <div className="text-center max-w-2xl mx-auto mb-12">
-                <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight mb-4">
-                  Flat software vs. percentage tolls.
-                </h2>
-                <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal">
-                  Compare the economics of direct ownership against traditional aggregators and generic website builders.
-                </p>
-              </div>
-
-              {/* Comparison Matrix Table */}
-              <div className="max-w-4xl mx-auto overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <div className="overflow-x-auto -mx-1 sm:mx-0">
-                  <table className="w-full text-left text-sm min-w-[620px]">
-                    <thead className="bg-slate-100 border-b border-slate-200 text-slate-700 text-xs font-bold uppercase tracking-wider">
-                      <tr>
-                        <th scope="col" className="px-5 py-4 w-1/4">Commercial Dimension</th>
-                        <th scope="col" className="px-5 py-4 w-1/3 bg-blue-50/70 text-blue-900 font-bold border-x border-blue-100">
-                          <div className="flex items-center justify-between">
-                            <span>FeraSetu Commerce</span>
-                            <span className="px-2 py-0.5 rounded bg-orange-600 text-white text-[10px] font-bold uppercase tracking-wider">
-                              0% Toll
-                            </span>
-                          </div>
-                        </th>
-                        <th scope="col" className="px-5 py-4 w-1/3 text-slate-600">
-                          Aggregator / Marketplace
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-200">
-                      <tr className="comparison-row">
-                        <td className="px-5 py-4 font-bold text-slate-900">Platform Commission</td>
-                        <td className="px-5 py-4 bg-blue-50/30 text-blue-900 font-bold border-x border-blue-100">
-                          <div className="flex items-center justify-between gap-2">
-                            <span>0% (Flat subscription only)</span>
-                            <span className="text-[11px] font-bold text-orange-700 bg-orange-50 px-2 py-0.5 rounded border border-orange-200 shrink-0">
-                              100% Margin
-                            </span>
-                          </div>
-                        </td>
-                        <td className="px-5 py-4 text-slate-600">
-                          15% to 25% deducted from every order
-                        </td>
-                      </tr>
-                      <tr className="comparison-row">
-                        <td className="px-5 py-4 font-bold text-slate-900">Customer Data Ownership</td>
-                        <td className="px-5 py-4 bg-blue-50/30 text-blue-900 font-semibold border-x border-blue-100">
-                          100% unmasked (phone &amp; order history in your private ledger)
-                        </td>
-                        <td className="px-5 py-4 text-slate-600">
-                          Masked or completely withheld from seller
-                        </td>
-                      </tr>
-                      <tr className="comparison-row">
-                        <td className="px-5 py-4 font-bold text-slate-900">Payout Mechanism</td>
-                        <td className="px-5 py-4 bg-blue-50/30 text-blue-900 font-semibold border-x border-blue-100">
-                          Direct settlement into your business bank account
-                        </td>
-                        <td className="px-5 py-4 text-slate-600">
-                          7 to 14-day platform escrow hold periods
-                        </td>
-                      </tr>
-                      <tr className="comparison-row">
-                        <td className="px-5 py-4 font-bold text-slate-900">Autonomous Shop Monitoring</td>
-                        <td className="px-5 py-4 bg-blue-50/30 text-blue-900 font-semibold border-x border-blue-100">
-                          Fero Store Intelligence audits deposits, watches stock &amp; suggests moves
-                        </td>
-                        <td className="px-5 py-4 text-slate-600">
-                          Algorithms push ads to your buyers instead of helping you
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
                 </div>
-              </div>
-
-              {/* Transparent Note */}
-              <div className="mt-6 p-4 rounded-xl bg-slate-100 border border-slate-200 text-center max-w-3xl mx-auto text-xs text-slate-600 leading-relaxed">
-                <span className="font-semibold text-slate-800">Payment Processor Note: </span>
-                Standard merchant gateway processing fees apply directly from your payment processor ({market === 'IN' ? 'Cashfree' : 'Stripe'}). FeraSetu charges 0% commission surcharge.
-              </div>
-            </div>
-          </section>
-
-
-          {/* ================================================================
-            SECTION 8 — PREDICTABLE PRICING
-          ================================================================ */}
-          <section id="pricing" className="py-20 md:py-28 bg-white border-b border-slate-200 scroll-mt-24" aria-label="FeraSetu pricing plans">
-            <div className="max-w-[1100px] mx-auto px-4 sm:px-6">
-              <div className="text-center max-w-2xl mx-auto mb-12">
-                <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight mb-4">
-                  Simple software subscription. 0% sales commission.
-                </h2>
-                <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal">
-                  FeraSetu charges a predictable subscription. We charge <strong>0% platform commission</strong> on your sales.
-                </p>
-              </div>
-
-              {/* Plans Grid */}
-              <div className={`grid gap-6 mx-auto mb-10 items-stretch ${
-                previewPlans.length === 2 ? 'md:grid-cols-2 max-w-3xl' : 'md:grid-cols-3 max-w-5xl'
-              }`}>
-                {previewPlans.map((plan) => {
-                  const isPopular = plan.highlighted ?? (plan.id === 'pro');
-                  const PlanIcon = plan.id === 'pro' ? Sparkles : plan.id === 'business' ? Zap : Store;
-
-                  return (
-                    <div
-                      key={plan.id}
-                      className={`rounded-2xl p-6 sm:p-7 flex flex-col relative transition-all duration-200 ${
-                        isPopular
-                          ? 'bg-white border-2 border-[#0052FF] shadow-lg shadow-blue-500/10'
-                          : 'bg-white border border-slate-200 shadow-sm hover:border-slate-300'
-                      }`}
-                    >
-                      {isPopular && (
-                        <div className="absolute top-0 right-6 transform -translate-y-1/2 bg-[#0052FF] text-white text-[11px] font-bold px-3 py-0.5 rounded-full uppercase tracking-wider shadow-sm flex items-center gap-1">
-                          <Zap size={11} aria-hidden="true" />
-                          <span>Most Popular</span>
-                        </div>
-                      )}
-
-                      <div className="mb-6">
-                        <div className="flex items-center gap-2 mb-1.5">
-                          <div className={`w-8 h-8 rounded-lg flex items-center justify-center border shadow-xs ${
-                            isPopular ? 'bg-blue-50 border-blue-200 text-[#0052FF]' : 'bg-slate-50 border-slate-200 text-slate-700'
-                          }`}>
-                            <PlanIcon size={16} aria-hidden="true" />
-                          </div>
-                          <h3 className="font-bold text-2xl text-slate-900">{plan.displayName}</h3>
-                        </div>
-                        <p className="text-sm text-slate-600 min-h-[40px] leading-relaxed">
-                          {plan.tagline}
-                        </p>
-
-                        <div className="mt-5 pb-5 border-b border-slate-100">
-                          <div className="flex items-baseline gap-1">
-                            <span className="text-4xl font-extrabold text-slate-900 tabular-nums">
-                              {formatPrice(plan.price.monthly)}
-                            </span>
-                            <span className="text-sm text-slate-500 font-semibold">
-                              {plan.price.monthly === 0 ? 'forever' : '/month'}
-                            </span>
-                          </div>
-                          <div className="text-xs text-slate-500 font-medium mt-1.5">
-                            {market === 'IN' && plan.price.monthly === 0
-                              ? 'Permanent Free Plan · No credit card required'
-                              : `${config.trialDays || 14}-day free trial · Cancel anytime`}
-                          </div>
-                        </div>
-
-                        <ul className="text-sm space-y-3 mt-5 text-slate-700">
-                          {plan.features.filter(f => typeof f === 'string' || f.included).slice(0, 6).map((f, i) => (
-                            <li key={i} className="flex items-start gap-2.5">
-                              <Check size={15} className={`shrink-0 mt-0.5 ${isPopular ? 'text-[#0052FF] font-bold' : 'text-slate-500'}`} aria-hidden="true" />
-                              <span className="leading-snug text-xs sm:text-sm">{typeof f === 'string' ? f : f.label}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      <div className="mt-auto pt-4">
-                        <button
-                          type="button"
-                          onClick={() => handleStart(`plan_${plan.id}`)}
-                          className={`group w-full py-3 rounded-xl font-bold text-center text-sm transition-all duration-150 cursor-pointer flex items-center justify-center gap-1.5 hover:-translate-y-0.5 ${
-                            isPopular
-                              ? 'bg-[#0052FF] hover:bg-[#0047E0] text-white shadow-md shadow-blue-500/25'
-                              : 'bg-slate-900 hover:bg-slate-800 text-white shadow-xs'
-                          }`}
-                        >
-                          <span>
-                            {market === 'IN' && plan.price.monthly === 0
-                              ? 'Start Free Store'
-                              : (market === 'IN' ? `Get ${plan.displayName}` : `Start ${config.trialDays || 14}-Day Free Trial`)}
-                          </span>
-                          <ArrowRight size={14} className="transition-transform duration-150 group-hover:translate-x-1" aria-hidden="true" />
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className="text-center">
-                <Link
-                  to={getLocalizedLink('/pricing')}
-                  className="group text-blue-600 hover:text-blue-800 font-bold text-sm inline-flex items-center gap-1.5 transition-colors"
-                >
-                  <span>Compare all plan features &amp; limits in detail</span>
-                  <ArrowRight size={14} className="transition-transform duration-150 group-hover:translate-x-1" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
-          </section>
-
-
-          {/* ================================================================
-            SECTION 9 — SKEPTICISM RESOLUTION: FAQ
-          ================================================================ */}
-          <FAQSection
-            title="Questions independent merchants ask"
-            subtitle="Honest answers with complete operational clarity."
-          />
-
-
-          {/* ================================================================
-            SECTION 10 — FINAL CTA: DIRECT COMMERCE
-          ================================================================ */}
-          <section className="py-24 md:py-32 bg-gradient-to-b from-[#050C1B] via-[#091530] to-[#040814] text-white relative overflow-hidden border-t border-slate-800/80">
-            {/* Swiss Architectural Grid */}
-            <div
-              className="absolute inset-0 pointer-events-none opacity-[0.08]"
-              style={{
-                backgroundImage: 'radial-gradient(circle at 1px 1px, #38bdf8 1px, transparent 0)',
-                backgroundSize: '32px 32px',
-              }}
-              aria-hidden="true"
-            />
-            
-            {/* Ambient Sovereign Blue & Warm Saffron Radial Glows */}
-            <div
-              className="absolute top-1/4 left-1/4 -translate-x-1/2 w-[550px] h-[350px] bg-[#0052FF]/20 blur-[120px] rounded-full pointer-events-none"
-              aria-hidden="true"
-            />
-            <div
-              className="absolute bottom-1/4 right-1/4 translate-x-1/2 w-[500px] h-[320px] bg-[#EA580C]/15 blur-[120px] rounded-full pointer-events-none"
-              aria-hidden="true"
-            />
-
-            <div className="max-w-[820px] mx-auto px-4 sm:px-6 text-center relative z-10">
-
-              {/* Direct Commerce Trust Badge */}
-              <div className="mb-6 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/90 border border-slate-700/80 hover:border-emerald-500/50 transition-colors duration-200 shadow-md backdrop-blur-md cursor-default">
-                <ShieldCheck size={16} className="text-emerald-400" />
-                <span className="text-xs font-semibold text-slate-200">
-                  Independent store · Direct bank settlements · 0% commission
-                </span>
-              </div>
-
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight leading-tight mb-5 drop-shadow-sm">
-                Bring your business online. Keep it yours.
-              </h2>
-
-              <p className="text-lg sm:text-xl text-slate-300 mb-9 max-w-xl mx-auto leading-relaxed font-normal">
-                Direct customer orders, instant bank deposits, and automated store monitoring without giving away your hard-earned margins.
-              </p>
-
-              {/* Tactile 3D Action Button */}
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-9 max-w-md mx-auto">
-                <button
-                  type="button"
-                  onClick={() => handleStart('final_cta')}
-                  className="group w-full sm:w-auto px-9 py-4 rounded-2xl bg-[#EA580C] hover:bg-[#D9480F] active:bg-[#C2410C] text-white font-bold text-base transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer shadow-[0_4px_14px_rgba(234,88,12,0.4),0_2px_4px_rgba(0,0,0,0.2)] hover:shadow-[0_8px_24px_rgba(234,88,12,0.5)] hover:-translate-y-0.5 active:translate-y-0.5 active:scale-[0.985] active:shadow-inner select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
-                >
-                  <span>Bring my business online</span>
-                  <ArrowRight size={18} className="transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
-                </button>
-              </div>
-
-              <div className="text-xs sm:text-sm text-slate-400 font-medium flex flex-wrap items-center justify-center gap-2.5">
-                <span className="bg-slate-900/90 px-3.5 py-1.5 rounded-xl border border-slate-800 text-slate-300 hover:border-slate-700 transition-colors backdrop-blur-xs">
-                  {market === 'IN' ? 'Permanent Free Plan' : '14-day trial'}
-                </span>
-                <span className="text-slate-600">•</span>
-                <span className="bg-slate-900/90 px-3.5 py-1.5 rounded-xl border border-slate-800 text-slate-300 hover:border-slate-700 transition-colors backdrop-blur-xs">
-                  No credit card to start
-                </span>
-                <span className="text-slate-600">•</span>
-                <span className="bg-slate-900/90 px-3.5 py-1.5 rounded-xl border border-orange-500/30 text-orange-300 font-semibold hover:border-orange-500/50 transition-colors backdrop-blur-xs">
-                  0% FeraSetu platform commission
-                </span>
-              </div>
-            </div>
-          </section>
-
+              );
+            })}
+          </div>
         </div>
-      </PublicLayout>
-    </>
+      </section>
+
+      {/* 8. FINAL CTA — Committed Sovereign Blue Band */}
+      <section className="bg-[#0052FF] text-white py-20 lg:py-24">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+          <div className="max-w-xl space-y-3">
+            <h2 className="font-display text-3xl sm:text-[2.6rem] font-extrabold tracking-[-0.03em] leading-[1.08] text-white">
+              Ready to put your shop online on your own terms?
+            </h2>
+            <p className="text-[17px] text-[#DBEAFE] leading-relaxed">
+              Start with your free store address today. Keep every customer relationship and every rupee after payment processing.
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-3 shrink-0">
+            <Button
+              type="button"
+              variant="brand"
+              size="xl"
+              onClick={() => handleGetStarted('final_cta')}
+            >
+              <span>Open free store</span>
+              <ArrowRight className="h-5 w-5" strokeWidth={2} />
+            </Button>
+            <Button
+              asChild
+              size="xl"
+              variant="outline"
+              className="bg-white/10 text-white border-white/30 hover:bg-white hover:text-[#0052FF]"
+            >
+              <Link to={getLocalizedLink('/docs')}>Read the docs</Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+    </PublicLayout>
   );
 }

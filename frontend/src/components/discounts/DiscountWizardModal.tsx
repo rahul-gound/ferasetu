@@ -439,7 +439,7 @@ export default function DiscountWizardModal({
                       id: 'bogo',
                       title: 'Buy X Get Y (BOGO)',
                       desc: 'Reward buyers with free or discounted companion items',
-                      icon: <ShoppingBag size={18} className="text-purple-600" />,
+                      icon: <ShoppingBag size={18} className="text-blue-600" />,
                     },
                     {
                       id: 'free_shipping',
@@ -683,7 +683,7 @@ export default function DiscountWizardModal({
                         }}
                         className={`p-2.5 rounded-lg border text-xs font-bold transition-all ${
                           bogoRewardType === 'free'
-                            ? 'border-purple-600 bg-purple-50 text-purple-700'
+                            ? 'border-blue-600 bg-blue-50 text-blue-700'
                             : 'border-slate-200 bg-white text-slate-600'
                         }`}
                       >
@@ -694,7 +694,7 @@ export default function DiscountWizardModal({
                         onClick={() => setBogoRewardType('percentage')}
                         className={`p-2.5 rounded-lg border text-xs font-bold transition-all ${
                           bogoRewardType === 'percentage'
-                            ? 'border-purple-600 bg-purple-50 text-purple-700'
+                            ? 'border-blue-600 bg-blue-50 text-blue-700'
                             : 'border-slate-200 bg-white text-slate-600'
                         }`}
                       >

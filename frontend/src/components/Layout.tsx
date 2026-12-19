@@ -1,151 +1,85 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
-
-import { NavLink, useNavigate, useLocation, Outlet } from 'react-router-dom';
-
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-
 import {
-
-  LayoutDashboard,
-
-  Package,
-
-  ShoppingCart,
-
-  BarChart3,
-
-  Globe,
-
-  LogOut,
-
-  Menu,
-
-  X,
-
-  LifeBuoy,
-
-  Coins,
-
-  MessageSquare,
-
-  MessageSquareText,
-
-  Mail,
-
-  Sparkles,
-
-  Bell,
-
-  Gift,
-
-  Truck,
-
   ArrowRightLeft,
-
-  Tag,
-
-  ChevronDown,
-
-  ChevronUp,
-
+  BarChart3,
+  Bell,
   ChevronLeft,
-
   ChevronRight,
-
-  Wrench,
-
-  Settings,
-
-  Sliders,
-
-  Zap,
-
-  ArrowUpRight,
-
-  Users,
-
-  Server,
-
-  ExternalLink,
-
+  Coins,
   Copy,
-
   CreditCard,
-
-  ShieldCheck,
-
-  Megaphone,
-
+  ExternalLink,
+  Gift,
+  Globe,
+  LayoutDashboard,
+  LifeBuoy,
+  LogOut,
+  Mail,
+  Menu,
+  MessageSquare,
+  MessageSquareText,
+  Package,
   Palette,
-
+  Search,
+  Server,
+  ShieldCheck,
+  ShoppingCart,
+  Sparkles,
+  Tag,
+  TrendingUp,
+  Users,
+  X,
+  Zap,
 } from 'lucide-react';
-
 import toast from 'react-hot-toast';
-
 import api from '../services/api';
-
 import { useAuth } from '../contexts/AuthContext';
 import { useRealtimeSync } from '../services/realtimeSync';
-
 import { useAiAssistant } from '../contexts/AiAssistantContext';
-
 import ContextualAiAssistantPanel from './ai/ContextualAiAssistantPanel';
-
-import { useLanguage } from '../contexts/LanguageContext';
-
-import SEO from './SEO';
-
 import FeraSetuUpdatesCenter, { useFeraSetuUpdates } from './notifications/FeraSetuUpdatesCenter';
-
-import { isSyntheticUserIdentifier, cleanUserSubtitle, resolveEffectiveProfilePicture } from '../utils/avatarUtils';
-
+import { cleanUserSubtitle, resolveEffectiveProfilePicture } from '../utils/avatarUtils';
 import { platformSitesApi } from '../services/platformSitesApi';
 
-
-
 interface NavItem {
-
   path: string;
-
-  icon: React.ReactNode;
-
-  labelKey?: TranslationKey;
-
   label: string;
-
-  badge?: string | number;
-
-  badgeColor?: 'orange' | 'blue';
-
+  icon: React.ReactNode;
+  badge?: number;
+  accent?: 'orange' | 'blue';
 }
-
-
 
 interface NavGroup {
-
-  groupLabel: string;
-
+  title: string;
   items: NavItem[];
-
 }
 
-
-
 export default function Layout({ children }: { children?: React.ReactNode }) {
-
   const { user, logout } = useAuth();
-
-  // Real-time synchronization for authenticated merchant dashboard
-  useRealtimeSync({
-    channel: 'dashboard',
-    enabled: Boolean(user),
-  });
-
-  const { translate } = useLanguage();
+  useRealtimeSync({ channel: 'dashboard', enabled: Boolean(user) });
 
   const navigate = useNavigate();
-
   const location = useLocation();
+  const { isOpen: isAssistantOpen, toggleAssistant } = useAiAssistant();
+  const {
+    announcements,
+    unreadCount: unreadUpdatesCount,
+    readIds,
+    markAsRead,
+    markAllAsRead,
+  } = useFeraSetuUpdates();
+
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [updatesOpen, setUpdatesOpen] = useState(false);
+  const [hasPlatformAccess, setHasPlatformAccess] = useState(false);
+
+  const profileRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
 
   const isWebsiteBuilder =
     (location.pathname === '/website-builder' ||
@@ -155,1391 +89,427 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
       location.pathname.startsWith('/pro/')) &&
     !location.pathname.includes('/settings');
 
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-
-  const [isCollapsed, setIsCollapsed] = useState(false);
-
-  const [searchQuery, setSearchQuery] = useState('');
-
-  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
-
-  const [updatesOpen, setUpdatesOpen] = useState(false);
-
-  const profileMenuRef = useRef<HTMLDivElement>(null);
-
-  const searchInputRef = useRef<HTMLInputElement>(null);
-
-  const [hasPlatformAccess, setHasPlatformAccess] = useState(false);
-
-  const { isOpen: isAssistantOpen, toggleAssistant } = useAiAssistant();
-
-
-
   useEffect(() => {
-
     let active = true;
-
-    platformSitesApi.getEntitlement()
-
+    platformSitesApi
+      .getEntitlement()
       .then((res) => {
-
-        if (active && res.status === 'authorized') {
-
-          setHasPlatformAccess(true);
-
-        }
-
+        if (active && res.status === 'authorized') setHasPlatformAccess(true);
       })
-
       .catch(() => {
-
         if (active) setHasPlatformAccess(false);
-
       });
-
-    return () => { active = false; };
-
+    return () => {
+      active = false;
+    };
   }, [user]);
 
-
-
   useEffect(() => {
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-
-      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
-
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-
-        searchInputRef.current?.focus();
-
+        searchRef.current?.focus();
       }
-
+      if (e.key === 'Escape') {
+        setProfileOpen(false);
+        setUpdatesOpen(false);
+        setSidebarOpen(false);
+      }
     };
-
-    window.addEventListener('keydown', handleKeyDown);
-
-    return () => window.removeEventListener('keydown', handleKeyDown);
-
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  useEffect(() => {
+    setSidebarOpen(false);
+  }, [location.pathname]);
 
-
-  // FeraSetu Updates & Messages hook
-
-  const {
-
-    announcements,
-
-    unreadCount: unreadUpdatesCount,
-
-    readIds,
-
-    markAsRead,
-
-    markAllAsRead,
-
-  } = useFeraSetuUpdates();
-
-
-
-  // Fetch orders count — unified queryKey ['orders'] shared with DashboardPage
+  useEffect(() => {
+    const onClickOutside = (e: MouseEvent) => {
+      if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
+        setProfileOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onClickOutside);
+    return () => document.removeEventListener('mousedown', onClickOutside);
+  }, []);
 
   const { data: ordersData } = useQuery<any>({
-
     queryKey: ['orders'],
-
     queryFn: async () => {
-
       try {
-
         const res = await api.get('/orders');
-
         return res.data.orders || res.data || [];
-
       } catch {
-
         return [];
-
       }
-
     },
-
     staleTime: 30000,
-
   });
 
-
-
-  const ordersList: any[] = useMemo(() => {
-
-    if (Array.isArray(ordersData)) return ordersData;
-
-    if (ordersData && Array.isArray((ordersData as any).orders)) return (ordersData as any).orders;
-
-    return [];
-
+  const pendingOrdersCount = useMemo(() => {
+    const list: any[] = Array.isArray(ordersData)
+      ? ordersData
+      : Array.isArray(ordersData?.orders)
+      ? ordersData.orders
+      : [];
+    return list.filter((o) => String(o?.status || '').toLowerCase() === 'pending').length;
   }, [ordersData]);
 
+  const storeSlug = user?.subdomain || user?.organization?.store_slug || '';
+  const liveStoreUrl = user?.custom_domain
+    ? `https://${user.custom_domain}`
+    : storeSlug
+    ? `https://${storeSlug}.ferasetu.store`
+    : '';
 
+  const copyStoreUrl = async () => {
+    if (!liveStoreUrl) return;
+    try {
+      await navigator.clipboard.writeText(liveStoreUrl);
+      toast.success('Store link copied');
+    } catch {
+      toast.error('Could not copy link');
+    }
+  };
 
-  const pendingOrdersCount = useMemo(
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = searchQuery.trim();
+    if (!q) return;
+    navigate(`/orders?search=${encodeURIComponent(q)}`);
+  };
 
-    () => ordersList.filter(o => o.status === 'pending' || o.status === 'processing').length,
-
-    [ordersList]
-
-  );
-
-  const totalOrdersCount = ordersList.length;
-
-
-
-  // Fetch customer stats for sidebar badge
-
-  const { data: customersData } = useQuery<any>({
-
-    queryKey: ['customers'],
-
-    queryFn: async () => {
-
-      try {
-
-        const res = await api.get('/customers');
-
-        return res.data;
-
-      } catch {
-
-        return null;
-
-      }
-
-    },
-
-    staleTime: 30000,
-
-  });
-
-
-
-  const totalCustomersCount = customersData?.stats?.total_customers ?? customersData?.customers?.length ?? 0;
-
-
-
-  // ── 4+1 Daily Rhythm Anchors (Hick's Law - Zero Clutter) ──
-
-  // ── 5 Daily Rhythm Anchors (Hick's Law - Core Shopkeeper Operating Stack) ──
-  const dailyNavItems: NavItem[] = useMemo(() => [
-    { path: '/dashboard', icon: <LayoutDashboard size={17} />, label: 'Dashboard' },
+  const primaryItems: NavItem[] = [
+    { path: '/dashboard', label: 'Dashboard', icon: <LayoutDashboard size={18} strokeWidth={1.75} /> },
     {
       path: '/orders',
-      icon: <ShoppingCart size={17} />,
-      label: 'Orders & Counter',
-      badge: totalOrdersCount > 0 ? totalOrdersCount : undefined,
-      badgeColor: 'orange',
+      label: 'Orders',
+      icon: <ShoppingCart size={18} strokeWidth={1.75} />,
+      badge: pendingOrdersCount > 0 ? pendingOrdersCount : undefined,
+      accent: 'orange',
     },
-    { path: '/products', icon: <Package size={17} />, label: 'Products & Stock' },
+    { path: '/products', label: 'Products', icon: <Package size={18} strokeWidth={1.75} /> },
+    { path: '/customers', label: 'Customers', icon: <Users size={18} strokeWidth={1.75} /> },
+    { path: '/website-builder', label: 'Website Builder', icon: <Palette size={18} strokeWidth={1.75} /> },
+  ];
+
+  const groups: NavGroup[] = [
     {
-      path: '/customers',
-      icon: <Users size={17} />,
-      label: 'Customers & Khata',
-      badge: totalCustomersCount > 0 ? totalCustomersCount : undefined,
-      badgeColor: 'blue',
+      title: 'Storefront',
+      items: [
+        { path: '/website-design', label: 'Themes & Design', icon: <Sparkles size={18} strokeWidth={1.75} /> },
+        { path: '/website-settings', label: 'SEO & Settings', icon: <Globe size={18} strokeWidth={1.75} /> },
+        { path: '/domains', label: 'Domains', icon: <ShieldCheck size={18} strokeWidth={1.75} /> },
+        { path: '/dashboard/discounts', label: 'Discounts', icon: <Tag size={18} strokeWidth={1.75} /> },
+        { path: '/gift-cards', label: 'Gift Cards', icon: <Gift size={18} strokeWidth={1.75} /> },
+        { path: '/transfers', label: 'Transfers', icon: <ArrowRightLeft size={18} strokeWidth={1.75} /> },
+      ],
     },
-    { path: '/website-builder', icon: <Globe size={17} />, label: 'Website Builder' },
-  ], [totalOrdersCount, totalCustomersCount]);
-
-  // ── Categorized Drawer 1: Store Tools & Domains ──
-  const toolsNavItems: NavItem[] = useMemo(() => [
-    { path: '/domains', icon: <Globe size={17} />, label: 'Domains & DNS' },
-    { path: '/dashboard/discounts', icon: <Tag size={17} />, label: 'Discounts & Coupons' },
-  ], []);
-
-  // ── Categorized Drawer 2: Finance & Growth ──
-  const financeNavItems: NavItem[] = useMemo(() => [
-    { path: '/payments', icon: <CreditCard size={17} />, label: 'Payments & Settlements' },
-    { path: '/analytics', icon: <BarChart3 size={17} />, label: 'Analytics' },
-    { path: '/marketing-and-seo', icon: <Megaphone size={17} />, label: 'Marketing & SEO' },
     {
-      path: '/ferasetu-ai',
-      icon: <Sparkles size={17} />,
-      label: 'Fero AI Co-pilot',
-      badge: 'AI',
-      badgeColor: 'orange',
+      title: 'Growth & AI',
+      items: [
+        { path: '/analytics', label: 'Analytics', icon: <BarChart3 size={18} strokeWidth={1.75} /> },
+        { path: '/ferasetu-ai', label: 'FeraSetu AI', icon: <Sparkles size={18} strokeWidth={1.75} /> },
+        { path: '/whatsapp-assistant', label: 'WhatsApp', icon: <MessageSquareText size={18} strokeWidth={1.75} /> },
+        { path: '/marketing-and-seo', label: 'Marketing', icon: <TrendingUp size={18} strokeWidth={1.75} /> },
+        { path: '/ai-credits', label: 'AI Credits', icon: <Coins size={18} strokeWidth={1.75} /> },
+      ],
     },
-  ], []);
+    {
+      title: 'Operations',
+      items: [
+        { path: '/payments', label: 'Payments', icon: <CreditCard size={18} strokeWidth={1.75} /> },
+        { path: '/integrations', label: 'Integrations', icon: <Zap size={18} strokeWidth={1.75} /> },
+        { path: '/staff', label: 'Staff', icon: <Users size={18} strokeWidth={1.75} /> },
+        { path: '/settings/email', label: 'Email', icon: <Mail size={18} strokeWidth={1.75} /> },
+        { path: '/community', label: 'Community', icon: <MessageSquare size={18} strokeWidth={1.75} /> },
+        { path: '/support', label: 'Support', icon: <LifeBuoy size={18} strokeWidth={1.75} /> },
+        ...(hasPlatformAccess
+          ? [{ path: '/admin/platform-sites', label: 'Platform Sites', icon: <Server size={18} strokeWidth={1.75} /> }]
+          : []),
+      ],
+    },
+  ];
 
-  // ── Categorized Drawer 3: Operations & Staff ──
-  const opsNavItems: NavItem[] = useMemo(() => [
-    { path: '/staff', icon: <ShieldCheck size={17} />, label: 'Staff & Team' },
-    { path: '/integrations', icon: <Server size={17} />, label: 'Integrations Hub' },
-    { path: '/community', icon: <MessageSquareText size={17} />, label: 'Merchant Community' },
-    { path: '/support', icon: <LifeBuoy size={17} />, label: 'Merchant Support' },
-  ], []);
-
-  // Smart section auto-expansion based on active URL + persistent memory
-  const isToolsActive = useMemo(() => toolsNavItems.some(item => location.pathname.startsWith(item.path)), [toolsNavItems, location.pathname]);
-  const isFinanceActive = useMemo(() => financeNavItems.some(item => location.pathname.startsWith(item.path)), [financeNavItems, location.pathname]);
-  const isOpsActive = useMemo(() => opsNavItems.some(item => location.pathname.startsWith(item.path)), [opsNavItems, location.pathname]);
-
-  const [openSections, setOpenSections] = useState<Record<string, boolean>>(() => {
-    try {
-      const saved = localStorage.getItem('fera_nav_sections');
-      if (saved) return JSON.parse(saved);
-    } catch {}
-    return {
-      tools: true,
-      finance: true,
-      ops: true,
-    };
-  });
-
-  useEffect(() => {
-    if (isToolsActive) setOpenSections(prev => ({ ...prev, tools: true }));
-    if (isFinanceActive) setOpenSections(prev => ({ ...prev, finance: true }));
-    if (isOpsActive) setOpenSections(prev => ({ ...prev, ops: true }));
-  }, [isToolsActive, isFinanceActive, isOpsActive]);
-
-  const toggleSection = (section: 'tools' | 'finance' | 'ops') => {
-    setOpenSections(prev => {
-      const updated = { ...prev, [section]: !prev[section] };
-      try {
-        localStorage.setItem('fera_nav_sections', JSON.stringify(updated));
-      } catch {}
-      return updated;
-    });
-  };
-
-
-
-  useEffect(() => {
-
-    function handleClickOutside(event: MouseEvent) {
-
-      if (profileMenuRef.current && !profileMenuRef.current.contains(event.target as Node)) {
-
-        setProfileMenuOpen(false);
-
+  const renderNavLink = (item: NavItem) => (
+    <NavLink
+      key={item.path}
+      to={item.path}
+      end={item.path === '/dashboard'}
+      className={({ isActive }) =>
+        `flex min-h-[40px] items-center justify-between gap-2.5 rounded-xl px-3 text-[13.5px] font-medium transition-colors ${
+          isActive
+            ? 'bg-[#EFF5FF] text-[#0052FF] font-semibold'
+            : 'text-[#334155] hover:bg-[#F7F9FC] hover:text-[#091124]'
+        }`
       }
-
-    }
-
-    document.addEventListener('mousedown', handleClickOutside);
-
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-
-  }, []);
-
-
-
-  const handleLogout = () => {
-
-    logout();
-
-    navigate('/login');
-
-  };
-
-
-
-  const planTitle = user?.plan
-
-    ? user.plan.charAt(0).toUpperCase() + user.plan.slice(1)
-
-    : 'Free';
-
-
-
-  const storeDisplayName = useMemo(() => {
-
-    if (user?.business_name && !isSyntheticUserIdentifier(user.business_name)) {
-
-      return user.business_name.trim();
-
-    }
-
-    if (user?.name && !isSyntheticUserIdentifier(user.name)) {
-
-      return user.name.trim();
-
-    }
-
-    return 'My Store';
-
-  }, [user?.business_name, user?.name]);
-
-
-
-  const storeSubdomain = useMemo(() => {
-
-    if (user?.hostname && !isSyntheticUserIdentifier(user.hostname)) {
-
-      return user.hostname.trim();
-
-    }
-
-    const slug = user?.organization?.store_slug || user?.subdomain;
-
-    if (slug && !isSyntheticUserIdentifier(slug)) {
-
-      return `${slug}.ferasetu.store`;
-
-    }
-
-    return 'mystore.ferasetu.store';
-
-  }, [user?.hostname, user?.organization?.store_slug, user?.subdomain]);
-
-
-
-  const userSubtitle = useMemo(() => {
-
-    return cleanUserSubtitle(user?.email, storeSubdomain);
-
-  }, [user?.email, storeSubdomain]);
-
-
-
-  const userProfilePic = useMemo(() => {
-
-    return resolveEffectiveProfilePicture({
-
-      customPicture: user?.profile_picture,
-
-      oauthPicture: (user as any)?.profilePictureUrl,
-
-      seedName: storeDisplayName || user?.email,
-
-      preferredStyle: 'google',
-
-    });
-
-  }, [user?.profile_picture, (user as any)?.profilePictureUrl, storeDisplayName, user?.email]);
-
-  const avatarLetter = (storeDisplayName || 'M').charAt(0).toUpperCase();
-
-
-
-  const sidebarContent = (
-
-    <div
-
-      className={`flex h-full flex-col overflow-hidden border-r border-[#E5EAF1] bg-white transition-all duration-300 ${
-
-        isCollapsed ? 'w-[80px]' : 'w-[256px]'
-
-      }`}
-
+      title={isCollapsed ? item.label : undefined}
     >
-
-      {/* Brand & Toggle Header */}
-
-      <div
-
-        className={`flex border-b border-[#E5EAF1] py-4 transition-all duration-300 ${
-
-          isCollapsed
-
-            ? 'flex-col items-center justify-center px-2 gap-3'
-
-            : 'items-center justify-between px-5'
-
-        }`}
-
-      >
-
-        <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'justify-start'}`}>
-
-          {isCollapsed ? (
-
-            <img
-
-              src="/favicon.png"
-
-              alt="FeraSetu"
-
-              className="h-8 w-8 object-contain self-center"
-
-            />
-
-          ) : (
-
-            <img
-
-              src="/logo-official.png"
-
-              alt="FeraSetu"
-
-              className="h-9 w-auto object-contain self-start"
-
-            />
-
-          )}
-
-        </div>
-
-        <button
-
-          type="button"
-
-          onClick={() => setIsCollapsed(!isCollapsed)}
-
-          className="hidden md:flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5EAF1] bg-white text-[#667085] hover:bg-slate-50 hover:text-[#152238] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052FF] cursor-pointer shrink-0"
-
-          aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-
-          title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-
-          aria-expanded={!isCollapsed}
-
+      <span className="flex items-center gap-3 min-w-0">
+        <span className="shrink-0">{item.icon}</span>
+        {!isCollapsed && <span className="truncate">{item.label}</span>}
+      </span>
+      {!isCollapsed && item.badge !== undefined && (
+        <span
+          className={`inline-flex min-w-[20px] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums ${
+            item.accent === 'orange'
+              ? 'bg-[#EA580C] text-white'
+              : 'bg-[#0052FF] text-white'
+          }`}
         >
-
-          {isCollapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
-
-        </button>
-
-      </div>
-
-
-
-      {/* ── 4+1 Daily Rhythm Navigation & Shop Toolkit ── */}
-
-      <nav
-
-        aria-label="Merchant Navigation"
-
-        className={`flex flex-1 flex-col overflow-y-auto min-h-0 py-4 transition-all duration-300 ${
-
-          isCollapsed ? 'px-2 gap-3' : 'px-3 gap-3'
-
-        }`}
-
-      >
-
-        {/* Helper function for nav item rendering */}
-
-        {(() => {
-
-          const renderItem = (item: NavItem) => {
-
-            const badgeVal = item.badge;
-
-            const hasBadge = badgeVal !== undefined && (typeof badgeVal === 'string' || Number(badgeVal) > 0);
-
-            return (
-
-              <NavLink
-
-                key={item.path}
-
-                to={item.path}
-
-                title={item.label}
-
-                onClick={() => setSidebarOpen(false)}
-
-                className={({ isActive }) =>
-
-                  `flex min-h-[38px] items-center rounded-xl text-[13px] font-medium transition-all duration-150 ${
-
-                    isCollapsed
-
-                      ? `justify-center px-0 py-2.5 ${
-
-                          isActive
-
-                            ? 'bg-blue-50 text-[#0052FF] font-semibold'
-
-                            : 'text-[#667085] hover:bg-slate-50 hover:text-[#152238]'
-
-                        }`
-
-                      : `gap-2.5 px-3 py-2 ${
-
-                          isActive
-
-                            ? 'bg-blue-50 text-[#0052FF] font-semibold border-l-2 border-[#0052FF] pl-[10px]'
-
-                            : 'text-[#667085] hover:bg-slate-50 hover:text-[#152238]'
-
-                        }`
-
-                  } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052FF]`
-
-                }
-
-              >
-
-                <span className="relative shrink-0 flex items-center justify-center">
-
-                  {item.icon}
-
-                  {isCollapsed && hasBadge && (
-
-                    <span
-
-                      className={`absolute -top-1 -right-1 h-2 w-2 rounded-full ring-2 ring-white ${
-
-                        item.badgeColor === 'orange' ? 'bg-orange-500' : 'bg-[#0052FF]'
-
-                      }`}
-
-                    />
-
-                  )}
-
-                </span>
-
-                {!isCollapsed && (
-
-                  <>
-
-                    <span className="flex-1 truncate">{item.label}</span>
-
-                    {hasBadge && (
-
-                      <span
-
-                        className={`px-1.5 py-0.5 rounded-md text-[9px] font-bold tracking-wide ${
-
-                          item.badgeColor === 'orange'
-
-                            ? 'bg-orange-100 text-orange-600'
-
-                            : 'bg-blue-100 text-[#0052FF]'
-
-                        }`}
-
-                      >
-
-                        {badgeVal}
-
-                      </span>
-
-                    )}
-
-                  </>
-
-                )}
-
-              </NavLink>
-
-            );
-
-          };
-
-
-
-          return (
-            <div className="flex flex-col gap-1">
-              {/* Daily Anchors & Core Store Links */}
-              <div className="flex flex-col gap-0.5">
-                {dailyNavItems.map(renderItem)}
-                {toolsNavItems.map(renderItem)}
-              </div>
-
-              {/* Drawer 2: Finance & Growth */}
-              {isCollapsed ? (
-                <>
-                  <div className="my-1 border-t border-[#E5EAF1]/70 mx-2" />
-                  <div className="flex flex-col gap-0.5">
-                    {financeNavItems.map(renderItem)}
-                  </div>
-                </>
-              ) : (
-                <div className="mt-1 pt-1.5 border-t border-[#E5EAF1]/60">
-                  <button
-                    type="button"
-                    onClick={() => toggleSection('finance')}
-                    className="w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-[10px] font-bold tracking-wider text-[#8A94A6] uppercase hover:text-[#152238] hover:bg-slate-50 transition-colors cursor-pointer"
-                  >
-                    <span>Finance & Growth</span>
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] font-semibold text-[#8A94A6] bg-slate-100 px-1.5 py-0.2 rounded">
-                        {financeNavItems.length}
-                      </span>
-                      <ChevronDown
-                        size={13}
-                        className={`transition-transform duration-200 ${
-                          openSections.finance ? 'rotate-180' : ''
-                        }`}
-                      />
-                    </div>
-                  </button>
-                  {openSections.finance && (
-                    <div className="mt-0.5 flex flex-col gap-0.5 pl-1">
-                      {financeNavItems.map(renderItem)}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Drawer 3: Operations & Support */}
-              {isCollapsed ? (
-                <>
-                  <div className="my-1 border-t border-[#E5EAF1]/70 mx-2" />
-                  <div className="flex flex-col gap-0.5">
-                    {opsNavItems.map(renderItem)}
-                  </div>
-                </>
-              ) : (
-                <div className="mt-1 pt-1.5 border-t border-[#E5EAF1]/60">
-                  <button
-                    type="button"
-                    onClick={() => toggleSection('ops')}
-                    className="w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-[10px] font-bold tracking-wider text-[#8A94A6] uppercase hover:text-[#152238] hover:bg-slate-50 transition-colors cursor-pointer"
-                  >
-                    <span>Operations</span>
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] font-semibold text-[#8A94A6] bg-slate-100 px-1.5 py-0.2 rounded">
-                        {opsNavItems.length}
-                      </span>
-                      <ChevronDown
-                        size={13}
-                        className={`transition-transform duration-200 ${
-                          openSections.ops ? 'rotate-180' : ''
-                        }`}
-                      />
-                    </div>
-                  </button>
-                  {openSections.ops && (
-                    <div className="mt-0.5 flex flex-col gap-0.5 pl-1">
-                      {opsNavItems.map(renderItem)}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          );
-
-        })()}
-
-
-
-        {hasPlatformAccess && (
-
-          <div className="mt-3 pt-3 border-t border-[#E5EAF1]/70 px-3">
-
-            <button
-
-              type="button"
-
-              onClick={() => navigate('/admin/platform-sites')}
-
-              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#0052FF] bg-blue-50/80 hover:bg-blue-100/80 border border-blue-200/60 transition-colors cursor-pointer"
-
-              title="Platform Sites — Internal Infrastructure"
-
-            >
-
-              <Server size={16} className="text-[#0052FF] shrink-0" />
-
-              {!isCollapsed && (
-
-                <>
-
-                  <span className="flex-1 text-left font-bold truncate">Platform Sites</span>
-
-                  <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-[#0052FF] text-white">
-
-                    ADMIN
-
-                  </span>
-
-                </>
-
-              )}
-
-            </button>
-
-          </div>
-
-        )}
-
-      </nav>
-
-
-
-      {/* Bottom: Plan + Store Profile */}
-
-      <div
-
-        className={`border-t border-[#E5EAF1] transition-all duration-300 ${
-
-          isCollapsed ? 'px-2 py-3 space-y-2 flex flex-col items-center' : 'px-4 py-4 space-y-3'
-
-        }`}
-
-      >
-
-        {isCollapsed ? (
-
-          <>
-
-            {/* Collapsed Plan upgrade icon button */}
-
-            <button
-
-              type="button"
-
-              onClick={() => navigate('/upgrade')}
-
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0052FF] text-white shadow-sm shadow-blue-600/20 hover:bg-blue-600 transition-colors cursor-pointer"
-
-              title={`Current Plan: ${planTitle} — Upgrade`}
-
-              aria-label="Upgrade Plan"
-
-            >
-
-              <Zap size={16} />
-
-            </button>
-
-
-
-            {/* Collapsed Store profile avatar button */}
-
-            <button
-
-              type="button"
-
-              onClick={() => navigate('/settings/email')}
-
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E5EAF1] bg-white hover:bg-slate-50 transition-colors cursor-pointer"
-
-              title={`${storeDisplayName} (${storeSubdomain}) — Manage store settings`}
-
-              aria-label="Manage store settings"
-
-            >
-
-              {userProfilePic ? (
-
-                <img
-
-                  src={userProfilePic}
-
-                  alt={storeDisplayName}
-
-                  className="h-7 w-7 shrink-0 rounded-full object-cover ring-1 ring-slate-200"
-
-                  onError={(e) => {
-
-                    (e.currentTarget as HTMLElement).style.display = 'none';
-
-                    const fallback = e.currentTarget.nextElementSibling as HTMLElement;
-
-                    if (fallback) fallback.style.display = 'flex';
-
-                  }}
-
-                />
-
-              ) : null}
-
-              <div
-
-                className={`h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#152238] text-xs font-bold text-white ${
-
-                  userProfilePic ? 'hidden' : 'flex'
-
-                }`}
-
-              >
-
-                {avatarLetter}
-
-              </div>
-
-            </button>
-
-          </>
-
-        ) : (
-
-          <>
-
-            {/* Plan badge + upgrade */}
-
-            <div className="rounded-xl border border-[#E5EAF1] bg-[#F6F8FC] p-3.5 flex items-center justify-between gap-2">
-
-              <div>
-
-                <p className="text-[9px] font-bold uppercase tracking-widest text-[#667085] mb-0.5">Current Plan</p>
-
-                <p className="text-sm font-extrabold text-[#0052FF]">{planTitle}</p>
-
-              </div>
-
-              <button
-
-                type="button"
-
-                onClick={() => navigate('/upgrade')}
-
-                className="flex items-center gap-1.5 rounded-xl bg-[#0052FF] px-3 py-1.5 text-[11px] font-bold text-white shadow-sm shadow-blue-600/20 hover:bg-blue-600 transition-colors cursor-pointer shrink-0"
-
-              >
-
-                <Zap size={11} className="shrink-0" />
-
-                Upgrade
-
-              </button>
-
-            </div>
-
-
-
-            {/* Store profile */}
-
-            <button
-
-              type="button"
-
-              onClick={() => navigate('/settings/email')}
-
-              className="w-full flex items-center justify-between gap-3 rounded-xl border border-[#E5EAF1] bg-white p-3 hover:bg-slate-50 transition-colors cursor-pointer text-left"
-
-              title="Manage store settings"
-
-            >
-
-              <div className="flex items-center gap-2.5 min-w-0">
-
-                {userProfilePic ? (
-
-                  <img
-
-                    src={userProfilePic}
-
-                    alt={storeDisplayName}
-
-                    className="h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-slate-200"
-
-                    onError={(e) => {
-
-                      (e.currentTarget as HTMLElement).style.display = 'none';
-
-                      const fallback = e.currentTarget.nextElementSibling as HTMLElement;
-
-                      if (fallback) fallback.style.display = 'flex';
-
-                    }}
-
-                  />
-
-                ) : null}
-
-                <div
-
-                  className={`h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#152238] text-xs font-bold text-white ${
-
-                    userProfilePic ? 'hidden' : 'flex'
-
-                  }`}
-
-                >
-
-                  {avatarLetter}
-
-                </div>
-
-                <div className="min-w-0">
-
-                  <div className="truncate text-[13px] font-semibold text-[#152238]">
-
-                    {storeDisplayName}
-
-                  </div>
-
-                  <div className="truncate text-[10px] text-[#667085]">
-
-                    {storeSubdomain}
-
-                  </div>
-
-                </div>
-
-              </div>
-
-              <Settings size={14} className="text-[#667085] shrink-0" />
-
-            </button>
-
-          </>
-
-        )}
-
-      </div>
-
-    </div>
-
+          {item.badge}
+        </span>
+      )}
+    </NavLink>
   );
 
-
+  const avatarUrl = resolveEffectiveProfilePicture(user?.profile_picture, user?.name || user?.business_name);
+  const subtitle = cleanUserSubtitle(user?.email || user?.business_name || '');
 
   return (
-
-    <div className="flex h-screen overflow-hidden bg-[#F6F8FC] font-sans">
-
-      <SEO title="Merchant Workspace | FeraSetu" noindex />
-
-
-
-      {/* Desktop sidebar */}
-
-      <aside className={`hidden h-full shrink-0 transition-all duration-300 md:block ${isCollapsed ? 'w-[80px]' : 'w-[256px]'}`}>
-
-        {sidebarContent}
-
-      </aside>
-
-
-
-      {/* Mobile sidebar backdrop */}
-
+    <div className="flex h-screen w-full overflow-hidden bg-[#F7F9FC] text-[#091124]">
+      {/* Mobile Sidebar Backdrop */}
       {sidebarOpen && (
-
         <div
-
-          className="fixed inset-0 z-40 bg-slate-950/40 backdrop-blur-sm md:hidden"
-
+          className="fixed inset-0 z-40 bg-[#091124]/40 lg:hidden"
           onClick={() => setSidebarOpen(false)}
-
+          aria-hidden="true"
         />
-
       )}
 
-
-
-      {/* Mobile sidebar panel */}
-
+      {/* Left Spatial Sidebar — flat wayfinding per nav-rule.md */}
       <aside
-
-        className={`fixed bottom-0 left-0 top-0 z-50 shadow-2xl transition-transform duration-300 md:hidden ${
-
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-
-        }`}
-
+        className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-[#E5EAF2] bg-white transition-all duration-200 lg:static lg:z-auto ${
+          sidebarOpen ? 'translate-x-0 w-[264px]' : '-translate-x-full lg:translate-x-0'
+        } ${isCollapsed ? 'lg:w-[72px]' : 'lg:w-[252px]'}`}
       >
+        {/* Brand Row */}
+        <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-[#E5EAF2] px-4">
+          <Link to="/dashboard" className="flex items-center gap-2 min-w-0">
+            <img
+              src={isCollapsed ? '/favicon-32x32.png' : '/logo-official.png'}
+              alt="FeraSetu"
+              className={isCollapsed ? 'h-8 w-8 rounded-lg object-contain' : 'h-8 w-auto object-contain'}
+            />
+          </Link>
 
-        <button
+          <button
+            type="button"
+            onClick={() => setIsCollapsed((prev) => !prev)}
+            aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className="hidden lg:inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#526077] hover:bg-[#F7F9FC] hover:text-[#091124]"
+          >
+            {isCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+          </button>
 
-          onClick={() => setSidebarOpen(false)}
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(false)}
+            aria-label="Close sidebar"
+            className="inline-flex lg:hidden h-9 w-9 items-center justify-center rounded-lg text-[#526077] hover:bg-[#F7F9FC]"
+          >
+            <X size={18} />
+          </button>
+        </div>
 
-          className="absolute right-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5EAF1] bg-white text-[#667085] shadow-sm transition-colors hover:bg-slate-50 hover:text-[#152238] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052FF]"
+        {/* Nav Scroll Region */}
+        <nav aria-label="Merchant workspace" className="flex-1 min-h-0 overflow-y-auto px-3 py-4 space-y-5">
+          <div className="space-y-1">{primaryItems.map(renderNavLink)}</div>
 
-          aria-label={translate('nav.closeMenu')}
+          {groups.map((group) => (
+            <div key={group.title} className="space-y-1">
+              {!isCollapsed && (
+                <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B]">
+                  {group.title}
+                </p>
+              )}
+              {group.items.map(renderNavLink)}
+            </div>
+          ))}
+        </nav>
 
-        >
-
-          <X size={18} aria-hidden="true" />
-
-        </button>
-
-        {sidebarContent}
-
+        {/* Bottom Plan Link */}
+        {!isCollapsed && (
+          <div className="shrink-0 border-t border-[#E5EAF2] p-3">
+            <Link
+              to="/upgrade"
+              className="flex items-center justify-between gap-2 rounded-xl bg-[#091124] px-3.5 py-2.5 text-white hover:bg-[#101C36] transition-colors"
+            >
+              <div className="min-w-0">
+                <p className="text-xs font-semibold truncate capitalize">{user?.plan || 'Free'} plan</p>
+                <p className="text-[11px] text-[#CBD5E1] truncate">0% commission</p>
+              </div>
+              <span className="rounded-lg bg-[#EA580C] px-2 py-0.5 text-[11px] font-bold">
+                Plan
+              </span>
+            </Link>
+          </div>
+        )}
       </aside>
 
-
-
-      {/* Main content area */}
-
-      <div className="flex min-w-0 flex-1 flex-col h-full min-h-0 overflow-hidden">
-
-        {/* Top header - hidden when merchant is on website builder tab to maximize canvas */}
-
-        {!isWebsiteBuilder && (
-          <header className="sticky top-0 z-30 flex h-[64px] w-full max-w-full shrink-0 items-center justify-between gap-2 sm:gap-4 border-b border-[#E5EAF1] bg-white/95 px-3 sm:px-5 shadow-xs backdrop-blur lg:px-6">
-            {/* Left: Mobile hamburger & Live Store Pill */}
-            <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-              <button
-                onClick={() => setSidebarOpen(true)}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5EAF1] text-[#667085] transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052FF] md:hidden shrink-0 cursor-pointer"
-              aria-label={translate('nav.openMenu')}
+      {/* Right Workspace Column — Flexbox scroll invariant: h-full min-h-0 */}
+      <div className="flex flex-1 flex-col min-w-0 h-full min-h-0">
+        {/* Top Utility Bar */}
+        <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[#E5EAF2] bg-white px-4 sm:px-6">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open menu"
+              className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-xl border border-[#E5EAF2] text-[#091124] hover:bg-[#F7F9FC]"
             >
-              <Menu size={18} aria-hidden="true" />
+              <Menu size={18} strokeWidth={1.75} />
             </button>
 
-            {/* Live Storefront Access Pill */}
-            {storeSubdomain && (
-              <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full border border-emerald-200/90 bg-emerald-50/90 text-emerald-900 text-xs font-semibold shadow-2xs shrink-0">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                <span className="truncate max-w-[120px] md:max-w-[180px] lg:max-w-[220px]">
-                  {storeSubdomain}
-                </span>
+            <form onSubmit={handleSearchSubmit} className="hidden sm:flex items-center relative max-w-sm flex-1">
+              <Search className="absolute left-3 h-4 w-4 text-[#64748B]" strokeWidth={1.75} />
+              <input
+                ref={searchRef}
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search orders (Ctrl+K)"
+                className="h-10 w-full rounded-xl border border-[#E5EAF2] bg-[#F7F9FC] pl-9 pr-3 text-sm text-[#091124] placeholder:text-[#64748B] focus:border-[#0052FF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0052FF]/15"
+              />
+            </form>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {liveStoreUrl && (
+              <div className="hidden md:flex items-center gap-1 rounded-xl border border-[#E5EAF2] bg-[#F7F9FC] px-2.5 h-10">
                 <a
-                  href={`https://${storeSubdomain}`}
+                  href={liveStoreUrl}
                   target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-emerald-950 p-1 rounded-full hover:bg-emerald-100 transition-colors shrink-0"
-                  title="Visit Live Storefront"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0052FF] hover:underline max-w-[180px] truncate"
                 >
-                  <ExternalLink size={12} />
+                  <span className="h-2 w-2 rounded-full bg-[#EA580C] shrink-0" />
+                  <span className="truncate font-mono">{user?.custom_domain || `${storeSlug}.ferasetu.store`}</span>
+                  <ExternalLink size={12} strokeWidth={2} className="shrink-0" />
                 </a>
                 <button
                   type="button"
-                  data-unstyled="true"
-                  onClick={() => {
-                    navigator.clipboard.writeText(`https://${storeSubdomain}`);
-                    toast.success('Store URL copied to clipboard!');
-                  }}
-                  className="text-[11px] text-emerald-700 hover:text-emerald-900 font-semibold underline ml-0.5 cursor-pointer shrink-0"
-                  title="Copy Store Link"
+                  onClick={copyStoreUrl}
+                  aria-label="Copy store link"
+                  className="ml-1 inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#526077] hover:bg-white hover:text-[#091124]"
                 >
-                  Copy
+                  <Copy size={13} strokeWidth={1.75} />
                 </button>
               </div>
             )}
-          </div>
 
-          {/* Search bar with Ctrl+K shortcut - visible on tablet and desktop */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (searchQuery.trim()) {
-                navigate(`/products?search=${encodeURIComponent(searchQuery.trim())}`);
-              }
-            }}
-            className="hidden md:flex flex-1 max-w-xs md:max-w-sm items-center gap-2 bg-[#F6F8FC] px-4 py-2 rounded-full text-[#667085] text-xs sm:text-sm border border-[#E5EAF1] focus-within:border-[#0052FF] focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-100 transition-all shrink min-w-0"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-slate-400">
-              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
-            </svg>
-            <input
-              ref={searchInputRef}
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search products, orders..."
-              className="bg-transparent border-none outline-none text-[#152238] text-xs sm:text-sm w-full placeholder:text-[#667085]"
-            />
-            <kbd className="hidden lg:inline-flex text-[10px] font-mono font-bold bg-white border border-[#E5EAF1] px-1.5 py-0.5 rounded text-slate-400 shrink-0 shadow-2xs">
-              Ctrl+K
-            </kbd>
-          </form>
-
-          {/* Right Header Controls - Spacious & Premium */}
-          <div className="ml-auto flex items-center gap-3 sm:gap-4 shrink-0">
-            {/* Ask AI Contextual Co-pilot Button */}
             <button
               type="button"
               onClick={toggleAssistant}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
+              aria-label="Toggle FeraSetu AI assistant"
+              className={`inline-flex h-10 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors ${
                 isAssistantOpen
-                  ? 'border-blue-500 bg-blue-600 text-white'
-                  : 'border-blue-200 bg-blue-50/80 hover:bg-blue-100 text-[#0052FF]'
+                  ? 'border-[#0052FF] bg-[#0052FF] text-white'
+                  : 'border-[#DBEAFE] bg-[#EFF5FF] text-[#0052FF] hover:bg-[#DBEAFE]/70'
               }`}
-              title="Toggle FeraSetu AI Store Co-pilot"
-              aria-label="Toggle Fera AI Store Co-pilot"
             >
-              <Sparkles size={14} className={isAssistantOpen ? 'animate-spin' : ''} />
-              <span>Ask AI</span>
+              <Sparkles size={15} strokeWidth={2} />
+              <span className="hidden sm:inline">Fera AI</span>
             </button>
 
-
-
-            {/* FeraSetu Updates & Announcements Bell */}
-
             <div className="relative">
-
               <button
-
                 type="button"
-
-                onClick={() => setUpdatesOpen(!updatesOpen)}
-
-                className={`relative flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5EAF1] bg-white text-[#667085] hover:bg-slate-50 hover:text-[#152238] transition-colors cursor-pointer ${
-
-                  updatesOpen ? 'bg-slate-100 text-[#0052FF] ring-2 ring-blue-100' : ''
-
-                }`}
-
-                title={
-
-                  unreadUpdatesCount > 0
-
-                    ? `${unreadUpdatesCount} new update${unreadUpdatesCount > 1 ? 's' : ''} from FeraSetu`
-
-                    : 'FeraSetu updates & messages'
-
-                }
-
-                aria-label="View FeraSetu updates and messages"
-
-                aria-expanded={updatesOpen}
-
+                onClick={() => setUpdatesOpen((prev) => !prev)}
+                aria-label="Notifications"
+                className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E5EAF2] text-[#334155] hover:bg-[#F7F9FC]"
               >
-
-                <Bell size={16} />
-
+                <Bell size={18} strokeWidth={1.75} />
                 {unreadUpdatesCount > 0 && (
-
-                  <span className="absolute -top-1 -right-1 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-[#E5484D] text-[9px] font-bold text-white shadow">
-
+                  <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#EA580C] px-1 text-[10px] font-bold text-white tabular-nums">
                     {unreadUpdatesCount > 9 ? '9+' : unreadUpdatesCount}
-
                   </span>
-
                 )}
-
               </button>
-
-
-
-              <FeraSetuUpdatesCenter
-
-                isOpen={updatesOpen}
-
-                onClose={() => setUpdatesOpen(false)}
-
-                unreadCount={unreadUpdatesCount}
-
-                announcements={announcements}
-
-                readIds={readIds}
-
-                onMarkAsRead={markAsRead}
-
-                onMarkAllAsRead={markAllAsRead}
-
-              />
-
             </div>
 
-
-
-            {/* User Menu */}
-
-            <div className="relative" ref={profileMenuRef}>
-
+            <div className="relative" ref={profileRef}>
               <button
-
-                onClick={() => setProfileMenuOpen(!profileMenuOpen)}
-
-                className="flex items-center gap-1.5 rounded-full p-1 hover:bg-slate-100 transition-colors focus:outline-none cursor-pointer"
-
-                aria-label="User menu"
-
-                aria-expanded={profileMenuOpen}
-
+                type="button"
+                onClick={() => setProfileOpen((prev) => !prev)}
+                aria-label="Account menu"
+                className="flex h-10 items-center gap-2 rounded-xl border border-[#E5EAF2] bg-white pl-1.5 pr-2.5 hover:bg-[#F7F9FC] transition-colors"
               >
-
-                {userProfilePic ? (
-
+                {avatarUrl ? (
                   <img
-
-                    src={userProfilePic}
-
-                    alt={storeDisplayName}
-
-                    className="h-8 w-8 rounded-full object-cover ring-1 ring-slate-200"
-
-                    onError={(e) => {
-
-                      (e.currentTarget as HTMLElement).style.display = 'none';
-
-                      const fallback = e.currentTarget.nextElementSibling as HTMLElement;
-
-                      if (fallback) fallback.style.display = 'flex';
-
-                    }}
-
+                    src={avatarUrl}
+                    alt={user?.name || 'Merchant'}
+                    className="h-7 w-7 rounded-lg object-cover"
                   />
-
-                ) : null}
-
-                <div
-
-                  className={`h-8 w-8 items-center justify-center rounded-full bg-[#152238] text-xs font-bold text-white ${
-
-                    userProfilePic ? 'hidden' : 'flex'
-
-                  }`}
-
-                >
-
-                  {avatarLetter}
-
-                </div>
-
-                <ChevronDown
-
-                  size={13}
-
-                  className={`text-[#667085] transition-transform ${profileMenuOpen ? 'rotate-180' : ''}`}
-
-                />
-
+                ) : (
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#0052FF] text-xs font-bold text-white">
+                    {(user?.business_name || user?.name || 'F').charAt(0).toUpperCase()}
+                  </span>
+                )}
+                <span className="hidden xl:inline max-w-[120px] truncate text-xs font-semibold text-[#091124]">
+                  {user?.business_name || user?.name || 'Merchant'}
+                </span>
               </button>
 
-
-
-              {profileMenuOpen && (
-
-                <div className="absolute right-0 mt-2 w-60 rounded-xl bg-white p-2 shadow-xl border border-[#E5EAF1] z-50">
-
-                  <div className="flex items-center gap-2.5 px-3 py-2 border-b border-[#E5EAF1] mb-1">
-
-                    {userProfilePic ? (
-
-                      <img
-
-                        src={userProfilePic}
-
-                        alt={storeDisplayName}
-
-                        className="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-slate-200"
-
-                        onError={(e) => {
-
-                          (e.currentTarget as HTMLElement).style.display = 'none';
-
-                          const fallback = e.currentTarget.nextElementSibling as HTMLElement;
-
-                          if (fallback) fallback.style.display = 'flex';
-
-                        }}
-
-                      />
-
-                    ) : null}
-
-                    <div
-
-                      className={`h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#152238] text-xs font-bold text-white ${
-
-                        userProfilePic ? 'hidden' : 'flex'
-
-                      }`}
-
-                    >
-
-                      {avatarLetter}
-
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-
-                      <p className="text-xs font-bold text-[#152238] truncate">{storeDisplayName}</p>
-
-                      {userSubtitle && (
-
-                        <p className="text-[11px] text-[#667085] font-medium truncate">{userSubtitle}</p>
-
-                      )}
-
-                    </div>
-
+              {profileOpen && (
+                <div className="absolute right-0 mt-2 w-60 rounded-2xl border border-[#E5EAF2] bg-white p-2 shadow-ambient-lg z-50">
+                  <div className="px-3 py-2 border-b border-[#E5EAF2] mb-1">
+                    <p className="text-sm font-bold text-[#091124] truncate">{user?.business_name || user?.name}</p>
+                    {subtitle && <p className="text-xs text-[#526077] truncate">{subtitle}</p>}
                   </div>
-
-                  <button
-
-                    onClick={() => { setProfileMenuOpen(false); navigate('/settings/email'); }}
-
-                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[12px] font-medium text-[#152238] hover:bg-slate-50 transition-colors text-left cursor-pointer"
-
+                  <Link
+                    to="/website-settings"
+                    onClick={() => setProfileOpen(false)}
+                    className="flex min-h-[38px] items-center gap-2.5 rounded-xl px-3 text-sm text-[#334155] hover:bg-[#F7F9FC] hover:text-[#091124]"
                   >
-
-                    <Mail size={13} className="text-[#667085]" />
-
-                    Email Settings
-
-                  </button>
-
-                  <button
-
-                    onClick={() => { setProfileMenuOpen(false); navigate('/refer-earn'); }}
-
-                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[12px] font-medium text-[#152238] hover:bg-slate-50 transition-colors text-left cursor-pointer"
-
+                    <Globe size={16} strokeWidth={1.75} />
+                    <span>Store settings</span>
+                  </Link>
+                  <Link
+                    to="/refer-earn"
+                    onClick={() => setProfileOpen(false)}
+                    className="flex min-h-[38px] items-center gap-2.5 rounded-xl px-3 text-sm text-[#334155] hover:bg-[#F7F9FC] hover:text-[#091124]"
                   >
-
-                    <Gift size={13} className="text-[#0052FF]" />
-
-                    Refer & Earn
-
-                  </button>
-
+                    <Gift size={16} strokeWidth={1.75} />
+                    <span>Refer & earn</span>
+                  </Link>
                   <button
-
-                    onClick={() => { setProfileMenuOpen(false); navigate('/upgrade'); }}
-
-                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[12px] font-medium text-[#152238] hover:bg-slate-50 transition-colors text-left cursor-pointer"
-
+                    type="button"
+                    onClick={() => {
+                      setProfileOpen(false);
+                      logout();
+                    }}
+                    className="flex w-full min-h-[38px] items-center gap-2.5 rounded-xl px-3 text-sm font-medium text-[#EA580C] hover:bg-[#FFF4ED]"
                   >
-
-                    <Sparkles size={13} className="text-[#FF8A00]" />
-
-                    Upgrade Plan
-
-                    <ArrowUpRight size={11} className="ml-auto text-[#667085]" />
-
+                    <LogOut size={16} strokeWidth={1.75} />
+                    <span>Sign out</span>
                   </button>
-
-                  <div className="border-t border-[#E5EAF1] mt-1 pt-1">
-
-                    <button
-
-                      onClick={handleLogout}
-
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[12px] font-medium text-[#E5484D] hover:bg-red-50 transition-colors text-left cursor-pointer"
-
-                    >
-
-                      <LogOut size={13} />
-
-                      Log Out
-
-                    </button>
-
-                  </div>
-
                 </div>
-
               )}
-
             </div>
-
           </div>
-
         </header>
 
-        )}
-
-
-
-        {/* Page content */}
-
-        <main
-
-          className={
-
-            isWebsiteBuilder
-
-              ? 'flex-1 min-h-0 overflow-hidden bg-white p-0'
-
-              : 'flex-1 min-h-0 overflow-y-auto overscroll-y-contain bg-[#F6F8FC] p-3.5 sm:p-6 lg:p-8'
-
-          }
-
-        >
-
-          {children ?? <Outlet context={{ setSidebarOpen, isCollapsed, setIsCollapsed }} />}
-
-          <ContextualAiAssistantPanel />
-
+        {/* Scrollable Content Region */}
+        <main className={`flex-1 min-h-0 ${isWebsiteBuilder ? 'overflow-hidden' : 'overflow-y-auto p-4 sm:p-6 lg:p-8'}`}>
+          {children || <Outlet />}
         </main>
-
       </div>
 
+      {/* Updates Center Popover */}
+      <FeraSetuUpdatesCenter
+        isOpen={updatesOpen}
+        unreadCount={unreadUpdatesCount}
+        announcements={announcements}
+        readIds={readIds}
+        onMarkAsRead={markAsRead}
+        onMarkAllAsRead={markAllAsRead}
+        onClose={() => setUpdatesOpen(false)}
+      />
+
+      {/* Contextual AI Assistant Side Drawer */}
+      <ContextualAiAssistantPanel />
     </div>
-
   );
-
 }
-

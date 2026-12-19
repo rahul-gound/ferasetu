@@ -397,7 +397,7 @@ export default function AdminSecurityPage() {
           <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
             <div className="flex items-center justify-between text-slate-500">
               <span className="text-xs font-bold uppercase tracking-wider">Audit Ledger Depth</span>
-              <Terminal className="text-indigo-500" size={20} strokeWidth={2} />
+              <Terminal className="text-blue-500" size={20} strokeWidth={2} />
             </div>
             <div className="mt-4 flex items-baseline gap-2">
               <span className="text-3xl font-black text-slate-900">{overview?.summary?.totalLogs ?? 0}</span>
@@ -529,7 +529,7 @@ export default function AdminSecurityPage() {
                             <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider ${
                               ev.severity === 'critical' ? 'bg-rose-100 text-rose-700 border border-rose-200' :
                               ev.severity === 'warning' ? 'bg-amber-100 text-amber-800 border border-amber-200' :
-                              ev.severity === 'blocked' ? 'bg-purple-100 text-purple-700 border border-purple-200' :
+                              ev.severity === 'blocked' ? 'bg-blue-100 text-blue-700 border border-blue-200' :
                               'bg-slate-100 text-slate-700'
                             }`}>
                               {ev.severity || 'info'}

@@ -1,316 +1,101 @@
-/**
- * PublicFooter — With positioning tagline, FeraSetu AI link,
- * Competitor Comparison links, support info, and dynamic copyright year.
- */
 import { Link } from 'react-router-dom';
-import { ShieldCheck, Lock } from 'lucide-react';
+import { Lock, ShieldCheck } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { useAuth } from '../../contexts/AuthContext';
 import { useConsent } from '../../contexts/ConsentContext';
 import MarketSelector from '../marketing/MarketSelector';
 
 export default function PublicFooter() {
   const { getLocalizedLink } = useLanguage();
-  const { register, login } = useAuth();
   const { openPreferencesModal } = useConsent();
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-slate-50 border-t border-slate-200 py-16">
-      <div className="max-w-[1280px] mx-auto px-6">
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-8 mb-12">
-
-          {/* Brand column */}
-          <div className="col-span-2 md:col-span-1">
-            <Link to="/" className="inline-block mb-3">
+    <footer className="bg-[#091124] text-white border-t border-[#182848]">
+      <div className="mx-auto max-w-[1280px] px-5 sm:px-8 py-16">
+        <div className="grid grid-cols-2 gap-10 md:grid-cols-5">
+          {/* Brand Column */}
+          <div className="col-span-2 md:col-span-2 pr-4">
+            <Link to="/" className="inline-flex items-center rounded-xl bg-white px-3.5 py-2 mb-5">
               <img
                 src="/logo-official.png"
                 alt="FeraSetu"
-                width="297"
-                height="128"
+                width={140}
+                height={36}
                 loading="lazy"
-                className="h-9 sm:h-10 w-auto max-w-[150px] object-contain opacity-95"
+                className="h-7 w-auto object-contain"
               />
             </Link>
-            <p className="text-sm text-slate-700 font-semibold max-w-xs leading-relaxed mb-3">
-              “Your business is yours. The internet should be too.”
+            <p className="font-display text-lg font-semibold text-white max-w-sm leading-snug mb-3">
+              Your business is yours. The internet should be too.
             </p>
-            <p className="text-xs text-slate-500 font-medium leading-relaxed">
-              Sovereign B2B digital commerce infrastructure connecting real-world retail to online ordering with 0% FeraSetu platform commission.
+            <p className="text-sm text-[#CBD5E1] max-w-sm leading-relaxed mb-6">
+              Direct online storefronts, orders, and payouts for independent shopkeepers. Zero marketplace commission.
             </p>
+            <div className="inline-flex items-center gap-4 text-xs text-[#CBD5E1]">
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck className="h-4 w-4 text-[#60A5FA]" strokeWidth={1.75} />
+                0% platform fee
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Lock className="h-4 w-4 text-[#FB923C]" strokeWidth={1.75} />
+                Direct bank payouts
+              </span>
+            </div>
           </div>
 
-          {/* Product links */}
+          {/* Product */}
           <div>
-            <h4 className="font-bold text-slate-900 text-sm mb-4">Philosophy &amp; Product</h4>
-            <ul className="space-y-3">
-              <li>
-                <a
-                  href="/#why"
-                  className="text-sm text-slate-600 hover:text-blue-600 transition-colors font-medium"
-                >
-                  Why FeraSetu
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/#how-it-works"
-                  className="text-sm text-slate-600 hover:text-blue-600 transition-colors font-medium"
-                >
-                  How It Works
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/#journey"
-                  className="text-sm text-slate-600 hover:text-blue-600 transition-colors font-medium"
-                >
-                  Connected Journey
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/#comparison"
-                  className="text-sm text-slate-600 hover:text-blue-600 transition-colors font-medium"
-                >
-                  Transparency Matrix
-                </a>
-              </li>
-              <li>
-                <Link
-                  to={getLocalizedLink('/pricing')}
-                  className="text-sm text-slate-600 hover:text-blue-600 transition-colors font-medium"
-                >
-                  Pricing Plans
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={getLocalizedLink('/docs')}
-                  className="text-sm text-slate-600 hover:text-blue-600 transition-colors font-medium"
-                >
-                  Documentation &amp; Guides
-                </Link>
-              </li>
+            <h3 className="text-sm font-semibold text-white mb-4">Product</h3>
+            <ul className="space-y-3 text-sm text-[#CBD5E1]">
+              <li><a href="/#how-it-works" className="hover:text-white transition-colors">How it works</a></li>
+              <li><a href="/#showcase" className="hover:text-white transition-colors">Storefronts</a></li>
+              <li><Link to={getLocalizedLink('/pricing')} className="hover:text-white transition-colors">Pricing</Link></li>
+              <li><Link to={getLocalizedLink('/docs')} className="hover:text-white transition-colors">Documentation</Link></li>
+              <li><Link to={getLocalizedLink('/community')} className="hover:text-white transition-colors">Community</Link></li>
             </ul>
           </div>
 
-          {/* Compare & Alternatives column */}
+          {/* Compare */}
           <div>
-            <h4 className="font-bold text-slate-900 text-sm mb-4">Compare &amp; Alternatives</h4>
-            <ul className="space-y-3">
-              <li>
-                <Link
-                  to={getLocalizedLink('/compare/shopify-alternative')}
-                  className="text-sm text-slate-600 hover:text-blue-600 transition-colors font-medium"
-                >
-                  Shopify Alternative
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={getLocalizedLink('/compare/woocommerce-alternative')}
-                  className="text-sm text-slate-600 hover:text-blue-600 transition-colors font-medium"
-                >
-                  WooCommerce Alternative
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={getLocalizedLink('/compare/bigcommerce-alternative')}
-                  className="text-sm text-slate-600 hover:text-blue-600 transition-colors font-medium"
-                >
-                  BigCommerce Alternative
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={getLocalizedLink('/compare/dukaan-alternative')}
-                  className="text-sm text-slate-600 hover:text-blue-600 transition-colors font-medium"
-                >
-                  Dukaan Alternative
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={getLocalizedLink('/compare/wix-squarespace-alternative')}
-                  className="text-sm text-slate-600 hover:text-blue-600 transition-colors font-medium"
-                >
-                  Wix &amp; Squarespace
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={getLocalizedLink('/compare/marketplace-alternative')}
-                  className="text-sm text-slate-600 hover:text-blue-600 transition-colors font-medium"
-                >
-                  Marketplace Alternative
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={getLocalizedLink('/compare')}
-                  className="text-xs text-blue-600 hover:text-blue-700 transition-colors font-bold inline-flex items-center gap-1 mt-1"
-                >
-                  <span>All 6 Comparisons →</span>
-                </Link>
-              </li>
+            <h3 className="text-sm font-semibold text-white mb-4">Compare</h3>
+            <ul className="space-y-3 text-sm text-[#CBD5E1]">
+              <li><Link to={getLocalizedLink('/compare')} className="hover:text-white transition-colors">All comparisons</Link></li>
+              <li><Link to={getLocalizedLink('/compare/shopify-alternative')} className="hover:text-white transition-colors">Shopify alternative</Link></li>
+              <li><Link to={getLocalizedLink('/compare/woocommerce-alternative')} className="hover:text-white transition-colors">WooCommerce alternative</Link></li>
+              <li><Link to={getLocalizedLink('/compare/bigcommerce-alternative')} className="hover:text-white transition-colors">BigCommerce alternative</Link></li>
+              <li><Link to={getLocalizedLink('/compare/dukaan-alternative')} className="hover:text-white transition-colors">Dukaan alternative</Link></li>
             </ul>
           </div>
 
-          {/* Account links */}
+          {/* Guides & Legal */}
           <div>
-            <h4 className="font-bold text-slate-900 text-sm mb-4">Account</h4>
-            <ul className="space-y-3">
-              <li>
-                <button
-                  type="button"
-                  onClick={() => register()}
-                  className="text-sm text-slate-600 hover:text-blue-600 transition-colors font-medium text-left cursor-pointer"
-                >
-                  Create Free Store
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => login()}
-                  className="text-sm text-slate-600 hover:text-blue-600 transition-colors font-medium text-left cursor-pointer"
-                >
-                  Sign In
-                </button>
-              </li>
-              <li>
-                <Link
-                  to={getLocalizedLink('/free-online-store')}
-                  className="text-sm text-slate-600 hover:text-blue-600 transition-colors font-medium"
-                >
-                  Free Online Store Guide
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={getLocalizedLink('/shopify-alternative-india')}
-                  className="text-sm text-slate-600 hover:text-blue-600 transition-colors font-medium"
-                >
-                  Shopify Alternative India
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={getLocalizedLink('/online-dukaan-banaye')}
-                  className="text-sm text-slate-600 hover:text-blue-600 transition-colors font-medium"
-                >
-                  Online Dukaan Banaye
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={getLocalizedLink('/kirana-store-online')}
-                  className="text-sm text-slate-600 hover:text-blue-600 transition-colors font-medium"
-                >
-                  Kirana Store Online
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Legal + Support */}
-          <div>
-            <h4 className="font-bold text-slate-900 text-sm mb-4">Help &amp; Legal</h4>
-            <ul className="space-y-3">
-              <li>
-                <Link
-                  to={getLocalizedLink('/privacy')}
-                  className="text-sm text-slate-600 hover:text-blue-600 transition-colors font-medium"
-                >
-                  Privacy Policy
-                </Link>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={openPreferencesModal}
-                  className="text-sm text-slate-600 hover:text-blue-600 transition-colors font-medium text-left cursor-pointer"
-                >
-                  Cookie Preferences
-                </button>
-              </li>
-              <li>
-                <Link
-                  to={getLocalizedLink('/terms')}
-                  className="text-sm text-slate-600 hover:text-blue-600 transition-colors font-medium"
-                >
-                  Terms of Service
-                </Link>
-              </li>
-              <li>
-                <a
-                  href="mailto:support@ferasetu.com"
-                  className="text-sm text-slate-600 hover:text-blue-600 transition-colors font-medium"
-                >
-                  Contact Support
-                </a>
-              </li>
+            <h3 className="text-sm font-semibold text-white mb-4">Resources</h3>
+            <ul className="space-y-3 text-sm text-[#CBD5E1]">
+              <li><Link to={getLocalizedLink('/free-online-store')} className="hover:text-white transition-colors">Free online store</Link></li>
+              <li><Link to={getLocalizedLink('/online-dukaan-banaye')} className="hover:text-white transition-colors">Online dukaan banaye</Link></li>
+              <li><Link to={getLocalizedLink('/kirana-store-online')} className="hover:text-white transition-colors">Kirana store online</Link></li>
+              <li><Link to={getLocalizedLink('/shopify-alternative-india')} className="hover:text-white transition-colors">Shopify alternative India</Link></li>
+              <li><Link to={getLocalizedLink('/privacy')} className="hover:text-white transition-colors">Privacy policy</Link></li>
+              <li><Link to={getLocalizedLink('/terms')} className="hover:text-white transition-colors">Terms of service</Link></li>
             </ul>
           </div>
         </div>
 
-        {/* Regional Storefront Editions (Crawlable for Global Search & AI Discovery) */}
-        <div className="pt-6 pb-2 border-t border-slate-200/80 mb-6">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-            <span className="font-semibold text-slate-700 mr-1">Storefront Editions:</span>
-            {[
-              { code: 'hi', label: 'हिन्दी' },
-              { code: 'bn', label: 'বাংলা' },
-              { code: 'mr', label: 'मराठी' },
-              { code: 'gu', label: 'ગુજરાતી' },
-              { code: 'ta', label: 'தமிழ்' },
-              { code: 'te', label: 'తెలుగు' },
-              { code: 'kn', label: 'ಕನ್ನಡ' },
-              { code: 'ml', label: 'മലയാളം' },
-              { code: 'pa', label: 'ਪੰਜਾਬੀ' },
-              { code: 'fr', label: 'Français' },
-              { code: 'de', label: 'Deutsch' },
-              { code: 'es', label: 'Español' },
-              { code: 'it', label: 'Italiano' },
-              { code: 'nl', label: 'Nederlands' },
-              { code: 'pt', label: 'Português' },
-              { code: 'pl', label: 'Polski' },
-              { code: 'cs', label: 'Čeština' },
-              { code: 'hu', label: 'Magyar' }
-            ].map((lang) => (
-              <a
-                key={lang.code}
-                href={`/${lang.code}/`}
-                className="px-2 py-0.5 rounded border border-slate-200 text-slate-600 hover:text-blue-600 hover:border-blue-300 transition-colors bg-white font-medium text-xs"
-              >
-                {lang.label}
-              </a>
-            ))}
-          </div>
-        </div>
-
-        {/* Bottom bar */}
-        <div className="pt-8 border-t border-slate-200 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex flex-col sm:flex-row items-center gap-3">
-            <MarketSelector variant="footer" />
-            <p className="text-xs text-slate-400 font-medium">
-              © {year} FeraSetu Technologies. All rights reserved.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center justify-center md:justify-end gap-3 text-xs text-slate-500 font-medium">
-            <span className="inline-flex items-center gap-1">
-              <ShieldCheck size={12} className="text-emerald-600" />
-              <span>Direct Bank Settlement</span>
-            </span>
-            <span>·</span>
-            <span className="inline-flex items-center gap-1">
-              <Lock size={12} className="text-blue-600" />
-              <span>256-Bit SSL Encrypted</span>
-            </span>
-            <span>·</span>
-            <span className="font-bold text-orange-600">0% Platform Commission</span>
+        <div className="mt-14 pt-8 border-t border-[#182848] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <p className="text-xs text-[#94A3B8]">
+            © {year} FeraSetu Technologies. Merchant stores run on <span className="font-mono text-[#CBD5E1]">ferasetu.store</span>.
+          </p>
+          <div className="flex flex-wrap items-center gap-4">
+            <button
+              type="button"
+              onClick={openPreferencesModal}
+              className="text-xs font-medium text-[#CBD5E1] hover:text-white transition-colors"
+            >
+              Privacy choices
+            </button>
+            <div className="text-[#091124]">
+              <MarketSelector />
+            </div>
           </div>
         </div>
       </div>

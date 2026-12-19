@@ -271,7 +271,7 @@ export default function AdminQAPage() {
                 className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs border border-slate-700 transition-all cursor-pointer"
                 title="Open synthetic test fixtures sandbox"
               >
-                <Sparkles size={14} className="text-purple-400" /> QA Sandbox
+                <Sparkles size={14} className="text-blue-400" /> QA Sandbox
               </button>
               <button
                 onClick={loadAll}
@@ -327,7 +327,7 @@ export default function AdminQAPage() {
 
         {/* Live Running Progress Block (When a scan is active) */}
         {activeRun && (
-          <div className="bg-gradient-to-r from-blue-900 to-indigo-950 text-white p-6 rounded-2xl shadow-xl border border-blue-700/50 animate-in fade-in">
+          <div className="bg-gradient-to-r from-blue-900 to-blue-950 text-white p-6 rounded-2xl shadow-xl border border-blue-700/50 animate-in fade-in">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
               <div className="flex items-center gap-3">
                 <div className="w-3 h-3 rounded-full bg-emerald-400 animate-ping" />
@@ -447,9 +447,9 @@ export default function AdminQAPage() {
           <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
             <div className="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1">
               <span>Flaky Tests</span>
-              <Zap size={16} className="text-purple-500" />
+              <Zap size={16} className="text-blue-500" />
             </div>
-            <div className="text-2xl font-black text-purple-600">{summary.flakyTests}</div>
+            <div className="text-2xl font-black text-blue-600">{summary.flakyTests}</div>
             <div className="text-[10px] text-slate-400 mt-0.5">Intermittent</div>
           </div>
 
@@ -572,7 +572,7 @@ export default function AdminQAPage() {
                           {issue.category}
                         </span>
                         {issue.occurrences_count > 1 && (
-                          <span className="text-xs font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
+                          <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
                             Seen {issue.occurrences_count}x
                           </span>
                         )}
@@ -588,7 +588,7 @@ export default function AdminQAPage() {
                         </span>
                         {issue.likely_subsystem && (
                           <span>
-                            <strong>Subsystem:</strong> <span className="text-indigo-600 font-medium">{issue.likely_subsystem}</span>
+                            <strong>Subsystem:</strong> <span className="text-blue-600 font-medium">{issue.likely_subsystem}</span>
                           </span>
                         )}
                         <span>

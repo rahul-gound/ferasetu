@@ -1731,7 +1731,7 @@ export default function EmailSettingsPage() {
                 </div>
               </div>
             ) : activeDetection && (
-              <div className="bg-gradient-to-r from-blue-50/90 via-indigo-50/40 to-slate-50 border-2 border-[#0052FF]/30 rounded-2xl p-5 space-y-4 shadow-sm">
+              <div className="bg-gradient-to-r from-blue-50/90 via-blue-50/40 to-slate-50 border-2 border-[#0052FF]/30 rounded-2xl p-5 space-y-4 shadow-sm">
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">

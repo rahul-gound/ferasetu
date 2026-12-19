@@ -331,7 +331,7 @@ function ChatBubble({
         className={`w-9 h-9 rounded-full shrink-0 flex items-center justify-center shadow-sm ${
           isUser
             ? 'bg-gradient-to-br from-[#FF6B35] to-orange-500 text-white shadow-orange-500/20'
-            : 'bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-blue-500/20'
+            : 'bg-gradient-to-br from-blue-600 to-blue-600 text-white shadow-blue-500/20'
         }`}
       >
         {isUser ? <User size={18} strokeWidth={2} /> : <Bot size={18} strokeWidth={2} />}
@@ -454,7 +454,7 @@ function ChatBubble({
 function ThinkingIndicator() {
   return (
     <div className="flex gap-3 mb-5 items-start animate-fade-in">
-      <div className="w-9 h-9 rounded-full shrink-0 flex items-center justify-center bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-sm shadow-blue-500/20">
+      <div className="w-9 h-9 rounded-full shrink-0 flex items-center justify-center bg-gradient-to-br from-blue-600 to-blue-600 text-white shadow-sm shadow-blue-500/20">
         <Bot size={18} strokeWidth={2} />
       </div>
       <div className="p-3.5 px-4 bg-white border border-blue-200/90 rounded-2xl rounded-tl-xs shadow-sm flex items-center gap-2.5">

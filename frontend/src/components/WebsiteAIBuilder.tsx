@@ -325,7 +325,7 @@ export default function WebsiteAIBuilder({
             <div
               key={s.step}
               className={`h-1.5 rounded-full transition-all duration-300 ${
-                currentStep >= s.step ? 'bg-purple-600' : 'bg-slate-200 dark:bg-slate-800'
+                currentStep >= s.step ? 'bg-blue-600' : 'bg-slate-200 dark:bg-slate-800'
               }`}
             />
           ))}
@@ -413,7 +413,7 @@ export default function WebsiteAIBuilder({
           <div className="space-y-5 animate-fadeIn">
             <div>
               <div className="flex items-center gap-1.5 mb-1">
-                <HelpCircle size={16} className="text-purple-600" />
+                <HelpCircle size={16} className="text-blue-600" />
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   Let's clear any doubts about how you operate
                 </h3>
@@ -454,11 +454,11 @@ export default function WebsiteAIBuilder({
                       onClick={() => setPrefs({ ...prefs, fulfillmentMethod: item.id as any })}
                       className={`w-full text-left p-3.5 rounded-2xl border transition-all flex items-start gap-3 ${
                         isSel
-                          ? 'border-purple-600 bg-purple-50/50 dark:bg-purple-950/40 ring-2 ring-purple-500/20 shadow-xs'
+                          ? 'border-blue-600 bg-blue-50/50 dark:bg-blue-950/40 ring-2 ring-blue-500/20 shadow-xs'
                           : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300'
                       }`}
                     >
-                      <div className={`p-2 rounded-xl mt-0.5 ${isSel ? 'bg-purple-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600'}`}>
+                      <div className={`p-2 rounded-xl mt-0.5 ${isSel ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600'}`}>
                         <Icon size={16} />
                       </div>
                       <div className="flex-1 min-w-0">
@@ -498,7 +498,7 @@ export default function WebsiteAIBuilder({
                       onClick={() => setPrefs({ ...prefs, vibe: v.id as any })}
                       className={`text-left p-3 rounded-xl border text-xs transition-all ${
                         isSel
-                          ? 'border-purple-600 bg-purple-50/60 dark:bg-purple-950/40 font-bold ring-2 ring-purple-500/20'
+                          ? 'border-blue-600 bg-blue-50/60 dark:bg-blue-950/40 font-bold ring-2 ring-blue-500/20'
                           : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700'
                       }`}
                     >
@@ -533,11 +533,11 @@ export default function WebsiteAIBuilder({
                       onClick={() => toggleSection(sec.id)}
                       className={`flex items-center gap-2 p-2.5 rounded-xl border text-xs font-medium transition-colors ${
                         isChecked
-                          ? 'border-purple-600 bg-purple-50 dark:bg-purple-950 text-purple-900 dark:text-purple-200 font-bold'
+                          ? 'border-blue-600 bg-blue-50 dark:bg-blue-950 text-blue-900 dark:text-blue-200 font-bold'
                           : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600'
                       }`}
                     >
-                      <div className={`w-4 h-4 rounded flex items-center justify-center text-[10px] ${isChecked ? 'bg-purple-600 text-white' : 'border border-slate-300'}`}>
+                      <div className={`w-4 h-4 rounded flex items-center justify-center text-[10px] ${isChecked ? 'bg-blue-600 text-white' : 'border border-slate-300'}`}>
                         {isChecked && <Check size={12} />}
                       </div>
                       <span className="truncate">{sec.label}</span>
@@ -554,7 +554,7 @@ export default function WebsiteAIBuilder({
           <div className="space-y-5 animate-fadeIn">
             <div>
               <div className="flex items-center gap-1.5 mb-1">
-                <Palette size={16} className="text-purple-600" />
+                <Palette size={16} className="text-blue-600" />
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   Brand Identity: Logo, Imagery & Colors
                 </h3>
@@ -573,7 +573,7 @@ export default function WebsiteAIBuilder({
                 <button
                   type="button"
                   onClick={generateMonogramLogo}
-                  className="text-[11px] font-bold text-purple-600 hover:text-purple-700 bg-purple-50 px-2 py-0.5 rounded-lg border border-purple-200 flex items-center gap-1"
+                  className="text-[11px] font-bold text-blue-600 hover:text-blue-700 bg-blue-50 px-2 py-0.5 rounded-lg border border-blue-200 flex items-center gap-1"
                 >
                   <Sparkles size={11} />
                   <span>1-Click Monogram</span>
@@ -615,7 +615,7 @@ export default function WebsiteAIBuilder({
                       onClick={() => setPrefs({ ...prefs, heroImageUrl: preset.url })}
                       className={`relative rounded-xl overflow-hidden border p-2 text-left transition-all ${
                         isSel
-                          ? 'border-purple-600 ring-2 ring-purple-500/30'
+                          ? 'border-blue-600 ring-2 ring-blue-500/30'
                           : 'border-slate-200 hover:border-slate-300'
                       }`}
                     >
@@ -660,7 +660,7 @@ export default function WebsiteAIBuilder({
                       }
                       className={`p-2.5 rounded-xl border flex items-center gap-2 transition-all ${
                         isSel
-                          ? 'border-purple-600 bg-purple-50/50 ring-2 ring-purple-500/20 font-bold'
+                          ? 'border-blue-600 bg-blue-50/50 ring-2 ring-blue-500/20 font-bold'
                           : 'border-slate-200 bg-white hover:border-slate-300'
                       }`}
                     >
@@ -710,7 +710,7 @@ export default function WebsiteAIBuilder({
           <button
             type="button"
             onClick={() => setCurrentStep((s) => (s + 1) as any)}
-            className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-purple-600/20 active:scale-95 transition-all"
+            className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-blue-600/20 active:scale-95 transition-all"
           >
             <span>Next: {currentStep === 1 ? 'Clear Doubts' : 'Brand Identity'}</span>
             <ArrowRight size={14} />

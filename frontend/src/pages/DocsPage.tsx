@@ -884,7 +884,7 @@ export default function DocsPage() {
                                 </>
                               ) : (
                                 <>
-                                  <Video size={13} className="text-purple-600" />
+                                  <Video size={13} className="text-blue-600" />
                                   <span>Video Walkthrough Needed</span>
                                 </>
                               )}
@@ -1123,7 +1123,7 @@ export default function DocsPage() {
                         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
                           req.item.type === 'image'
                             ? 'bg-blue-100 text-blue-800'
-                            : 'bg-purple-100 text-purple-800'
+                            : 'bg-blue-100 text-blue-800'
                         }`}>
                           {req.item.type === 'image' ? <ImageIcon size={11} /> : <Video size={11} />}
                           {req.item.type === 'image' ? 'Image / Screenshot' : 'Video Walkthrough'}

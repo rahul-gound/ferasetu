@@ -49,13 +49,13 @@ export default function PlatformUsageAnalytics() {
         <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs">
           <div className="flex items-center justify-between text-slate-500 mb-1">
             <span className="text-xs font-semibold uppercase tracking-wider">Edge Availability</span>
-            <ShieldCheck size={18} className="text-purple-600" />
+            <ShieldCheck size={18} className="text-blue-600" />
           </div>
           <div className="text-2xl font-bold text-slate-900">
             99.99%
           </div>
           <div className="flex items-center gap-1.5 text-[11px] text-slate-400 mt-1">
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-purple-500" />
+            <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-500" />
             <span>Multi-region Cloudflare Anycast</span>
           </div>
         </div>

@@ -413,7 +413,7 @@ export default function WebsiteSettingsPage() {
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-bold text-slate-900">Local Maps & Neighborhood Search</span>
-                  <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-purple-100 text-purple-800">
+                  <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-100 text-blue-800">
                     Nearby Kirana
                   </span>
                 </div>
@@ -703,7 +703,7 @@ export default function WebsiteSettingsPage() {
                   <span className={`px-2 py-0.5 rounded-md ${settings.show_on_bing ? 'bg-teal-50 text-teal-700' : 'bg-slate-100 text-slate-400'}`}>
                     {settings.show_on_bing ? '✓ Bing & Yahoo Enabled' : '✕ Bing Hidden'}
                   </span>
-                  <span className={`px-2 py-0.5 rounded-md ${settings.show_on_local_maps ? 'bg-purple-50 text-purple-700' : 'bg-slate-100 text-slate-400'}`}>
+                  <span className={`px-2 py-0.5 rounded-md ${settings.show_on_local_maps ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-400'}`}>
                     {settings.show_on_local_maps ? '✓ Maps Discovery' : '✕ Maps Hidden'}
                   </span>
                 </div>

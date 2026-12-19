@@ -162,9 +162,9 @@ export default class ErrorBoundary extends Component<Props, State> {
             </p>
 
             {isChunk && (
-              <div className="mb-4 p-3 bg-indigo-50 border border-indigo-200 rounded-xl text-left text-xs text-indigo-900">
+              <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-xl text-left text-xs text-blue-900">
                 <span className="font-bold flex items-center gap-1 mb-1">
-                  <RefreshCw size={13} className="text-indigo-600 animate-spin" /> New Version Detected
+                  <RefreshCw size={13} className="text-blue-600 animate-spin" /> New Version Detected
                 </span>
                 A newer version of FeraSetu is live. Reloading the application will fetch the latest scripts.
               </div>
@@ -200,7 +200,7 @@ export default class ErrorBoundary extends Component<Props, State> {
                 <span
                   className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider shrink-0 ${
                     this.state.userSpecs.is_paid
-                      ? 'bg-indigo-100 text-indigo-700 border border-indigo-200'
+                      ? 'bg-blue-100 text-blue-700 border border-blue-200'
                       : 'bg-slate-200 text-slate-700'
                   }`}
                 >

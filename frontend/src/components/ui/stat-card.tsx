@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 
 export interface StatTrend {
   value: string | number
-  isPositive?: boolean | null // true: up/good, false: down/bad, null: neutral
+  isPositive?: boolean | null
   label?: string
 }
 
@@ -17,6 +17,7 @@ export interface StatCardProps extends React.HTMLAttributes<HTMLDivElement> {
   badge?: React.ReactNode
   footer?: React.ReactNode
   currency?: string
+  accent?: "blue" | "orange" | "navy"
 }
 
 export function StatCard({
@@ -28,58 +29,57 @@ export function StatCard({
   badge,
   footer,
   currency,
+  accent = "blue",
   className,
   ...props
 }: StatCardProps) {
+  const iconTone =
+    accent === "orange"
+      ? "bg-[#FFF4ED] text-[#EA580C]"
+      : accent === "navy"
+      ? "bg-[#091124] text-white"
+      : "bg-[#EFF5FF] text-[#0052FF]"
+
   return (
     <div
       className={cn(
-        "relative rounded-2xl border border-[#E6E8EC] bg-white p-5 sm:p-6 shadow-ambient transition-all duration-200",
-        "hover:border-slate-300 hover:shadow-ambient-md",
+        "relative rounded-2xl border border-[#E5EAF2] bg-white p-6 transition-colors duration-200 hover:border-[#CBD5E1]",
         className
       )}
       {...props}
     >
-      {/* Top row: Title and Icon/Badge */}
       <div className="flex items-center justify-between gap-2 mb-3">
-        <p className="text-xs sm:text-sm font-medium text-[#5B6577] truncate">
-          {title}
-        </p>
-
-        <div className="flex items-center gap-2">
+        <p className="text-[13px] font-medium text-[#526077] truncate">{title}</p>
+        <div className="flex items-center gap-2 shrink-0">
           {badge}
           {icon && (
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EEF4FF] text-[#0052FF] shrink-0">
+            <div className={cn("flex h-9 w-9 items-center justify-center rounded-xl", iconTone)}>
               {icon}
             </div>
           )}
         </div>
       </div>
 
-      {/* Main Metric Value: Tabular numbers for clear shopkeeper accounting */}
       <div className="flex items-baseline gap-1">
         {currency && (
-          <span className="text-lg sm:text-xl font-bold text-[#5B6577]">
-            {currency}
-          </span>
+          <span className="text-lg font-semibold text-[#526077] tabular-nums">{currency}</span>
         )}
-        <div className="text-2xl sm:text-3xl font-bold tracking-tight text-[#0B1220] tabular-nums font-mono">
+        <div className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-[#091124] tabular-nums leading-tight">
           {value}
         </div>
       </div>
 
-      {/* Subtitle & Trend Row */}
       {(trend || subtitle) && (
         <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
           {trend && (
             <span
               className={cn(
-                "inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-medium tabular-nums border text-[11px]",
+                "inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold tabular-nums",
                 trend.isPositive === true
-                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                  ? "bg-[#EFF5FF] text-[#0033A8]"
                   : trend.isPositive === false
-                  ? "bg-rose-50 text-rose-700 border-rose-200"
-                  : "bg-slate-100 text-slate-700 border-slate-200"
+                  ? "bg-[#FFF4ED] text-[#C2410C]"
+                  : "bg-[#F7F9FC] text-[#334155]"
               )}
             >
               {trend.isPositive === true ? (
@@ -90,27 +90,15 @@ export function StatCard({
                 <Minus className="h-3 w-3" strokeWidth={2} />
               )}
               <span>{trend.value}</span>
-              {trend.label && (
-                <span className="text-slate-500 font-normal ml-0.5">
-                  {trend.label}
-                </span>
-              )}
+              {trend.label && <span className="font-normal opacity-80 ml-0.5">{trend.label}</span>}
             </span>
           )}
-
-          {subtitle && (
-            <span className="text-[#5B6577] font-normal leading-normal">
-              {subtitle}
-            </span>
-          )}
+          {subtitle && <span className="text-[#526077] leading-snug">{subtitle}</span>}
         </div>
       )}
 
-      {/* Optional Card Footer */}
       {footer && (
-        <div className="mt-4 pt-3 border-t border-[#E6E8EC]/80 text-xs text-[#5B6577]">
-          {footer}
-        </div>
+        <div className="mt-4 pt-3 border-t border-[#E5EAF2] text-xs text-[#526077]">{footer}</div>
       )}
     </div>
   )

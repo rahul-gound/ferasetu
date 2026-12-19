@@ -103,13 +103,13 @@ async function downloadPdf(url: string, filename: string) {
 const ALL_STATUSES = ['all', 'pending', 'confirmed', 'preparing', 'out_for_delivery', 'delivered', 'cancelled', 'returns'];
 
 const STATUS_COLORS: Record<string, { bg: string; color: string }> = {
-  pending:          { bg: 'rgba(245,158,11,0.15)',  color: '#D97706' },
-  confirmed:        { bg: 'rgba(59,130,246,0.15)',  color: '#2563EB' },
-  preparing:        { bg: 'rgba(139,92,246,0.15)',  color: '#7C3AED' },
-  out_for_delivery: { bg: 'rgba(6,182,212,0.15)',   color: '#0891B2' },
-  delivered:        { bg: 'rgba(16,185,129,0.15)',  color: '#059669' },
-  cancelled:        { bg: 'rgba(239,68,68,0.15)',   color: '#DC2626' },
-  returns:          { bg: 'rgba(245,158,11,0.2)',   color: '#B45309' },
+  pending:          { bg: 'rgba(245,158,11,0.14)', color: '#B45309' },
+  confirmed:        { bg: 'rgba(0,82,255,0.10)',   color: '#0052FF' },
+  preparing:        { bg: 'rgba(14,165,233,0.12)', color: '#0369A1' },
+  out_for_delivery: { bg: 'rgba(6,182,212,0.14)',  color: '#0E7490' },
+  delivered:        { bg: 'rgba(16,185,129,0.12)', color: '#047857' },
+  cancelled:        { bg: 'rgba(239,68,68,0.12)',  color: '#DC2626' },
+  returns:          { bg: 'rgba(245,158,11,0.18)', color: '#B45309' },
 };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -590,7 +590,7 @@ export default function OrdersPage() {
           <button
             type="button"
             onClick={() => setShowAddOrderModal(true)}
-            className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-lg bg-[#0052FF] text-white text-sm font-semibold shadow-sm hover:bg-[#0047E0] transition-colors cursor-pointer"
+            className="btn-tactile-primary inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl text-white text-sm font-semibold cursor-pointer"
             title="Create order for customer or generate a 1-click WhatsApp checkout link"
           >
             <Plus size={16} strokeWidth={2} />
@@ -600,11 +600,11 @@ export default function OrdersPage() {
             type="button"
             onClick={handleExportOrdersCsv}
             disabled={exportingCsv || orders.length === 0}
-            className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-lg border border-[#E6E8EC] bg-white text-[#0B1220] text-sm font-medium hover:bg-[#F7F8FA] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="btn-tactile-ghost inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl border border-slate-200 bg-white text-slate-800 text-sm font-medium hover:bg-slate-50 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             title="Download CSV of all customer orders and contact numbers (Data Sovereignty Guarantee)"
           >
             <Download size={15} />
-            <span>{exportingCsv ? 'Exporting...' : 'Export Orders (CSV)'}</span>
+            <span>{exportingCsv ? 'Exporting...' : 'Export CSV'}</span>
           </button>
         </div>
       </div>
@@ -619,9 +619,13 @@ export default function OrdersPage() {
         merchantStoreName={user?.business_name || 'Our Store'}
       />
 
-      {/* Status tabs & Orders Toolbar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
+      {/* Status tabs & Orders Toolbar (nav-rule.md compliant segmented control) */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-5">
+        <div
+          role="tablist"
+          aria-label="Filter orders by status"
+          className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80 overflow-x-auto scrollbar-none max-w-full"
+        >
           {ALL_STATUSES.map(status => {
             const count = status === 'all'
               ? orders.length
@@ -633,19 +637,21 @@ export default function OrdersPage() {
               <button
                 key={status}
                 type="button"
+                role="tab"
+                aria-selected={isActive}
                 onClick={() => setActiveTab(status)}
-                className={`px-3.5 py-1.5 rounded-xl font-bold text-xs whitespace-nowrap cursor-pointer transition-all flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 rounded-lg font-semibold text-xs whitespace-nowrap cursor-pointer transition-colors flex items-center gap-1.5 ${
                   isActive
-                    ? 'bg-[#003EC7] text-white shadow-xs'
-                    : 'bg-white hover:bg-slate-100/80 text-slate-600 border border-slate-200/80'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
                 }`}
               >
                 <span>{STATUS_LABELS[status]}</span>
                 {count > 0 && (
-                  <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
+                  <span className={`px-1.5 py-0.5 rounded-md text-xs tabular-nums ${
                     isActive
-                      ? 'bg-blue-800 text-blue-100'
-                      : 'bg-slate-100 text-slate-600'
+                      ? 'bg-[#EFF6FF] text-[#0052FF]'
+                      : 'bg-slate-200/80 text-slate-600'
                   }`}>
                     {count}
                   </span>
@@ -656,22 +662,23 @@ export default function OrdersPage() {
         </div>
 
         {/* Real-time Order Search Input */}
-        <div className="relative w-full sm:w-72">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+        <div className="relative w-full lg:w-72">
+          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             value={orderSearchQuery}
             onChange={e => setOrderSearchQuery(e.target.value)}
             placeholder="Search order #, customer, phone..."
-            className="w-full pl-8 pr-7 py-1.5 bg-white border border-slate-200/90 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+            className="w-full h-11 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#0052FF]"
           />
           {orderSearchQuery && (
             <button
               type="button"
               onClick={() => setOrderSearchQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+              aria-label="Clear order search"
             >
-              <X size={12} />
+              <X size={14} />
             </button>
           )}
         </div>
@@ -688,8 +695,8 @@ export default function OrdersPage() {
                 <div className="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto mb-4 shadow-sm">
                   <ShoppingCart size={32} />
                 </div>
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100/70 text-emerald-800 text-xs font-black uppercase tracking-wider mb-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/70 text-xs font-semibold mb-3">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
                   Order Book Ready
                 </div>
                 <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mb-2">
@@ -803,10 +810,10 @@ export default function OrdersPage() {
                           <button
                             type="button"
                             onClick={(e) => { e.stopPropagation(); setSelectedRiskOrder(intel); }}
-                            className="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-300 animate-pulse flex items-center gap-1 cursor-pointer"
+                            className="px-2 py-0.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200 flex items-center gap-1 cursor-pointer"
                             title="AI Risk Detected: Click to inspect signals"
                           >
-                            <ShieldAlert size={10} />
+                            <ShieldAlert size={12} />
                             <span>Risk {intel.risk_score}</span>
                           </button>
                         );
@@ -831,25 +838,25 @@ export default function OrdersPage() {
                       <button
                         type="button"
                         onClick={(e) => { e.stopPropagation(); setOrderForReturnReview(order); }}
-                        className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300 animate-pulse flex items-center gap-1 cursor-pointer"
+                        className="px-2 py-0.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200 flex items-center gap-1 cursor-pointer"
                       >
-                        <RotateCcw size={10} />
+                        <RotateCcw size={12} />
                         <span>Return Requested</span>
                       </button>
                     )}
                     {order.return_status === 'rejected' && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">Return Rejected</span>
+                      <span className="px-2 py-0.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-800">Return Rejected</span>
                     )}
                     {order.return_status === 'approved' && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Return Approved</span>
+                      <span className="px-2 py-0.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800">Return Approved</span>
                     )}
                     <PaymentBadge status={order.payment_status} />
-                    <span className={`px-2 py-0.5 rounded-md text-[11px] font-semibold ${
+                    <span className={`px-2 py-0.5 rounded-md text-xs font-medium ${
                       order.delivery_type === 'delivery'
-                        ? 'bg-cyan-50 text-cyan-700'
-                        : 'bg-emerald-50 text-emerald-700'
+                        ? 'bg-sky-50 text-sky-800'
+                        : 'bg-emerald-50 text-emerald-800'
                     }`}>
-                      {order.delivery_type === 'delivery' ? '🛵 Delivery' : '🏪 Pickup'}
+                      {order.delivery_type === 'delivery' ? 'Delivery' : 'Pickup'}
                     </span>
                     <span className="text-xs text-slate-400 ml-auto flex items-center gap-1">
                       <Package size={12} />
@@ -944,9 +951,10 @@ export default function OrdersPage() {
                         <button
                           type="button"
                           onClick={() => setInvoiceOrder(order)}
-                          className="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+                          className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer inline-flex items-center gap-1"
                         >
-                          🧾 Invoice
+                          <FileText size={13} />
+                          <span>Invoice</span>
                         </button>
                       </div>
                     ) : (
@@ -1091,10 +1099,10 @@ export default function OrdersPage() {
                               <button
                                 type="button"
                                 onClick={() => setSelectedRiskOrder(intel)}
-                                className="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-300 animate-pulse flex items-center gap-1 cursor-pointer"
+                                className="px-2 py-0.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200 flex items-center gap-1 cursor-pointer"
                                 title="AI Risk Detected. Click to inspect signals."
                               >
-                                <ShieldAlert size={11} />
+                                <ShieldAlert size={12} />
                                 <span>Risk {intel.risk_score}</span>
                               </button>
                             );
@@ -1131,12 +1139,12 @@ export default function OrdersPage() {
 
                       {/* Fulfillment */}
                       <td className="py-3.5 px-4 align-top">
-                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold ${
+                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium ${
                           order.delivery_type === 'delivery'
-                            ? 'bg-cyan-50 text-cyan-700 border border-cyan-200/60'
-                            : 'bg-emerald-50 text-emerald-700 border border-emerald-200/60'
+                            ? 'bg-sky-50 text-sky-800 border border-sky-200/70'
+                            : 'bg-emerald-50 text-emerald-800 border border-emerald-200/70'
                         }`}>
-                          {order.delivery_type === 'delivery' ? '🛵 Delivery' : '🏪 Pickup'}
+                          {order.delivery_type === 'delivery' ? 'Delivery' : 'Pickup'}
                         </span>
                       </td>
 
@@ -1148,18 +1156,18 @@ export default function OrdersPage() {
                             <button
                               type="button"
                               onClick={e => { e.stopPropagation(); setOrderForReturnReview(order); }}
-                              className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300 animate-pulse flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                              className="px-2 py-0.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200 flex items-center gap-1 cursor-pointer whitespace-nowrap"
                               title="Return requested. Click to review loss and approve/reject."
                             >
-                              <RotateCcw size={10} />
+                              <RotateCcw size={12} />
                               <span>Return Req</span>
                             </button>
                           )}
                           {order.return_status === 'rejected' && (
-                            <span className="text-[10px] font-bold text-rose-600">Return Rejected</span>
+                            <span className="text-xs font-semibold text-rose-700">Return Rejected</span>
                           )}
                           {order.return_status === 'approved' && (
-                            <span className="text-[10px] font-bold text-emerald-600">Return Approved</span>
+                            <span className="text-xs font-semibold text-emerald-700">Return Approved</span>
                           )}
                         </div>
                       </td>
@@ -1168,7 +1176,7 @@ export default function OrdersPage() {
                       <td className="py-3.5 px-4 align-top">
                         <div className="flex flex-col gap-0.5">
                           <PaymentBadge status={order.payment_status} />
-                          <span className="text-[10px] text-slate-500 font-medium">
+                          <span className="text-xs text-slate-500 font-medium">
                             {order.payment_method ? order.payment_method.toUpperCase() : 'Direct UPI / Cash'}
                           </span>
                         </div>

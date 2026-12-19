@@ -115,7 +115,7 @@ const STORY_SCENES: StoryScene[] = [
         { label: 'Action Taken', value: 'Moved to Preparing' },
         { label: 'Invoice', value: 'Generated Automatically' },
       ],
-      accentColor: 'border-purple-500',
+      accentColor: 'border-blue-500',
     },
   },
   {

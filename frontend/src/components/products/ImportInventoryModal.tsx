@@ -385,7 +385,7 @@ export default function ImportInventoryModal({
                     <span>Excel & Sheets</span>
                   </div>
                   <div className="bg-white rounded-xl p-2.5 border border-slate-200/80 flex items-center gap-2 font-semibold text-slate-800">
-                    <span className="w-2 h-2 rounded-full bg-indigo-500" />
+                    <span className="w-2 h-2 rounded-full bg-blue-500" />
                     <span>FeraSetu Backup</span>
                   </div>
                 </div>
@@ -430,7 +430,7 @@ export default function ImportInventoryModal({
           {parseResult && !importCompleteStats && !isImporting && (
             <div className="space-y-4">
               {/* Detection Banner */}
-              <div className="rounded-2xl bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 border border-blue-200/80 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="rounded-2xl bg-gradient-to-r from-blue-50 via-blue-50 to-blue-50 border border-blue-200/80 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs">
                     <Sparkles size={18} />

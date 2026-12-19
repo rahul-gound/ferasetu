@@ -137,7 +137,7 @@ export default function BarcodeScannerModal({
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
           <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-100">
+            <span className="p-1.5 rounded-lg bg-blue-50 text-blue-600 border border-blue-100">
               <ScanBarcode size={18} />
             </span>
             <h3 className="text-sm font-bold text-[#152238]">Barcode / SKU Scanner</h3>
@@ -201,7 +201,7 @@ export default function BarcodeScannerModal({
               <button
                 type="button"
                 onClick={startCamera}
-                className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-xs cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-xs cursor-pointer"
               >
                 Enable Camera View
               </button>
@@ -237,12 +237,12 @@ export default function BarcodeScannerModal({
                 value={barcodeInput}
                 onChange={(e) => setBarcodeInput(e.target.value)}
                 placeholder="Enter exact SKU or barcode number..."
-                className="w-full h-10 pl-3.5 pr-20 border border-slate-200 rounded-xl font-mono text-xs focus:outline-none focus:border-indigo-600 bg-slate-50 focus:bg-white"
+                className="w-full h-10 pl-3.5 pr-20 border border-slate-200 rounded-xl font-mono text-xs focus:outline-none focus:border-blue-600 bg-slate-50 focus:bg-white"
                 aria-label="SKU or barcode lookup input"
               />
               <button
                 type="submit"
-                className="absolute right-1.5 top-1.5 bottom-1.5 px-3 rounded-lg bg-indigo-600 text-white font-bold hover:bg-indigo-700 text-xs cursor-pointer"
+                className="absolute right-1.5 top-1.5 bottom-1.5 px-3 rounded-lg bg-blue-600 text-white font-bold hover:bg-blue-700 text-xs cursor-pointer"
               >
                 Add Item
               </button>
@@ -275,7 +275,7 @@ export default function BarcodeScannerModal({
                     className={`flex items-center justify-between p-2 rounded-xl border text-xs transition-colors ${
                       isOutOfStock
                         ? 'border-slate-100 bg-slate-50 opacity-60 cursor-not-allowed'
-                        : 'border-slate-100 hover:border-indigo-200 hover:bg-indigo-50/50 cursor-pointer'
+                        : 'border-slate-100 hover:border-blue-200 hover:bg-blue-50/50 cursor-pointer'
                     }`}
                   >
                     <div className="min-w-0 pr-2">

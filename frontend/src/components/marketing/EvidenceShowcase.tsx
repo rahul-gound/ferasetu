@@ -414,8 +414,8 @@ export default function EvidenceShowcase() {
                     <span className="font-bold text-slate-900 text-xs">Ramesh Kumar</span>
                     <span className="text-slate-500 text-[11px] ml-2">3 items · ₹109.00</span>
                   </div>
-                  <span className="px-2 py-0.5 bg-purple-50 text-purple-800 border border-purple-200 font-bold rounded text-[10px] flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-purple-600 animate-pulse" />
+                  <span className="px-2 py-0.5 bg-blue-50 text-blue-800 border border-blue-200 font-bold rounded text-[10px] flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse" />
                     Preparing
                   </span>
                 </div>
@@ -431,7 +431,7 @@ export default function EvidenceShowcase() {
                       <Check size={10} aria-hidden="true" />
                       <span>Confirmed</span>
                     </div>
-                    <div className="py-1 bg-purple-600 text-white rounded">Preparing</div>
+                    <div className="py-1 bg-blue-600 text-white rounded">Preparing</div>
                     <div className="py-1 bg-slate-100 text-slate-400 rounded border border-slate-200">Out for Delivery</div>
                     <div className="py-1 bg-slate-100 text-slate-400 rounded border border-slate-200">Delivered</div>
                   </div>

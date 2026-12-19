@@ -475,7 +475,7 @@ export default function CreateTransferPage() {
                   className={`w-full h-11 pl-3 pr-8 rounded-xl border text-xs sm:text-sm font-semibold transition-all appearance-none cursor-pointer ${
                     originMatchesDestination
                       ? 'border-rose-400 bg-rose-50 text-rose-900'
-                      : 'border-[#E5EAF1] bg-[#F8FAFC] text-slate-900 focus:bg-white focus:outline-none focus:border-indigo-600'
+                      : 'border-[#E5EAF1] bg-[#F8FAFC] text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600'
                   }`}
                 >
                   <option value="" disabled>
@@ -517,7 +517,7 @@ export default function CreateTransferPage() {
                   className={`w-full h-11 pl-3 pr-8 rounded-xl border text-xs sm:text-sm font-semibold transition-all appearance-none cursor-pointer ${
                     originMatchesDestination
                       ? 'border-rose-400 bg-rose-50 text-rose-900'
-                      : 'border-[#E5EAF1] bg-[#F8FAFC] text-slate-900 focus:bg-white focus:outline-none focus:border-indigo-600'
+                      : 'border-[#E5EAF1] bg-[#F8FAFC] text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600'
                   }`}
                 >
                   <option value="" disabled>
@@ -556,7 +556,7 @@ export default function CreateTransferPage() {
               }}
               onFocus={() => setIsSearchOpen(true)}
               placeholder="Search products in catalog to add..."
-              className="w-full h-11 pl-10 pr-24 rounded-xl border border-[#E5EAF1] bg-white text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-indigo-600 shadow-2xs transition-all"
+              className="w-full h-11 pl-10 pr-24 rounded-xl border border-[#E5EAF1] bg-white text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 shadow-2xs transition-all"
             />
 
             {/* Actions inside search input right edge: Export CSV + Barcode Scan */}
@@ -625,7 +625,7 @@ export default function CreateTransferPage() {
                         className={`p-3 sm:px-4 flex items-center justify-between text-xs transition-colors group ${
                           isOutOfStock
                             ? 'opacity-50 cursor-not-allowed bg-slate-50/50'
-                            : 'hover:bg-indigo-50/60 cursor-pointer'
+                            : 'hover:bg-blue-50/60 cursor-pointer'
                         }`}
                       >
                         <div className="flex items-center gap-3">
@@ -641,7 +641,7 @@ export default function CreateTransferPage() {
                             )}
                           </div>
                           <div>
-                            <span className="font-bold text-[#152238] block group-hover:text-indigo-600 transition-colors">
+                            <span className="font-bold text-[#152238] block group-hover:text-blue-600 transition-colors">
                               {p.title || p.name}
                             </span>
                             <span className="text-[11px] text-slate-500 font-mono">
@@ -658,7 +658,7 @@ export default function CreateTransferPage() {
                             className={`px-2.5 py-1 rounded-lg font-bold text-[11px] border transition-all ${
                               isOutOfStock
                                 ? 'bg-slate-100 text-slate-400 border-slate-200'
-                                : 'bg-indigo-50 text-indigo-700 border-indigo-100 group-hover:bg-indigo-600 group-hover:text-white'
+                                : 'bg-blue-50 text-blue-700 border-blue-100 group-hover:bg-blue-600 group-hover:text-white'
                             }`}
                           >
                             {isOutOfStock ? 'Out of stock' : isAlreadyAdded ? '+ Add more' : '+ Add'}
@@ -825,7 +825,7 @@ export default function CreateTransferPage() {
                     setEstimatedArrival(val);
                   }}
                   className={`px-2.5 py-1 text-xs border rounded-lg bg-white focus:outline-none ${
-                    dateError ? 'border-rose-400 text-rose-900 bg-rose-50' : 'border-slate-200 text-slate-700 focus:border-indigo-600'
+                    dateError ? 'border-rose-400 text-rose-900 bg-rose-50' : 'border-slate-200 text-slate-700 focus:border-blue-600'
                   }`}
                   aria-label="Estimated arrival date"
                 />
@@ -844,7 +844,7 @@ export default function CreateTransferPage() {
               <button
                 type="button"
                 onClick={() => setIsEditingRef(!isEditingRef)}
-                className="flex items-center gap-3 text-slate-700 hover:text-indigo-600 font-medium transition-colors cursor-pointer"
+                className="flex items-center gap-3 text-slate-700 hover:text-blue-600 font-medium transition-colors cursor-pointer"
               >
                 <Tag size={16} className="text-slate-400 shrink-0" />
                 <span>
@@ -854,7 +854,7 @@ export default function CreateTransferPage() {
               <button
                 type="button"
                 onClick={() => setIsEditingRef(!isEditingRef)}
-                className="text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer"
+                className="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer"
               >
                 {isEditingRef ? 'Done' : referenceName ? 'Edit' : '+ Add'}
               </button>
@@ -867,7 +867,7 @@ export default function CreateTransferPage() {
                   value={referenceName}
                   onChange={(e) => setReferenceName(e.target.value)}
                   placeholder="e.g. TR-2026-RESTOCK-01 or Tracking #AWB-98124"
-                  className="w-full h-9 px-3 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-indigo-600"
+                  className="w-full h-9 px-3 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-blue-600"
                 />
               </div>
             )}
@@ -879,7 +879,7 @@ export default function CreateTransferPage() {
               <button
                 type="button"
                 onClick={() => setIsEditingNote(!isEditingNote)}
-                className="flex items-center gap-3 text-slate-700 hover:text-indigo-600 font-medium transition-colors cursor-pointer"
+                className="flex items-center gap-3 text-slate-700 hover:text-blue-600 font-medium transition-colors cursor-pointer"
               >
                 <FileText size={16} className="text-slate-400 shrink-0" />
                 <span>
@@ -889,7 +889,7 @@ export default function CreateTransferPage() {
               <button
                 type="button"
                 onClick={() => setIsEditingNote(!isEditingNote)}
-                className="text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer"
+                className="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer"
               >
                 {isEditingNote ? 'Done' : note ? 'Edit' : '+ Add'}
               </button>
@@ -902,7 +902,7 @@ export default function CreateTransferPage() {
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="Carrier instructions or inventory notes (e.g. Fragile items, deliver to rear bay)..."
-                  className="w-full p-2.5 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-indigo-600 resize-none"
+                  className="w-full p-2.5 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-blue-600 resize-none"
                 />
               </div>
             )}
@@ -914,7 +914,7 @@ export default function CreateTransferPage() {
               <button
                 type="button"
                 onClick={() => setIsEditingTags(!isEditingTags)}
-                className="flex items-center gap-3 text-slate-700 hover:text-indigo-600 font-medium transition-colors cursor-pointer"
+                className="flex items-center gap-3 text-slate-700 hover:text-blue-600 font-medium transition-colors cursor-pointer"
               >
                 <Hash size={16} className="text-slate-400 shrink-0" />
                 <span>
@@ -924,7 +924,7 @@ export default function CreateTransferPage() {
               <button
                 type="button"
                 onClick={() => setIsEditingTags(!isEditingTags)}
-                className="text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer"
+                className="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer"
               >
                 {isEditingTags ? 'Done' : tags.length > 0 ? 'Edit' : '+ Add'}
               </button>
@@ -938,7 +938,7 @@ export default function CreateTransferPage() {
                     value={newTagInput}
                     onChange={(e) => setNewTagInput(e.target.value)}
                     placeholder="e.g. Urgent, Express, Store Restock"
-                    className="flex-1 h-9 px-3 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-indigo-600"
+                    className="flex-1 h-9 px-3 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-blue-600"
                   />
                   <button
                     type="submit"
@@ -977,7 +977,7 @@ export default function CreateTransferPage() {
               <button
                 type="button"
                 onClick={() => setIsEditingPO(!isEditingPO)}
-                className="flex items-center gap-3 text-slate-700 hover:text-indigo-600 font-medium transition-colors cursor-pointer"
+                className="flex items-center gap-3 text-slate-700 hover:text-blue-600 font-medium transition-colors cursor-pointer"
               >
                 <Receipt size={16} className="text-slate-400 shrink-0" />
                 <span>
@@ -987,7 +987,7 @@ export default function CreateTransferPage() {
               <button
                 type="button"
                 onClick={() => setIsEditingPO(!isEditingPO)}
-                className="text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer"
+                className="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer"
               >
                 {isEditingPO ? 'Done' : purchaseOrderId ? 'Edit' : '+ Add'}
               </button>
@@ -1000,7 +1000,7 @@ export default function CreateTransferPage() {
                   value={purchaseOrderId}
                   onChange={(e) => setPurchaseOrderId(e.target.value)}
                   placeholder="e.g. PO-8821 or Supplier Invoice #INV-492"
-                  className="w-full h-9 px-3 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-indigo-600"
+                  className="w-full h-9 px-3 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-blue-600"
                 />
               </div>
             )}

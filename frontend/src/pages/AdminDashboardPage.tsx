@@ -211,7 +211,7 @@ export default function AdminDashboardPage() {
                 value={data?.stats?.totalOrders ?? 0} 
                 trend={`${data?.stats?.totalProducts || 0} products`} 
                 trendUp={true}
-                icon={<ShoppingBag className="text-purple-500" />}
+                icon={<ShoppingBag className="text-blue-500" />}
                 color="purple"
               />
               <KpiCard 
@@ -392,7 +392,7 @@ export default function AdminDashboardPage() {
                 value={analyticsData?.funnel?.signup_starts || 0} 
                 trend={`${analyticsData?.funnel?.trial_starts || 0} trials`} 
                 trendUp={true}
-                icon={<Users className="text-purple-500" />}
+                icon={<Users className="text-blue-500" />}
                 color="purple"
               />
             </div>
@@ -487,7 +487,7 @@ export default function AdminDashboardPage() {
                         const devIcon = dev.includes('mobile') 
                           ? <Smartphone size={13} className="text-orange-500" />
                           : dev.includes('tablet')
-                            ? <Tablet size={13} className="text-purple-500" />
+                            ? <Tablet size={13} className="text-blue-500" />
                             : <Laptop size={13} className="text-blue-500" />;
 
                         return (
@@ -526,7 +526,7 @@ export default function AdminDashboardPage() {
                                   : visitor.event_name === 'cta_click'
                                     ? 'bg-orange-50 text-orange-700 border border-orange-200'
                                     : visitor.event_name === 'signup_start' || visitor.event_name === 'signup_complete'
-                                      ? 'bg-purple-50 text-purple-700 border border-purple-200'
+                                      ? 'bg-blue-50 text-blue-700 border border-blue-200'
                                       : 'bg-slate-100 text-slate-700 border border-slate-200'
                               }`}>
                                 {visitor.event_name}
@@ -578,13 +578,13 @@ export default function AdminDashboardPage() {
                   step="2. Features" 
                   value={analyticsData?.funnel?.features_engaged || 0} 
                   sub="Engaged" 
-                  accent="border-indigo-500"
+                  accent="border-blue-500"
                 />
                 <FunnelStep 
                   step="3. Pricing" 
                   value={analyticsData?.funnel?.pricing_views || 0} 
                   sub="Plans Viewed" 
-                  accent="border-purple-500"
+                  accent="border-blue-500"
                 />
                 <FunnelStep 
                   step="4. CTA Click" 
@@ -723,7 +723,7 @@ function KpiCard({ title, value, trend, trendUp, icon, color }: any) {
   const colorMap: any = {
     emerald: 'bg-emerald-50',
     blue: 'bg-blue-50',
-    purple: 'bg-purple-50',
+    purple: 'bg-blue-50',
     orange: 'bg-orange-50',
     cyan: 'bg-cyan-50',
   };

@@ -612,7 +612,7 @@ export default function StaffPage() {
                   onClick={() => setRoleFilter('admin')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all shrink-0 cursor-pointer ${
                     roleFilter === 'admin'
-                      ? 'bg-indigo-600 text-white font-semibold shadow-xs'
+                      ? 'bg-blue-600 text-white font-semibold shadow-xs'
                       : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
                   }`}
                 >
@@ -669,7 +669,7 @@ export default function StaffPage() {
                                 staff.isOwner
                                   ? 'bg-slate-900 text-white shadow-xs'
                                   : staff.role === 'admin'
-                                  ? 'bg-indigo-50 text-indigo-700 border border-indigo-200/60'
+                                  ? 'bg-blue-50 text-blue-700 border border-blue-200/60'
                                   : staff.role === 'warehouse'
                                   ? 'bg-amber-50 text-amber-800 border border-amber-200/60'
                                   : 'bg-emerald-50 text-emerald-700 border border-emerald-200/60'
@@ -705,7 +705,7 @@ export default function StaffPage() {
                                 staff.isOwner
                                   ? 'bg-slate-900 text-white'
                                   : staff.role === 'admin'
-                                  ? 'bg-indigo-50 text-indigo-700 border border-indigo-200/60'
+                                  ? 'bg-blue-50 text-blue-700 border border-blue-200/60'
                                   : staff.role === 'warehouse'
                                   ? 'bg-amber-50 text-amber-800 border border-amber-200/60'
                                   : 'bg-emerald-50 text-emerald-700 border border-emerald-200/60'
@@ -843,10 +843,10 @@ export default function StaffPage() {
               <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col justify-between space-y-4">
                 <div>
                   <div className="flex items-center justify-between">
-                    <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
                       <ShieldCheck size={20} />
                     </div>
-                    <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/60">
+                    <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200/60">
                       Manager Access
                     </span>
                   </div>

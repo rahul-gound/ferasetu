@@ -493,8 +493,8 @@ export default function AICreditsPage() {
           value={`${customerUsage} cr`}
           subtext={websiteAiEnabled ? (websiteAiLimit ? `Cap: ${websiteAiLimit} cr/mo` : 'Unlimited Cap') : 'Paused'}
           badge={websiteAiEnabled ? 'Active' : 'Paused'}
-          badgeColor={websiteAiEnabled ? 'bg-purple-100 text-purple-800' : 'bg-slate-100 text-slate-600'}
-          icon={<MessageSquare size={18} className="text-purple-600" />}
+          badgeColor={websiteAiEnabled ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-600'}
+          icon={<MessageSquare size={18} className="text-blue-600" />}
         />
 
         <KpiSummaryCard
@@ -587,7 +587,7 @@ export default function AICreditsPage() {
                         </div>
                       )}
                       {item.customer > 0 && (
-                        <div className="flex justify-between text-purple-300 text-[10px]">
+                        <div className="flex justify-between text-blue-300 text-[10px]">
                           <span>Storefront:</span>
                           <span>{item.customer} cr</span>
                         </div>
@@ -630,7 +630,7 @@ export default function AICreditsPage() {
                 <span>Website Builder (3 cr)</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-md bg-purple-500" />
+                <span className="w-3 h-3 rounded-md bg-blue-500" />
                 <span>Customer Assistant (2 cr)</span>
               </div>
             </div>
@@ -805,11 +805,11 @@ export default function AICreditsPage() {
           </div>
 
           {/* CONTROL CARD 2: WEBSITE AI & STOREFRONT CUSTOMER ASSISTANT */}
-          <div className="rounded-3xl border border-purple-200/80 bg-purple-50/30 p-6 flex flex-col justify-between">
+          <div className="rounded-3xl border border-blue-200/80 bg-blue-50/30 p-6 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between gap-3 mb-4">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-2xl bg-purple-600 text-white flex items-center justify-center shadow-xs">
+                  <div className="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-xs">
                     <Globe size={20} />
                   </div>
                   <div>
@@ -829,7 +829,7 @@ export default function AICreditsPage() {
                     }}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600" />
+                  <div className="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600" />
                 </label>
               </div>
 
@@ -841,8 +841,8 @@ export default function AICreditsPage() {
                     <span>Storefront &amp; Website AI is paused. Customers cannot trigger automated replies.</span>
                   </div>
                 ) : (
-                  <div className="p-3 rounded-xl bg-purple-100/60 border border-purple-200 text-xs font-semibold text-purple-900 flex items-center gap-2">
-                    <CheckCircle2 size={14} className="text-purple-600 shrink-0" />
+                  <div className="p-3 rounded-xl bg-blue-100/60 border border-blue-200 text-xs font-semibold text-blue-900 flex items-center gap-2">
+                    <CheckCircle2 size={14} className="text-blue-600 shrink-0" />
                     <span>Active &mdash; 2 cr / shopper query &bull; 3 cr / page generation</span>
                   </div>
                 )}
@@ -867,7 +867,7 @@ export default function AICreditsPage() {
                       setLimitsDirty(true);
                     }}
                     placeholder="e.g. 100 (Leave empty for unlimited)"
-                    className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500"
+                    className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                   />
                 </div>
 
@@ -883,7 +883,7 @@ export default function AICreditsPage() {
                       }}
                       className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
                         websiteAiLimit === preset
-                          ? 'bg-purple-600 text-white border-purple-600 shadow-2xs'
+                          ? 'bg-blue-600 text-white border-blue-600 shadow-2xs'
                           : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                       }`}
                     >
@@ -898,7 +898,7 @@ export default function AICreditsPage() {
                     }}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
                       websiteAiLimit === ''
-                        ? 'bg-purple-600 text-white border-purple-600 shadow-2xs'
+                        ? 'bg-blue-600 text-white border-blue-600 shadow-2xs'
                         : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                     }`}
                   >
@@ -909,16 +909,16 @@ export default function AICreditsPage() {
             </div>
 
             {/* Current Month Usage Bar */}
-            <div className="mt-6 pt-4 border-t border-purple-200/60">
+            <div className="mt-6 pt-4 border-t border-blue-200/60">
               <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600 mb-1">
                 <span>Month's Website &amp; Storefront Usage</span>
                 <span>
                   {websiteUsage + customerUsage} cr {websiteAiLimit ? `/ ${websiteAiLimit} cap` : ''}
                 </span>
               </div>
-              <div className="w-full bg-purple-100 h-2 rounded-full overflow-hidden">
+              <div className="w-full bg-blue-100 h-2 rounded-full overflow-hidden">
                 <div
-                  className="bg-purple-600 h-full rounded-full transition-all"
+                  className="bg-blue-600 h-full rounded-full transition-all"
                   style={{
                     width: `${
                       websiteAiLimit
@@ -1081,7 +1081,7 @@ export default function AICreditsPage() {
               onClick={() => setActiveBottomTab('purchases')}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                 activeBottomTab === 'purchases'
-                  ? 'bg-white text-purple-600 shadow-xs'
+                  ? 'bg-white text-blue-600 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -1127,7 +1127,7 @@ export default function AICreditsPage() {
                           log.usage_type === 'website_ai'
                             ? 'bg-orange-100 text-orange-800'
                             : log.usage_type === 'customer_assistant'
-                            ? 'bg-purple-100 text-purple-800'
+                            ? 'bg-blue-100 text-blue-800'
                             : 'bg-blue-100 text-blue-800'
                         }`}>
                           {log.usage_type === 'website_ai'

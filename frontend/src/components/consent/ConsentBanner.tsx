@@ -191,13 +191,13 @@ export default function ConsentBanner() {
     >
       <div className="bg-white/95 backdrop-blur-md rounded-2xl shadow-[0_16px_40px_-8px_rgba(15,23,42,0.14),0_0_0_1px_rgba(15,23,42,0.06)] border border-slate-200/90 overflow-hidden transition-all duration-300">
         {/* Subtle top branded accent line */}
-        <div className="h-1 w-full bg-gradient-to-r from-blue-600 via-indigo-500 to-orange-500" />
+        <div className="h-1 w-full bg-gradient-to-r from-blue-600 via-blue-500 to-orange-500" />
 
         <div className="p-5 sm:p-6 space-y-4">
           {/* Header Row */}
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100 flex items-center justify-center text-blue-600 shadow-xs shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-50 to-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 shadow-xs shrink-0">
                 <Cookie size={20} className="text-blue-600" />
               </div>
               <div>

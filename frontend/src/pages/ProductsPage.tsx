@@ -361,14 +361,9 @@ export default function ProductsPage() {
             <Package size={20} strokeWidth={2} />
           </div>
           <div className="flex flex-col">
-            <div className="flex items-center gap-3">
-              <h1 className="text-2xl sm:text-[28px] font-black text-slate-900 tracking-tight m-0">
-                Products &amp; Stock
-              </h1>
-              <span className="px-2.5 py-0.5 rounded-lg bg-blue-50 text-[#0052FF] border border-blue-200 text-xs font-bold">
-                SKU Register
-              </span>
-            </div>
+            <h1 className="text-2xl sm:text-[28px] font-bold text-slate-900 tracking-tight m-0">
+              Products &amp; Stock
+            </h1>
             <p className="text-sm text-slate-600 mt-0.5 font-normal m-0">
             Manage your inventory, pricing, variants, and storefront visibility
             {productLimit !== Infinity && (
@@ -414,17 +409,17 @@ export default function ProductsPage() {
       </div>
 
       {/* 2. Catalogue Stats & Quick Insights */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Card 1: Total Register */}
-        <div className="bg-white rounded-2xl p-4 flex flex-col justify-between shadow-xs border border-slate-200/90">
+        <div className="bg-white rounded-2xl p-5 flex flex-col justify-between shadow-card border border-slate-200/90">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Total Register
+            <span className="text-xs font-semibold text-slate-600">
+              Total Products
             </span>
-            <Package size={18} className="text-slate-500" />
+            <Package size={17} className="text-slate-500" />
           </div>
-          <div className="flex items-baseline gap-2 mt-2">
-            <span className="text-[28px] font-black text-slate-900 leading-tight">
+          <div className="flex items-baseline gap-2 mt-2.5">
+            <span className="text-2xl sm:text-[28px] font-bold text-slate-900 leading-tight tabular-nums">
               {stats.total}
             </span>
             <span className="text-xs text-slate-500 font-medium">SKUs recorded</span>
@@ -432,55 +427,55 @@ export default function ProductsPage() {
         </div>
 
         {/* Card 2: Active Online */}
-        <div className="bg-white rounded-2xl p-4 flex flex-col justify-between shadow-xs border border-slate-200/90">
+        <div className="bg-white rounded-2xl p-5 flex flex-col justify-between shadow-card border border-slate-200/90">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <span className="text-xs font-semibold text-slate-600">
               Active Online
             </span>
-            <Store size={18} className="text-[#0052FF]" />
+            <Store size={17} className="text-[#0052FF]" />
           </div>
-          <div className="flex items-baseline gap-2 mt-2">
-            <span className="text-[28px] font-black text-slate-900 leading-tight">
+          <div className="flex items-baseline gap-2 mt-2.5">
+            <span className="text-2xl sm:text-[28px] font-bold text-slate-900 leading-tight tabular-nums">
               {stats.active}
             </span>
-            <span className="text-xs text-[#0052FF] font-bold">
+            <span className="text-xs text-[#0052FF] font-semibold tabular-nums">
               {stats.visiblePct}% visible
             </span>
           </div>
         </div>
 
         {/* Card 3: Low Stock */}
-        <div className="bg-white rounded-2xl p-4 flex flex-col justify-between shadow-xs border border-slate-200/90">
+        <div className="bg-white rounded-2xl p-5 flex flex-col justify-between shadow-card border border-slate-200/90">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-700">
+            <span className="text-xs font-semibold text-amber-800">
               Low Stock
             </span>
-            <AlertTriangle size={18} className="text-amber-600" />
+            <AlertTriangle size={17} className="text-amber-600" />
           </div>
-          <div className="flex items-baseline gap-2 mt-2">
-            <span className="text-[28px] font-black text-amber-600 leading-tight">
+          <div className="flex items-baseline gap-2 mt-2.5">
+            <span className="text-2xl sm:text-[28px] font-bold text-amber-700 leading-tight tabular-nums">
               {stats.lowStock}
             </span>
-            <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+            <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200/80">
               Reorder suggested
             </span>
           </div>
         </div>
 
         {/* Card 4: Out of Stock */}
-        <div className="bg-white rounded-2xl p-4 flex flex-col justify-between shadow-xs border border-slate-200/90">
+        <div className="bg-white rounded-2xl p-5 flex flex-col justify-between shadow-card border border-slate-200/90">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-rose-700">
+            <span className="text-xs font-semibold text-rose-800">
               Out of Stock
             </span>
-            <AlertCircle size={18} className="text-rose-600" />
+            <AlertCircle size={17} className="text-rose-600" />
           </div>
-          <div className="flex items-baseline gap-2 mt-2">
-            <span className="text-[28px] font-black text-rose-600 leading-tight">
+          <div className="flex items-baseline gap-2 mt-2.5">
+            <span className="text-2xl sm:text-[28px] font-bold text-rose-700 leading-tight tabular-nums">
               {stats.outOfStock}
             </span>
-            <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-50 text-rose-800 border border-rose-200">
-              Zero balance
+            <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-rose-50 text-rose-800 border border-rose-200/80">
+              Zero stock
             </span>
           </div>
         </div>
@@ -488,17 +483,17 @@ export default function ProductsPage() {
 
       {/* Near Limit or At Limit Alerts */}
       {atLimit && (
-        <div className="bg-white border-2 border-emerald-500/40 rounded-2xl p-5 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="bg-white border border-emerald-200 rounded-2xl p-5 shadow-card flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-bold text-xl shrink-0">
-              🎉
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
+              <Sparkles size={20} />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-bold text-sm sm:text-base text-slate-900 m-0">
                   Congratulations on listing {productLimit} products!
                 </h3>
-                <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold uppercase tracking-wider">
+                <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">
                   Milestone
                 </span>
               </div>
@@ -510,7 +505,7 @@ export default function ProductsPage() {
           <button
             type="button"
             onClick={() => setShowGrowthModal(true)}
-            className="shrink-0 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition-all cursor-pointer"
+            className="shrink-0 min-h-[44px] px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer"
           >
             View Growth Options
           </button>
@@ -668,8 +663,8 @@ export default function ProductsPage() {
           </div>
         </div>
 
-        {/* Category Filter Tabs */}
-        <div role="tablist" aria-label="Product categories" className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+        {/* Category Filter Tabs (nav-rule.md compliant flat indicators) */}
+        <div role="tablist" aria-label="Product categories" className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80 overflow-x-auto scrollbar-none max-w-full">
           <button
             type="button"
             role="tab"
@@ -678,16 +673,16 @@ export default function ProductsPage() {
               setCategory('');
               setPage(1);
             }}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors shrink-0 cursor-pointer ${
               !category
-                ? 'bg-[#0052FF] text-white shadow-xs'
-                : 'bg-slate-100 hover:bg-slate-200/70 text-slate-700 hover:text-slate-900'
+                ? 'bg-white text-slate-900 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
             }`}
           >
             <span>All Products</span>
             <span
-              className={`px-1.5 py-0.2 rounded-full text-[11px] font-bold ${
-                !category ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
+              className={`px-1.5 py-0.5 rounded-md text-xs tabular-nums ${
+                !category ? 'bg-[#EFF6FF] text-[#0052FF]' : 'bg-slate-200/80 text-slate-600'
               }`}
             >
               {products.length}
@@ -706,16 +701,16 @@ export default function ProductsPage() {
                   setCategory(isSelected ? '' : cat.name);
                   setPage(1);
                 }}
-                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors shrink-0 cursor-pointer ${
                   isSelected
-                    ? 'bg-[#0052FF] text-white shadow-xs'
-                    : 'bg-slate-100 hover:bg-slate-200/70 text-slate-700 hover:text-slate-900'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
                 }`}
               >
                 <span>{cat.name}</span>
                 <span
-                  className={`px-1.5 py-0.2 rounded-full text-[11px] font-bold ${
-                    isSelected ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
+                  className={`px-1.5 py-0.5 rounded-md text-xs tabular-nums ${
+                    isSelected ? 'bg-[#EFF6FF] text-[#0052FF]' : 'bg-slate-200/80 text-slate-600'
                   }`}
                 >
                   {cat.count}

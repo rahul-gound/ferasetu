@@ -285,7 +285,7 @@ export default function SidekickCopilotBar({
               type="button"
               onClick={() => handleExecutePrompt()}
               disabled={isProcessing}
-              className="p-1.5 rounded-full bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs transition-transform active:scale-90 cursor-pointer disabled:opacity-50"
+              className="p-1.5 rounded-full bg-blue-600 text-white hover:bg-blue-700 shadow-xs transition-transform active:scale-90 cursor-pointer disabled:opacity-50"
               title="Apply prompt"
               aria-label="Apply prompt"
             >
@@ -305,13 +305,13 @@ export default function SidekickCopilotBar({
           {/* Header */}
           <div className="flex items-center justify-between pb-3 border-b border-slate-100 shrink-0">
             <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-xl bg-purple-600 text-white flex items-center justify-center">
+              <div className="w-7 h-7 rounded-xl bg-blue-600 text-white flex items-center justify-center">
                 <Sparkles size={14} />
               </div>
               <div>
                 <h4 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
                   Fera AI Sidekick
-                  <span className="text-[9px] uppercase font-black px-1.5 py-0.2 rounded-full bg-purple-100 text-purple-700">
+                  <span className="text-[9px] uppercase font-black px-1.5 py-0.2 rounded-full bg-blue-100 text-blue-700">
                     Assistant
                   </span>
                 </h4>
@@ -366,12 +366,12 @@ export default function SidekickCopilotBar({
                     type="button"
                     onClick={() => handleExecutePrompt(s)}
                     disabled={isProcessing}
-                    className="w-full text-left p-2.5 rounded-xl border border-slate-100 bg-slate-50/70 hover:bg-purple-50 hover:border-purple-200 text-xs text-slate-700 font-medium transition-all flex items-center justify-between group cursor-pointer disabled:opacity-50"
+                    className="w-full text-left p-2.5 rounded-xl border border-slate-100 bg-slate-50/70 hover:bg-blue-50 hover:border-blue-200 text-xs text-slate-700 font-medium transition-all flex items-center justify-between group cursor-pointer disabled:opacity-50"
                   >
                     <span className="truncate pr-2">{s}</span>
                     <ArrowRight
                       size={13}
-                      className="text-slate-400 group-hover:text-purple-600 group-hover:translate-x-0.5 transition-all shrink-0"
+                      className="text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all shrink-0"
                     />
                   </button>
                 ))}

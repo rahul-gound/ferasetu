@@ -15,7 +15,7 @@ const API = import.meta.env.VITE_API_URL || '/api';
 const CANONICAL_PLANS = [
   { id: 'free', name: 'Free', price: '₹0', interval: 'forever', badge: 'bg-slate-100 text-slate-700 border-slate-200' },
   { id: 'starter', name: 'Starter', price: '₹1', interval: 'mo', badge: 'bg-blue-50 text-blue-700 border-blue-200' },
-  { id: 'business', name: 'Business', price: '₹399', interval: 'mo', badge: 'bg-purple-50 text-purple-700 border-purple-200' },
+  { id: 'business', name: 'Business', price: '₹399', interval: 'mo', badge: 'bg-blue-50 text-blue-700 border-blue-200' },
   { id: 'pro', name: 'Pro', price: '₹999', interval: 'mo', badge: 'bg-amber-50 text-amber-800 border-amber-200' },
 ];
 
@@ -282,7 +282,7 @@ export default function AdminUsersPage() {
                           </button>
                           <button 
                             onClick={() => openSubModal(user)}
-                            className="p-2 text-slate-400 hover:text-purple-600 hover:bg-purple-50 rounded-xl transition-all cursor-pointer"
+                            className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all cursor-pointer"
                             title="Manage Subscription & Pricing"
                           >
                             <CreditCard size={17} />
