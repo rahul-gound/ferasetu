@@ -852,7 +852,7 @@ export default function CustomersPage() {
               <button
                 type="button"
                 onClick={() => setSelectedCustomer(null)}
-                className="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-black cursor-pointer"
+                className="px-4 py-2 bg-white border border-[#D5DCE8] text-[#091124] rounded-xl text-xs font-bold hover:bg-[#F7F9FC] cursor-pointer"
               >
                 Close
               </button>

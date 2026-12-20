@@ -94,7 +94,7 @@ export default function LoginPage() {
           <div className="relative h-full w-full overflow-hidden rounded-3xl bg-[#091124]">
             <img
               src="/redesign/merchant-studio.jpg"
-              alt="Clean merchant desk with laptop, blue notebook, and orange espresso cup"
+              alt="Wooden merchant desk with open laptop, white coffee mug, notepad, and smartphone"
               className="h-full w-full object-cover opacity-95"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#091124]/80 via-[#091124]/15 to-transparent" />

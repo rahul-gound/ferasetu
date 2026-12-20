@@ -21,7 +21,6 @@ import {
   MessageSquare,
   MessageSquareText,
   Package,
-  Palette,
   Search,
   Server,
   ShieldCheck,
@@ -81,13 +80,10 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
   const profileRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
-  const isWebsiteBuilder =
-    (location.pathname === '/website-builder' ||
-      location.pathname === '/pro-studio' ||
-      location.pathname.startsWith('/pro-studio/') ||
-      location.pathname === '/pro' ||
-      location.pathname.startsWith('/pro/')) &&
-    !location.pathname.includes('/settings');
+  const isFullBleedStudio =
+    location.pathname === '/ferasetu-ai' ||
+    location.pathname === '/fera-ai' ||
+    location.pathname === '/ai-assistant';
 
   useEffect(() => {
     let active = true;
@@ -191,14 +187,13 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
     },
     { path: '/products', label: 'Products', icon: <Package size={18} strokeWidth={1.75} /> },
     { path: '/customers', label: 'Customers', icon: <Users size={18} strokeWidth={1.75} /> },
-    { path: '/website-builder', label: 'Website Builder', icon: <Palette size={18} strokeWidth={1.75} /> },
+    { path: '/ferasetu-ai', label: 'FeraSetu AI', icon: <Sparkles size={18} strokeWidth={1.75} /> },
   ];
 
   const groups: NavGroup[] = [
     {
       title: 'Storefront',
       items: [
-        { path: '/website-design', label: 'Themes & Design', icon: <Sparkles size={18} strokeWidth={1.75} /> },
         { path: '/website-settings', label: 'SEO & Settings', icon: <Globe size={18} strokeWidth={1.75} /> },
         { path: '/domains', label: 'Domains', icon: <ShieldCheck size={18} strokeWidth={1.75} /> },
         { path: '/dashboard/discounts', label: 'Discounts', icon: <Tag size={18} strokeWidth={1.75} /> },
@@ -210,7 +205,6 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
       title: 'Growth & AI',
       items: [
         { path: '/analytics', label: 'Analytics', icon: <BarChart3 size={18} strokeWidth={1.75} /> },
-        { path: '/ferasetu-ai', label: 'FeraSetu AI', icon: <Sparkles size={18} strokeWidth={1.75} /> },
         { path: '/whatsapp-assistant', label: 'WhatsApp', icon: <MessageSquareText size={18} strokeWidth={1.75} /> },
         { path: '/marketing-and-seo', label: 'Marketing', icon: <TrendingUp size={18} strokeWidth={1.75} /> },
         { path: '/ai-credits', label: 'AI Credits', icon: <Coins size={18} strokeWidth={1.75} /> },
@@ -264,7 +258,10 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
     </NavLink>
   );
 
-  const avatarUrl = resolveEffectiveProfilePicture(user?.profile_picture, user?.name || user?.business_name);
+  const avatarUrl = resolveEffectiveProfilePicture({
+    customPicture: user?.profile_picture,
+    seedName: user?.name || user?.business_name,
+  });
   const subtitle = cleanUserSubtitle(user?.email || user?.business_name || '');
 
   return (
@@ -492,7 +489,7 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
         </header>
 
         {/* Scrollable Content Region */}
-        <main className={`flex-1 min-h-0 ${isWebsiteBuilder ? 'overflow-hidden' : 'overflow-y-auto p-4 sm:p-6 lg:p-8'}`}>
+        <main className={`flex-1 min-h-0 ${isFullBleedStudio ? 'overflow-hidden' : 'overflow-y-auto p-4 sm:p-6 lg:p-8'}`}>
           {children || <Outlet />}
         </main>
       </div>

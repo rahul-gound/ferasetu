@@ -646,7 +646,7 @@ export default function DomainsPage() {
               type="button"
               onClick={handleVerifyDns}
               disabled={isVerifyingDns}
-              className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors shadow-xs cursor-pointer inline-flex items-center gap-1.5 self-end sm:self-auto"
+              className="px-4 py-2 rounded-xl bg-[#0052FF] hover:bg-[#0042D6] text-white font-bold text-xs transition-colors shadow-xs cursor-pointer inline-flex items-center gap-1.5 self-end sm:self-auto"
             >
               <CheckCircle2 size={14} className={isVerifyingDns ? 'animate-spin' : ''} />
               <span>{isVerifyingDns ? 'Querying Resolvers…' : 'Verify After Saving in Registrar'}</span>

@@ -222,7 +222,7 @@ function StudioFallback() {
       <div className="relative w-full max-w-[540px] aspect-[4/3] rounded-3xl overflow-hidden border border-[#E5EAF2] shadow-ambient-lg bg-white">
         <img
           src="/redesign/hero-shopkeeper.jpg"
-          alt="Independent shopkeeper standing behind a modern sunlit store counter"
+          alt="Smiling independent shopkeeper serving a customer at a retail tablet counter"
           className="h-full w-full object-cover object-center"
         />
         <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3 rounded-2xl bg-white/95 backdrop-blur-sm border border-[#E5EAF2] px-4 py-3 shadow-ambient">

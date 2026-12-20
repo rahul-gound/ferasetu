@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Check, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Check, ShieldCheck, X } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useMarket } from '../contexts/MarketContext';
@@ -75,7 +75,7 @@ export default function PricingPage() {
     : `Pricing — FeraSetu | ${config.trialDays}-Day Free Trial`;
 
   const pageDescription = isIndia
-    ? 'Start your online store for ₹0. Zero FeraSetu platform commission and honest monthly plans as your catalog grows.'
+    ? 'Start your online store for ₹0. Zero FeraSetu platform commission and flat monthly plans as your catalog grows.'
     : `Start your ${config.trialDays}-day free trial on FeraSetu with 0% platform commission and direct bank payouts.`;
 
   return (
@@ -94,8 +94,8 @@ export default function PricingPage() {
             <MarketSelector variant="pills" />
           </div>
 
-          <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-[-0.035em] text-[#091124] max-w-2xl mx-auto leading-[1.08]">
-            Honest pricing with 0% commission.
+          <h1 className="font-display text-balance text-4xl sm:text-5xl font-extrabold tracking-[-0.035em] text-[#091124] max-w-2xl mx-auto leading-[1.08]">
+            Clear pricing with 0% commission
           </h1>
           <p className="mt-4 text-[17px] text-[#334155] max-w-xl mx-auto leading-relaxed">
             Every plan includes direct customer ownership, online and counter orders, and zero platform cut on sales.
@@ -142,7 +142,7 @@ export default function PricingPage() {
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
             {marketPlans.map((plan) => {
-              const isFeatured = plan.id === 'business' || plan.popular;
+              const isFeatured = Boolean(plan.highlighted);
               const isCurrent = currentPlan === plan.id;
               const price = billing === 'yearly' ? plan.price.yearly : plan.price.monthly;
 
@@ -157,7 +157,7 @@ export default function PricingPage() {
                 >
                   <div>
                     <div className="flex items-center justify-between gap-3 mb-4">
-                      <h2 className="font-display text-2xl font-bold">{plan.name}</h2>
+                      <h2 className="font-display text-2xl font-bold">{plan.displayName}</h2>
                       {isFeatured && (
                         <span className="rounded-full bg-[#EA580C] px-3 py-1 text-xs font-bold text-white">
                           Most popular
@@ -180,17 +180,42 @@ export default function PricingPage() {
                     </div>
 
                     <p className={`text-sm leading-relaxed mb-7 ${isFeatured ? 'text-[#CBD5E1]' : 'text-[#526077]'}`}>
-                      {plan.description}
+                      {plan.tagline}
                     </p>
 
                     <ul className="space-y-3 text-sm mb-8">
                       {plan.features.map((feat) => (
-                        <li key={feat} className="flex items-start gap-2.5">
-                          <Check
-                            className={`h-4 w-4 shrink-0 mt-0.5 ${isFeatured ? 'text-[#60A5FA]' : 'text-[#0052FF]'}`}
-                            strokeWidth={2.2}
-                          />
-                          <span className={isFeatured ? 'text-[#E2E8F0]' : 'text-[#334155]'}>{feat}</span>
+                        <li
+                          key={feat.label}
+                          className={`flex items-start gap-2.5 ${feat.included ? '' : 'opacity-60'}`}
+                        >
+                          {feat.included ? (
+                            <Check
+                              className={`h-4 w-4 shrink-0 mt-0.5 ${isFeatured ? 'text-[#60A5FA]' : 'text-[#0052FF]'}`}
+                              strokeWidth={2.2}
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <X
+                              className={`h-4 w-4 shrink-0 mt-0.5 ${isFeatured ? 'text-[#94A3B8]' : 'text-[#64748B]'}`}
+                              strokeWidth={2}
+                              aria-hidden="true"
+                            />
+                          )}
+                          <span
+                            className={
+                              feat.included
+                                ? isFeatured
+                                  ? 'text-[#E2E8F0]'
+                                  : 'text-[#334155]'
+                                : isFeatured
+                                  ? 'text-[#94A3B8]'
+                                  : 'text-[#64748B]'
+                            }
+                          >
+                            {feat.label}
+                            {feat.note ? ` (${feat.note})` : ''}
+                          </span>
                         </li>
                       ))}
                     </ul>
@@ -209,7 +234,7 @@ export default function PricingPage() {
                         ? 'Current plan'
                         : price === 0
                         ? 'Start free'
-                        : `Choose ${plan.name}`}
+                        : `Choose ${plan.displayName}`}
                     </span>
                     {!isCurrent && <ArrowRight className="h-4 w-4" strokeWidth={2} />}
                   </Button>

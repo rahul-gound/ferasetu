@@ -104,7 +104,7 @@ function ChatMessage({ message }: { message: Message }) {
           
           {isWebsiteOnboarding && (
             <button 
-              onClick={() => window.location.href = '/website-builder'}
+              onClick={() => window.location.href = '/ferasetu-ai?canvas=1'}
               style={{
                 marginTop: '12px', width: '100%', padding: '10px',
                 background: 'var(--primary)', color: '#fff', border: 'none',
@@ -112,7 +112,7 @@ function ChatMessage({ message }: { message: Message }) {
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px'
               }}
             >
-              <Globe size={16} /> Open Website Builder
+              <Globe size={16} /> Open AI Canvas
             </button>
           )}
         </div>

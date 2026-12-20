@@ -49,9 +49,7 @@ const CreateTransferPage = lazy(() => import('./pages/CreateTransferPage'));
 const DiscountsPage = lazy(() => import('./pages/DiscountsPage'));
 const CommunityPage = lazy(() => import('./pages/CommunityPage'));
 const IntegrationsPage = lazy(() => import('./pages/IntegrationsPage'));
-const WebsiteBuilderPage = lazy(() => import('./pages/WebsiteBuilderPage'));
 const WebsiteSettingsPage = lazy(() => import('./pages/WebsiteSettingsPage'));
-const WebsiteDesignPage = lazy(() => import('./pages/WebsiteDesignPage'));
 const DomainsPage = lazy(() => import('./pages/DomainsPage'));
 const MarketingSeoPage = lazy(() => import('./pages/MarketingSeoPage'));
 const PaymentsPage = lazy(() => import('./pages/PaymentsPage'));
@@ -259,12 +257,12 @@ function AppRoutes() {
           <Route path="/fera-ai" element={<Navigate to="/ferasetu-ai" replace />} />
           <Route path="/ai-assistant" element={<Navigate to="/ferasetu-ai" replace />} />
           <Route path="/ai-credits" element={<AICreditsPage />} />
-          <Route path="/website-builder" element={<WebsiteBuilderPage />} />
+          <Route path="/website-builder" element={<Navigate to="/ferasetu-ai?canvas=1" replace />} />
           <Route path="/website-settings" element={<WebsiteSettingsPage />} />
           <Route path="/website-builder/settings" element={<WebsiteSettingsPage />} />
-          <Route path="/website-design" element={<WebsiteDesignPage />} />
-          <Route path="/website-and-design" element={<WebsiteDesignPage />} />
-          <Route path="/website/design" element={<Navigate to="/website-design" replace />} />
+          <Route path="/website-design" element={<Navigate to="/ferasetu-ai?canvas=1" replace />} />
+          <Route path="/website-and-design" element={<Navigate to="/ferasetu-ai?canvas=1" replace />} />
+          <Route path="/website/design" element={<Navigate to="/ferasetu-ai?canvas=1" replace />} />
           <Route path="/domains" element={<DomainsPage />} />
           <Route path="/domains/buy-or-renew" element={<DomainBuyOrRenewPage />} />
           <Route path="/marketing-and-seo" element={<MarketingSeoPage />} />
@@ -287,8 +285,8 @@ function AppRoutes() {
           )}
           <Route path="/staff" element={<StaffPage />} />
           <Route path="/operations/staff" element={<Navigate to="/staff" replace />} />
-          <Route path="/pro-studio" element={<Navigate to="/website-builder" replace />} />
-          <Route path="/pro" element={<Navigate to="/website-builder" replace />} />
+          <Route path="/pro-studio" element={<Navigate to="/ferasetu-ai?canvas=1" replace />} />
+          <Route path="/pro" element={<Navigate to="/ferasetu-ai?canvas=1" replace />} />
           <Route path="/whatsapp-assistant" element={<WhatsAppAssistantPage />} />
           <Route path="/dashboard/whatsapp-assistant" element={<Navigate to="/whatsapp-assistant" replace />} />
           <Route path="/survey-feedback" element={<SurveyFeedbackPage />} />

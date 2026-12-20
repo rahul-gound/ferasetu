@@ -47,8 +47,8 @@ export default function PublicFooter() {
           <div>
             <h3 className="text-sm font-semibold text-white mb-4">Product</h3>
             <ul className="space-y-3 text-sm text-[#CBD5E1]">
+              <li><a href="/#storefronts" className="hover:text-white transition-colors">Storefronts</a></li>
               <li><a href="/#how-it-works" className="hover:text-white transition-colors">How it works</a></li>
-              <li><a href="/#showcase" className="hover:text-white transition-colors">Storefronts</a></li>
               <li><Link to={getLocalizedLink('/pricing')} className="hover:text-white transition-colors">Pricing</Link></li>
               <li><Link to={getLocalizedLink('/docs')} className="hover:text-white transition-colors">Documentation</Link></li>
               <li><Link to={getLocalizedLink('/community')} className="hover:text-white transition-colors">Community</Link></li>

@@ -92,7 +92,7 @@ export default function RegisterPage() {
           <div className="relative h-full w-full overflow-hidden rounded-3xl bg-[#091124]">
             <img
               src="/redesign/hero-shopkeeper.jpg"
-              alt="Shop owner standing behind a bright oak and white counter"
+              alt="Smiling independent shopkeeper assisting a customer at a retail tablet counter"
               className="h-full w-full object-cover opacity-95"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#091124]/80 via-[#091124]/15 to-transparent" />

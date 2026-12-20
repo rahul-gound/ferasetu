@@ -207,7 +207,7 @@ export default function WebsiteSettingsPage() {
         <div>
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-orange-600 mb-1">
             <Sliders size={15} />
-            <span>Website Builder / Settings</span>
+            <span>FeraSetu AI / Settings</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
             Website Settings
@@ -218,13 +218,13 @@ export default function WebsiteSettingsPage() {
         </div>
 
         <div className="flex items-center gap-3 self-start md:self-auto flex-wrap">
-          {/* Quick link to Visual Website Builder */}
+          {/* Quick link to FeraSetu AI Live Canvas */}
           <Link
-            to="/website-builder"
+            to="/ferasetu-ai?canvas=1"
             className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all shadow-2xs hover:border-slate-300"
           >
-            <Layers size={15} className="text-orange-600" />
-            <span>Open Website Builder</span>
+            <Layers size={15} className="text-[#0052FF]" />
+            <span>Open AI Canvas</span>
           </Link>
 
           {/* Live Storefront Link */}

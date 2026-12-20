@@ -24,8 +24,8 @@ export default function PublicNavbar() {
   }, [location.pathname]);
 
   const navItems = [
+    { label: 'Storefronts', href: '/#storefronts', isHash: true },
     { label: 'How it works', href: '/#how-it-works', isHash: true },
-    { label: 'Storefronts', href: '/#showcase', isHash: true },
     { label: 'Pricing', href: getLocalizedLink('/pricing'), isHash: false },
     { label: 'Compare', href: getLocalizedLink('/compare'), isHash: false },
     { label: 'Docs', href: getLocalizedLink('/docs'), isHash: false },
@@ -39,7 +39,7 @@ export default function PublicNavbar() {
       className={`sticky top-0 z-50 w-full transition-colors duration-200 ${
         scrolled
           ? 'bg-white/95 backdrop-blur-md border-b border-[#E5EAF2]'
-          : 'bg-white/85 backdrop-blur-sm border-b border-transparent'
+          : 'bg-white border-b border-[#E5EAF2]/60'
       }`}
     >
       <div className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between gap-4 px-5 sm:px-8">

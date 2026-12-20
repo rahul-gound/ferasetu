@@ -1105,12 +1105,12 @@ async function localGet(url: string) {
       announcements: [
         {
           id: 'ann_builder',
-          title: 'Visual Storefront Builder is live',
+          title: 'FeraSetu AI Live Canvas is live',
           content: 'Design your online shop directly from your phone or computer. Arrange product displays, customize your banner, and adjust store colors with instant live previews.',
           category: 'feature',
           badge_label: 'New Feature',
-          action_url: '/website-builder',
-          action_label: 'Open Store Builder',
+          action_url: '/ferasetu-ai?canvas=1',
+          action_label: 'Open AI Canvas',
           target_plan: 'all',
           is_pinned: 1,
           is_active: 1,

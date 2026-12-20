@@ -869,7 +869,7 @@ export default function OnboardingWizardPage() {
 
                 <button
                   type="button"
-                  onClick={() => navigate('/website-builder', { replace: true })}
+                  onClick={() => navigate('/ferasetu-ai?canvas=1', { replace: true })}
                   className="min-h-[48px] py-3.5 px-5 rounded-2xl border-2 border-slate-300 hover:border-slate-400 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>Customize Store Design</span>
