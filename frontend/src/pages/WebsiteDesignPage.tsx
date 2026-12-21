@@ -305,7 +305,7 @@ export default function WebsiteDesignPage() {
                 {activeThemeId === 'retail' ? (
                   <div className="w-full">
                     <RetailStorefrontTemplate
-                      products={products.length > 0 ? products : undefined}
+                      products={products}
                       shopName={businessName}
                       shopPhone={user?.phone || '919876543210'}
                       shopLogo={user?.logo_url}

@@ -16,7 +16,7 @@ import {
   ArrowRight,
   MousePointer2
 } from 'lucide-react';
-import type { MarketCode } from '../../config/plans';
+import type { Market as MarketCode } from '../../config/pricing';
 import { meditativeAudio } from '../../lib/audio/meditativeSoundscape';
 
 interface ScrollViewCinemaProps {

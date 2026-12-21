@@ -19,7 +19,7 @@ test('Order Link — Canonical Storefront URL Generation', () => {
 
   assert.ok(canonical.subdomain.includes('ramesh-kirana'));
   assert.ok(canonical.subdomain.includes('mh'));
-  assert.equal(canonical.storeUrl, `https://${canonical.subdomain}.ferasetu.com`);
+  assert.equal(canonical.storeUrl, `https://${canonical.subdomain}.ferasetu.store`);
 
   // Test getStorefrontUrl with hostname
   const urlWithHostname = getStorefrontUrl({
@@ -41,7 +41,7 @@ test('Order Link — Canonical Storefront URL Generation', () => {
   });
   assert.ok(urlWithBusiness.includes('gupta-sweets'));
   assert.ok(urlWithBusiness.includes('up'));
-  assert.ok(urlWithBusiness.endsWith('.ferasetu.com'));
+  assert.ok(urlWithBusiness.endsWith('.ferasetu.store'));
 });
 
 test('Order Link — WhatsApp Cart Query Parameter Formatting', () => {

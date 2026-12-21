@@ -58,13 +58,14 @@ export default function ContextualAiAssistantPanel() {
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const conversationIdRef = useRef<string>(() => {
+  const conversationIdRef = useRef<string>('');
+  if (!conversationIdRef.current) {
     try {
-      return crypto.randomUUID();
+      conversationIdRef.current = crypto.randomUUID();
     } catch {
-      return `conv-${Date.now()}`;
+      conversationIdRef.current = `conv-${Date.now()}`;
     }
-  });
+  }
 
   // Determine current page context title and tailored chips
   const pageContext = useMemo(() => {

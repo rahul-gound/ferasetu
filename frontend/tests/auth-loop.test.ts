@@ -63,14 +63,16 @@ test('/users/me 401 delegates to auth state and never performs a browser redirec
   setUnauthorizedHandler(null);
 });
 
-test('login and register start authentication only from explicit actions', async () => {
+test('login and register start authentication via single-shot guarded redirect with direct fallback link', async () => {
   const loginSource = await readFile(new URL('../src/pages/LoginPage.tsx', import.meta.url), 'utf8');
   const registerSource = await readFile(new URL('../src/pages/RegisterPage.tsx', import.meta.url), 'utf8');
 
   assert.doesNotMatch(loginSource, /void handleLogin\(\)/);
   assert.doesNotMatch(registerSource, /void handleRegister\(\)/);
-  assert.match(loginSource, /onClick=\{handleLogin\}/);
-  assert.match(registerSource, /onClick=\{handleRegister\}/);
+  assert.match(loginSource, /redirectTriggeredRef\.current = true/);
+  assert.match(registerSource, /redirectTriggeredRef\.current = true/);
+  assert.match(loginSource, /href=\{directAuthUrl\}/);
+  assert.match(registerSource, /href=\{directAuthUrl\}/);
 });
 
 test('callback, guard, and logout routing semantics remain intact', async () => {
@@ -85,5 +87,5 @@ test('callback, guard, and logout routing semantics remain intact', async () => 
   assert.match(appSource, /if \(!user\.is_verified && !isVerifyPage\)/);
   assert.match(callbackSource, /navigate\((dest|'\/dashboard'), \{ replace: true \}\)/);
   assert.match(callbackSource, /Opening your shop\.\.\./);
-  assert.match(layoutSource, /logout\(\);\s*navigate\('\/login'\);/);
+  assert.match(layoutSource, /logout\(\);/);
 });

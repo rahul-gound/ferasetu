@@ -657,7 +657,7 @@ await test('12. Customer name is returned on order and customer records', async 
 await test('13. Store URL is generated using safe slug and remains stable', async () => {
   assert.ok(org1Data.store_slug);
   assert.ok(org1Data.store_url);
-  assert.equal(org1Data.store_url, `https://${org1Data.store_slug}.ferasetu.com`);
+  assert.equal(org1Data.store_url, `https://${org1Data.store_slug}.ferasetu.store`);
   assert.equal(org1Data.store_slug.includes('ramesh'), true);
 });
 

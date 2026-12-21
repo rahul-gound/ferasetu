@@ -301,10 +301,14 @@ const TERMS_SECTIONS: LegalSection[] = [
         text: `Absolute Right of Termination: FeraSetu retains the absolute, unilateral right to instantly terminate, freeze, or suspend any store, storefront, or Account suspected of fraud, spam, intellectual property infringement, or selling prohibited or unlawful items, immediately and without prior notice, and without any liability to issue a refund of subscription fees or account credits.`
       },
       {
+        kind: 'paragraph',
+        text: `Merchant Privacy & Notice-and-Takedown: FeraSetu does not sell your business data or routinely inspect ordinary shop activity. However, you remain solely responsible for the legality of everything you list and sell. Illegal goods, fraud, or prohibited items may be reported to abuse@ferasetu.com. Upon receiving a credible abuse report, payment-partner alert, or legal order, FeraSetu may review the specific flagged listing or store and suspend access promptly.`
+      },
+      {
         kind: 'note',
         tone: 'amber',
-        title: `Zero-Tolerance Enforcement`,
-        text: `Engaging in fraudulent activity or listing illegal products results in immediate, permanent store removal and forfeiture of all service fees without refund.`
+        title: `Report Illegal Listings & Zero-Tolerance Enforcement`,
+        text: `To report suspected illegal goods, fraud, or abuse on any FeraSetu storefront, email abuse@ferasetu.com with the store URL and details. Confirmed violations result in immediate store suspension and termination without refund.`
       }
     ]
   },
@@ -584,8 +588,8 @@ const TERMS_SECTIONS: LegalSection[] = [
       {
         kind: 'note',
         tone: 'amber',
-        title: `Security reports`,
-        text: `For responsible security disclosure, email security@ferasetu.com. Please do not exploit, access, modify, download, or disclose data belonging to other users while investigating a suspected vulnerability.`
+        title: `Security & abuse reports`,
+        text: `For suspected illegal goods, fraud, or policy violations on any storefront, email abuse@ferasetu.com with the store URL and details. For responsible security disclosure, email security@ferasetu.com without exploiting, accessing, modifying, downloading, or disclosing data belonging to other users.`
       }
     ]
   }
@@ -601,6 +605,11 @@ const CONTACT_CARDS = [
     label: `Privacy`,
     email: `privacy@ferasetu.com`,
     description: `Privacy Policy, personal data, and privacy requests.`
+  },
+  {
+    label: `Abuse & Takedown`,
+    email: `abuse@ferasetu.com`,
+    description: `Report illegal goods, fraud, impersonation, or prohibited storefronts.`
   },
   {
     label: `Security`,

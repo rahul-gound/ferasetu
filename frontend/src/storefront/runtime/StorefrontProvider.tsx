@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useMemo, useEffect, useCallback } from 'react';
 import axios from 'axios';
-import type { ShopProduct } from '../../types/template';
+import type { ShopProduct, ProductVariant } from '../../types/template';
 import type {
   CartItem,
   CheckoutFormData,
@@ -327,7 +327,7 @@ export function StorefrontProvider({
 
   // Helper to determine if product is actively listed
   const isProductActive = useCallback((p: ShopProduct) => {
-    if (p.is_active === false || p.is_active === 0 || (p as any).status === 'archived') {
+    if (!p.is_active || (p as any).status === 'archived') {
       return false;
     }
     return true;

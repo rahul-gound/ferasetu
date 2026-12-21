@@ -5,7 +5,7 @@ import {
   Search, ShoppingCart, X, Package, Phone, MapPin, ChevronDown, ShieldCheck, Printer, Clock,
   Download, Share2, Copy, Check, ExternalLink, Sparkles, Mail, Ban, RotateCcw,
   DollarSign, FileText, AlertCircle, CheckCircle2, ArrowRight, Receipt, Plus, QrCode, Key,
-  ShieldAlert, Award, TrendingUp
+  ShieldAlert, Award, TrendingUp, Truck
 } from 'lucide-react';
 import api from '../services/api';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -74,9 +74,11 @@ interface Order {
   cancelled_at?: string;
   cancelled_by?: string;
   return_status?: string;
+  return_reason?: string;
   invoice_number?: string;
   tracking_token?: string;
   delivery_code?: string;
+  payment_otp_hash?: string;
   notes?: string;
   created_at: string;
   updated_at: string;

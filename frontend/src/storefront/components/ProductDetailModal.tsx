@@ -65,8 +65,7 @@ export default function ProductDetailModal() {
       .filter(
         (p) =>
           p.id !== selectedProduct.id &&
-          p.is_active !== false &&
-          p.is_active !== 0 &&
+          Boolean(p.is_active) &&
           (p as any).status !== 'archived' &&
           p.category &&
           selectedProduct.category &&

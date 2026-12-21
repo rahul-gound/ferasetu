@@ -431,7 +431,7 @@ export default function ShopPage() {
           description={seoData.description}
           image={(data as any)?.brand?.social_image || (data as any)?.brand?.logo_url || (data!.shop as any).logo_url || seoData.ogImage}
           url={seoData.shopUrl}
-          type="business.business"
+          type="website"
           structuredData={seoData.structuredData}
         />
       )}

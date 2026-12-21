@@ -318,7 +318,7 @@ export default function DashboardPage() {
 
         <PaymentSetupModal
 
-          isOpen={showPaymentModal}
+          open={showPaymentModal}
 
           onClose={() => setShowPaymentModal(false)}
 
@@ -332,7 +332,7 @@ export default function DashboardPage() {
 
         <CounterQrModal
 
-          isOpen={showQrModal}
+          open={showQrModal}
 
           onClose={() => setShowQrModal(false)}
 

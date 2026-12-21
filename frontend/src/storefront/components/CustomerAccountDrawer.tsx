@@ -225,7 +225,7 @@ export default function CustomerAccountDrawer() {
                     </div>
                   )}
 
-                  {selectedCustomerOrder.refunded_amount_minor > 0 && (
+                  {selectedCustomerOrder.refunded_amount_minor != null && selectedCustomerOrder.refunded_amount_minor > 0 && (
                     <div className="pt-2 border-t border-slate-200 text-xs text-emerald-700 font-bold flex items-center justify-between">
                       <span>Refunded Amount:</span>
                       <span>{currencySymbol}{(selectedCustomerOrder.refunded_amount_minor / 100).toLocaleString()}</span>

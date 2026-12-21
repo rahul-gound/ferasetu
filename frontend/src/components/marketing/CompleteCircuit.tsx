@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, KeyboardEvent } from 'react';
+import { useState, useRef, useEffect, type KeyboardEvent } from 'react';
 import {
   Store,
   ShoppingCart,
@@ -174,7 +174,9 @@ export default function CompleteCircuit({ demo, onStart }: CompleteCircuitProps)
               return (
                 <button
                   key={stage.step}
-                  ref={(el) => (tabRefs.current[idx] = el)}
+                  ref={(el) => {
+                    tabRefs.current[idx] = el;
+                  }}
                   role="tab"
                   id={`circuit-tab-${stage.step}`}
                   aria-selected={isActive}

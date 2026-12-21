@@ -11,6 +11,7 @@ import {
   Power,
   RotateCw,
   CheckCircle2,
+  Check,
   AlertTriangle,
   ArrowRight,
   HelpCircle,
@@ -75,7 +76,7 @@ interface OrderRequestItem {
 
 export default function WhatsAppAssistantPage() {
   const { user } = useAuth();
-  const { currentLanguage } = useLanguage();
+  const { language: currentLanguage } = useLanguage();
   const queryClient = useQueryClient();
 
   const [wizardStep, setWizardStep] = useState<WizardStep>('intro');
@@ -827,7 +828,7 @@ export default function WhatsAppAssistantPage() {
               </button>
               <button
                 type="button"
-                onClick={() => pairMutation.mutate()}
+                onClick={() => pairMutation.mutate(undefined)}
                 className="ml-2 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
               >
                 <Check size={12} />

@@ -266,22 +266,19 @@ export function parseInventoryCsv(csvText: string): CsvParseResult {
   const isWooCommerce = headers.includes('regularprice') || headers.includes('shortdescription') || headers.includes('taxstatus');
   const isFeraSetu = headers.includes('id') && headers.includes('productname') && headers.includes('saleprice');
 
-  let detectedFormat: 'shopify' | 'woocommerce' | 'ferasetu' | 'generic' = 'generic';
+  if (isShopify) {
+    return parseShopifyCsv(rawHeaders, headers, dataRows);
+  }
+
+  let detectedFormat: 'woocommerce' | 'ferasetu' | 'generic' = 'generic';
   let formatLabel = 'Standard Retail CSV';
 
-  if (isShopify) {
-    detectedFormat = 'shopify';
-    formatLabel = 'Shopify Product Catalog';
-  } else if (isWooCommerce) {
+  if (isWooCommerce) {
     detectedFormat = 'woocommerce';
     formatLabel = 'WooCommerce Product Export';
   } else if (isFeraSetu) {
     detectedFormat = 'ferasetu';
     formatLabel = 'FeraSetu Catalog Backup';
-  }
-
-  if (isShopify) {
-    return parseShopifyCsv(rawHeaders, headers, dataRows);
   }
 
   return parseGenericOrStandardCsv(rawHeaders, headers, dataRows, detectedFormat, formatLabel);

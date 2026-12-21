@@ -222,3 +222,49 @@ export interface PublishedVersionSummary {
   pagesCount: number;
   workflowsCount: number;
 }
+
+export interface ConnectionConfig {
+  id: string;
+  name: string;
+  connection_type?: string;
+  has_secrets?: boolean;
+  config?: Record<string, any>;
+  secrets?: Record<string, string>;
+  [key: string]: any;
+}
+
+export interface DraftState {
+  id?: string;
+  version?: number;
+  name?: string;
+  template?: string;
+  activePageId?: string;
+  pages?: Array<BuilderPage | Record<string, any>>;
+  workflows?: WorkflowDefinition[];
+  connections?: ConnectionSettings;
+  tokens?: Record<string, any>;
+  config?: Record<string, any>;
+  theme?: {
+    id: string;
+    overrides: Record<string, any>;
+  };
+  [key: string]: any;
+}
+
+export interface ExecutionTrace {
+  id?: string;
+  workflowId?: string;
+  status?: string;
+  startedAt?: string;
+  durationMs?: number;
+  steps: Array<{
+    id?: string;
+    name?: string;
+    label?: string;
+    status?: string;
+    durationMs?: number;
+    output?: Record<string, any>;
+    error?: string;
+  }>;
+  [key: string]: any;
+}

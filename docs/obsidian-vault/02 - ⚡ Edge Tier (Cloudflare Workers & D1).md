@@ -125,3 +125,16 @@ The Edge Tier sits in front of all buyer-facing traffic and selected shopkeeper 
   - `POST /api/transfers/ai-sidekick`: Natural language instruction parser preparing structured transfer proposals.
   - `DELETE /api/transfers/:id`: Cancels and removes draft transfer.
 
+## Incremental TypeScript + Hono + Zod Migration Foundation
+- **Shared Runtime Contracts (`packages/contracts/`)**: `@ferasetu/contracts` exports Zod schemas & inferred types for `Plan`, `User`, `Product`, `Order`, and `Website` (`npm run typecheck` passes with 0 errors).
+- **Typed Worker Modules (`worker/src/`)**: Incremental Hono + Zod route modules (`<150` lines each), all passing `cd worker && npm run typecheck` (`tsc --noEmit`) with 0 errors:
+  - `worker/src/index.ts` — Hono app entrypoint (`/api/health` + mounted routers). `wrangler.toml` remains on `main = "index.js"` until JWT middleware and full route parity cutover.
+  - `worker/src/types.ts` — Typed `Env`, `AppEnv`, fail-closed `requireMerchant`, and `getTenantScope`.
+  - `worker/src/routes/orders.ts` — `GET / POST / PATCH /api/orders` validated with `CreateOrderInputSchema` & `UpdateOrderStatusInputSchema`.
+  - `worker/src/routes/products.ts` — `GET / POST / PUT / DELETE /api/products` validated with `CreateProductInputSchema` & `UpdateProductInputSchema`.
+  - `worker/src/routes/payments.ts` — `GET /history`, `POST /initialize` Zod validation wrapper (returns `501` pending Cashfree cutover).
+  - `worker/src/routes/ai.ts` — `POST /api/ai/chat` & `/api/v1/ai/chat` proxying `AI_ENDPOINT` with `API_AI` strictly isolated server-side (Zero Sarvam).
+  - `worker/src/routes/domains.ts` — `GET / POST /api/domains` enforcing `shops.ferasetu.store` CNAME target and rejecting platform domains.
+- **Verification**: `tests/contracts-and-hono.test.mjs` (`5/5 PASS`) verifies contract parsing, `/api/health`, fail-closed `401` across all 9 merchant endpoints, and `shops.ferasetu.store` CNAME target.
+- **Legacy `backend/` Archive Plan**: Keep `backend/` intact until CI scripts, root `package.json` `workspaces`, and any remaining Express callers are audited and confirmed unused; then move to `archive/legacy-backend/` in a dedicated change.
+

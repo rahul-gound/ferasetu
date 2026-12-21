@@ -43,7 +43,15 @@ interface User {
   cancel_at_period_end?: number | boolean;
   preferred_language: string;
   subdomain?: string;
+  hostname?: string;
   custom_domain?: string;
+  logo_url?: string;
+  store_slug?: string;
+  shop_name?: string;
+  store_name?: string;
+  upi_id?: string;
+  role?: string;
+  city?: string;
   plan_expires_at?: string;
   ai_credits_balance?: number;
   ai_credits_monthly_limit?: number;

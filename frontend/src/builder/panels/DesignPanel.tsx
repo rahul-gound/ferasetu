@@ -860,7 +860,7 @@ export default function DesignPanel({
                 else if (comp.id.includes('card') || comp.id.includes('bento')) targetBlockType = 'bento-grid';
                 else if (comp.id.includes('button')) targetBlockType = 'hero';
                 else if (comp.id.includes('input') || comp.id.includes('form')) targetBlockType = 'newsletter';
-                else if (comp.category === 'page-blocks') targetBlockType = comp.id.replace('page.', '');
+                else if ((comp.category as string) === 'page-blocks') targetBlockType = comp.id.replace('page.', '');
 
                 return (
                   <div

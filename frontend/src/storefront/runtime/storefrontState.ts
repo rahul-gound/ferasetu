@@ -82,6 +82,12 @@ export interface CustomerOrder {
   delivery_type?: string;
   items: any[];
   created_at: string;
+  cancellation_status?: string;
+  cancellation_reason?: string;
+  refunded_amount_minor?: number;
+  delivery_code?: string;
+  notes?: string;
+  return_status?: string;
 }
 
 export interface StorefrontContextValue {
@@ -150,7 +156,7 @@ export interface StorefrontContextValue {
   customerOrders: CustomerOrder[];
   fetchCustomerOrders: () => Promise<void>;
   selectedCustomerOrder: CustomerOrder | null;
-  setSelectedCustomerOrder: (order: CustomerOrder | null) => void;
+  setSelectedCustomerOrder: (order: CustomerOrder | null | ((prev: CustomerOrder | null) => CustomerOrder | null)) => void;
 
   // WhatsApp helpers
   openWhatsAppInquiry: (product: ShopProduct) => void;

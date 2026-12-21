@@ -20,6 +20,7 @@ export default {
   'auth.login.subtitle': 'Sign in to manage your online store, orders, and products.',
   'auth.login.workspaceTitle': 'Your FeraSetu workspace',
   'auth.loading.connect': 'Connecting to secure login...',
+  'auth.button.login': 'Continue to secure sign in',
   'auth.trust': 'Secure login | Cloud hosted | No surprise charges',
   'language.selector.available': '22 languages available',
   'language.selector.noResults': 'No language found',

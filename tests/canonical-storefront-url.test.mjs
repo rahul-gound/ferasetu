@@ -27,9 +27,9 @@ test('1. Normal shop name with full location details', () => {
   });
 
   assert.equal(result.subdomain, 'my-fashion-store-mumbai-andheri-mh-1');
-  assert.equal(result.hostname, 'my-fashion-store-mumbai-andheri-mh-1.ferasetu.com');
-  assert.equal(result.storeUrl, 'https://my-fashion-store-mumbai-andheri-mh-1.ferasetu.com');
-  assert.equal(result.emailSender, 'noreply@my-fashion-store-mumbai-andheri-mh-1.ferasetu.com');
+  assert.equal(result.hostname, 'my-fashion-store-mumbai-andheri-mh-1.ferasetu.store');
+  assert.equal(result.storeUrl, 'https://my-fashion-store-mumbai-andheri-mh-1.ferasetu.store');
+  assert.equal(result.emailSender, 'noreply@my-fashion-store-mumbai-andheri-mh-1.ferasetu.store');
   assert.equal(isValidCanonicalSubdomain(result.subdomain), true);
 });
 
@@ -60,7 +60,7 @@ test('3. Partial / missing location fields omit cleanly without double hyphens',
     counter: 1,
   });
   assert.equal(res1.subdomain, 'gupta-sweets-up-1');
-  assert.equal(res1.hostname, 'gupta-sweets-up-1.ferasetu.com');
+  assert.equal(res1.hostname, 'gupta-sweets-up-1.ferasetu.store');
   assert.ok(!res1.subdomain.includes('--'));
 
   // Only shopName and city
@@ -238,9 +238,9 @@ test('10. findNextAvailableStorefront avoids existing collisions in DB', async (
   });
 
   assert.equal(result.subdomain, 'super-mart-delhi-central-dl-3');
-  assert.equal(result.hostname, 'super-mart-delhi-central-dl-3.ferasetu.com');
-  assert.equal(result.storeUrl, 'https://super-mart-delhi-central-dl-3.ferasetu.com');
-  assert.equal(result.emailSender, 'noreply@super-mart-delhi-central-dl-3.ferasetu.com');
+  assert.equal(result.hostname, 'super-mart-delhi-central-dl-3.ferasetu.store');
+  assert.equal(result.storeUrl, 'https://super-mart-delhi-central-dl-3.ferasetu.store');
+  assert.equal(result.emailSender, 'noreply@super-mart-delhi-central-dl-3.ferasetu.store');
 });
 
 test('11. classifyHostname recognizes custom domains, secondary base domains, and rejects nested subdomains', () => {

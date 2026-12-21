@@ -184,7 +184,7 @@ export default function GetStartedPage() {
                   htmlFor={`gs-${currentQuestion.key}`}
                   className="mb-2.5 block font-display text-xl font-semibold text-[#091124]"
                 >
-                  {translate(currentQuestion.questionKey)}
+                  {translate(currentQuestion.questionKey as any)}
                 </label>
                 <input
                   id={`gs-${currentQuestion.key}`}
@@ -192,7 +192,7 @@ export default function GetStartedPage() {
                   name={currentQuestion.key}
                   value={data[currentQuestion.key] || ''}
                   onChange={handleInputChange}
-                  placeholder={translate(currentQuestion.placeholderKey)}
+                  placeholder={translate(currentQuestion.placeholderKey as any)}
                   autoFocus
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {

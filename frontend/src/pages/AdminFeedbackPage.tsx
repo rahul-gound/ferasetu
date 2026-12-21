@@ -96,7 +96,7 @@ export default function AdminFeedbackPage() {
   };
 
   return (
-    <AdminLayout title="Merchant Feedback & Surveys">
+    <AdminLayout>
       <div className="space-y-8 max-w-7xl mx-auto pb-12">
         {/* Header Title & Actions */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">

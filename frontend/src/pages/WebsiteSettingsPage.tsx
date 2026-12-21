@@ -332,7 +332,7 @@ export default function WebsiteSettingsPage() {
               <button
                 type="button"
                 role="switch"
-                aria-checked={settings.show_bing || settings.show_on_bing}
+                aria-checked={settings.show_on_bing}
                 onClick={() => handleToggle('show_on_bing')}
                 className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                   settings.show_on_bing ? 'bg-blue-600' : 'bg-slate-300'

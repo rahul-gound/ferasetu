@@ -157,9 +157,8 @@ test('PublicFooter.tsx contains incoming links for guides, comparisons, and regi
   assert.match(content, /\/online-dukaan-banaye/);
   assert.match(content, /\/kirana-store-online/);
 
-  // Verify regional editions bar
-  assert.match(content, /Storefront Editions:/);
-  assert.match(content, /lang\.code/);
+  // Verify market selector is rendered for regional editions
+  assert.match(content, /<MarketSelector\s*\/>/);
 });
 
 test('IndexNow key file exists and matches 32-character hexadecimal format', () => {

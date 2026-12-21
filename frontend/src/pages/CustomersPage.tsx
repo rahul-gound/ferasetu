@@ -952,12 +952,12 @@ export default function CustomersPage() {
           setIsSegmentModalOpen(false);
           setSegmentInitialTemplate(null);
         }}
-        onSegmentSaved={(newSegment) => {
+        onSaved={(newSegment) => {
           queryClient.invalidateQueries({ queryKey: ['customer-segments'] });
           setSelectedSegmentId(newSegment.id);
         }}
         initialTemplateId={segmentInitialTemplate || undefined}
-        customersList={customersList}
+        allCustomers={customersList}
       />
     </div>
   );

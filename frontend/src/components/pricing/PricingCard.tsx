@@ -114,13 +114,13 @@ export default function PricingCard({
         ...cardStyle,
       }}
       onMouseEnter={e => {
-        if (!plan.highlighted && plan.id !== 'business' && plan.id !== 'growth') {
+        if (!plan.highlighted && plan.id !== 'business') {
           (e.currentTarget as HTMLElement).style.transform = 'translateY(-4px)';
           (e.currentTarget as HTMLElement).style.boxShadow = '0 20px 50px rgba(15,23,42,0.1)';
         }
       }}
       onMouseLeave={e => {
-        if (!plan.highlighted && plan.id !== 'business' && plan.id !== 'growth') {
+        if (!plan.highlighted && plan.id !== 'business') {
           (e.currentTarget as HTMLElement).style.transform = 'translateY(0)';
           (e.currentTarget as HTMLElement).style.boxShadow = '0 8px 32px rgba(15,23,42,0.06)';
         }
@@ -148,11 +148,11 @@ export default function PricingCard({
           <div style={{
             width: 28, height: 28, borderRadius: 8,
             display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-            background: plan.id === 'pro' ? '#f1f5f9' : plan.id === 'business' || plan.id === 'growth' ? '#eff6ff' : '#f8fafc',
-            border: `1px solid ${plan.id === 'pro' ? '#cbd5e1' : plan.id === 'business' || plan.id === 'growth' ? '#bfdbfe' : '#e2e8f0'}`,
-            color: plan.id === 'pro' ? '#0f172a' : plan.id === 'business' || plan.id === 'growth' ? '#2563eb' : '#64748b'
+            background: plan.id === 'pro' ? '#f1f5f9' : plan.id === 'business' ? '#eff6ff' : '#f8fafc',
+            border: `1px solid ${plan.id === 'pro' ? '#cbd5e1' : plan.id === 'business' ? '#bfdbfe' : '#e2e8f0'}`,
+            color: plan.id === 'pro' ? '#0f172a' : plan.id === 'business' ? '#2563eb' : '#64748b'
           }}>
-            {plan.id === 'pro' ? <Sparkles size={15} /> : plan.id === 'business' || plan.id === 'growth' ? <Zap size={15} /> : <Store size={15} />}
+            {plan.id === 'pro' ? <Sparkles size={15} /> : plan.id === 'business' ? <Zap size={15} /> : <Store size={15} />}
           </div>
           <h2 style={{
             fontSize: 22, fontWeight: 900, color: '#0f172a',
@@ -202,8 +202,8 @@ export default function PricingCard({
       {/* Outcome */}
       <div style={{
         margin: '16px 0', padding: '12px 14px', borderRadius: 12,
-        background: plan.id === 'business' || plan.id === 'growth' ? 'rgba(0,82,255,0.05)' : 'rgba(100,116,139,0.05)',
-        border: `1px solid ${plan.id === 'business' || plan.id === 'growth' ? 'rgba(0,82,255,0.15)' : 'rgba(100,116,139,0.12)'}`,
+        background: plan.id === 'business' ? 'rgba(0,82,255,0.05)' : 'rgba(100,116,139,0.05)',
+        border: `1px solid ${plan.id === 'business' ? 'rgba(0,82,255,0.15)' : 'rgba(100,116,139,0.12)'}`,
       }}>
         <p style={{ margin: 0, fontSize: 13, color: '#334155', fontWeight: 700, lineHeight: 1.5 }}>
           {plan.outcome}

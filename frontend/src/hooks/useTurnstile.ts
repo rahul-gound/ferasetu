@@ -58,7 +58,7 @@ declare global {
 
 interface TurnstileHook {
   /** Ref to attach to a hidden div container — the widget renders inside it. */
-  containerRef: React.RefObject<HTMLDivElement>;
+  containerRef: React.RefObject<HTMLDivElement | null>;
   /** True once the Turnstile script has finished loading. */
   ready: boolean;
   /**

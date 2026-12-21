@@ -23,13 +23,33 @@ export type ModernSectionType =
   | 'newsletter'
   | 'footer';
 
-export type LegacySectionType = 'navbar' | 'banner' | 'productGrid' | 'contact';
+export type LegacySectionType =
+  | 'navbar'
+  | 'banner'
+  | 'productGrid'
+  | 'contact'
+  | 'bento-grid'
+  | 'bento'
+  | 'bento-showcase'
+  | 'marquee'
+  | 'ticker'
+  | 'divider'
+  | 'separator'
+  | 'line'
+  | 'image-banner'
+  | 'image-section'
+  | 'banner-image'
+  | 'ai-assistant'
+  | 'ai_assistant'
+  | 'ai-chat'
+  | 'ai-concierge';
 
 export type SectionType = ModernSectionType | LegacySectionType;
 
 export interface StorefrontSection {
   id: string;
   type: SectionType;
+  label?: string;
   variant?: string;
   enabled?: boolean;
   config: Record<string, unknown>;
@@ -39,7 +59,10 @@ export interface MerchantThemeOverrides {
   primaryColor?: string;
   accentColor?: string;
   backgroundColor?: string;
+  textColor?: string;
   logo?: string;
+  logoUrl?: string;
+  fontFamily?: string;
   headingFont?: string;
   bodyFont?: string;
   radiusStyle?: 'sharp' | 'soft' | 'rounded';

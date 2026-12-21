@@ -32,6 +32,7 @@ import api from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import CounterQrModal from '../components/dashboard/CounterQrModal';
 import PaymentSetupModal from '../components/dashboard/PaymentSetupModal';
+import { getStorefrontUrl } from '../utils/canonicalHostname';
 import SEO from '../components/SEO';
 
 interface TransactionItem {
@@ -884,15 +885,17 @@ export default function PaymentsPage() {
       {/* Standee QR Modal */}
       {showCounterQr && (
         <CounterQrModal
-          isOpen={showCounterQr}
+          open={showCounterQr}
           onClose={() => setShowCounterQr(false)}
+          storeUrl={getStorefrontUrl(user)}
+          businessName={user?.business_name || user?.shop_name || user?.name || 'Merchant Store'}
         />
       )}
 
       {/* Payment Gateway Setup Modal */}
       {showSetupModal && (
         <PaymentSetupModal
-          isOpen={showSetupModal}
+          open={showSetupModal}
           onClose={() => setShowSetupModal(false)}
         />
       )}

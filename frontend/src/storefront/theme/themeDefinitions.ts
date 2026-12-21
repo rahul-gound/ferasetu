@@ -1651,7 +1651,7 @@ export interface ThemePresetSummary {
 }
 
 export const THEME_PRESETS: ThemePresetSummary[] = [
-  { id: 'retail', name: 'Retail Storefront', desc: 'Modern Indian Local Retail & Utilities with GSTIN badge & UPI rails', color: '#FC6018' },
+  { id: 'retail', name: 'Retail Storefront', desc: 'Modern Indian Local Retail & Utilities with GSTIN badge & UPI rails', color: '#001428' },
   { id: 'gym', name: 'Iron Athletic Club', desc: 'Heavyweight strength gym, CrossFit & combat sports club with day passes & class schedule', color: '#D4FF00' },
   { id: 'electronic', name: 'Mono Electronic', desc: 'Hardware store with 3D tilt hero, spec compare matrix & quick view', color: '#E4572E' },
   { id: 'market', name: 'Market Retail', desc: 'Fast, vibrant dynamic commerce with badge highlights', color: '#0F172A' },

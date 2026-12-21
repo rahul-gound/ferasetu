@@ -927,8 +927,8 @@ export default function ProductsPage() {
                       {/* Channels */}
                       <td className="py-3.5 px-3">
                         <div className="flex items-center gap-1.5 text-xs text-[#585e6f]">
-                          <Globe size={16} className="text-[#003ec7]" title="Online Storefront" />
-                          <Store size={16} className="text-[#585e6f]" title="POS Counter" />
+                          <span title="Online Storefront" className="inline-flex"><Globe size={16} className="text-[#003ec7]" /></span>
+                          <span title="POS Counter" className="inline-flex"><Store size={16} className="text-[#585e6f]" /></span>
                           <span className="text-[#737688] hidden sm:inline">Online &amp; Counter</span>
                         </div>
                       </td>

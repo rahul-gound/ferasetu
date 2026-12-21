@@ -17,6 +17,7 @@ export interface SEOHeadProps {
   description?: string;
   image?: string;
   url?: string;
+  canonicalPath?: string;
   type?: 'website' | 'article' | 'product';
   siteName?: string;
   shopName?: string;
@@ -100,6 +101,7 @@ export default function SEOHead({
   description,
   image = DEFAULT_IMAGE,
   url,
+  canonicalPath,
   type = 'website',
   siteName,
   shopName,
@@ -133,7 +135,7 @@ export default function SEOHead({
   const ogImage = image || DEFAULT_IMAGE;
 
   // Normalized canonical URL with trailing slash convention
-  const cleanPath = location.pathname.replace(/\/$/, '') || '/';
+  const cleanPath = (canonicalPath || location.pathname).replace(/\/$/, '') || '/';
   const canonicalSubpath = cleanPath === '/' ? '/' : `${cleanPath}/`;
   const currentUrl = url || `${BASE_URL}${canonicalSubpath}`;
 

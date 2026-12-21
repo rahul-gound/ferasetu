@@ -36,10 +36,9 @@ test('Scroll Resilience — Frictionless horizontal tracks without scroll pinnin
 test('Scroll Resilience — LandingPage eliminates scroll-loading chunk spinners', async () => {
   const landingSource = await readFile(new URL('../src/pages/LandingPage.tsx', import.meta.url), 'utf8');
 
-  // Verify static imports for fast rendering
-  assert.ok(landingSource.includes("import TransparencyTable from '../components/marketing/TransparencyTable'"), 'TransparencyTable must be statically imported');
-  assert.ok(landingSource.includes("import FAQSection from '../components/marketing/FAQSection'"), 'FAQSection must be statically imported');
-  assert.ok(!landingSource.includes("lazy(() => import('../components/marketing/TransparencyTable'))"), 'TransparencyTable must not be lazy-loaded with chunk spinners');
+  // Redesigned LandingPage must not lazy-load section chunks mid-scroll
+  assert.ok(!landingSource.includes('lazy('), 'LandingPage must not lazy-load sections with chunk spinners');
+  assert.ok(!landingSource.includes('HeroCommerce3D'), 'LandingPage must not import heavy 3D hero bundle');
 });
 
 test('Scroll Resilience — MarketingReveal includes safety fallback timeout', async () => {

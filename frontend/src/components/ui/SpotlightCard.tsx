@@ -1,4 +1,4 @@
-import React, { useRef, useState, useCallback, MouseEvent } from 'react';
+import React, { useRef, useState, useCallback, type MouseEvent } from 'react';
 
 interface SpotlightCardProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;

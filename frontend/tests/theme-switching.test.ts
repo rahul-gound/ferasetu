@@ -4,8 +4,10 @@ import { resolveStorefrontTheme } from '../src/storefront/theme/themeResolver.ts
 import { THEME_REGISTRY, THEMES_LIST, THEME_PRESETS } from '../src/storefront/theme/themeDefinitions.ts';
 import type { ThemeId } from '../src/storefront/theme/themeTypes.ts';
 
-test('1. THEME_REGISTRY contains all 9 production themes', () => {
+test('1. THEME_REGISTRY contains all 11 production themes', () => {
   const expectedThemes: ThemeId[] = [
+    'retail',
+    'gym',
     'market',
     'atelier',
     'mono',
@@ -27,7 +29,7 @@ test('1. THEME_REGISTRY contains all 9 production themes', () => {
 });
 
 test('2. THEME_PRESETS in DesignPanel matches registered themes', () => {
-  assert.equal(THEME_PRESETS.length, 9, 'DesignPanel must feature all 9 theme presets');
+  assert.equal(THEME_PRESETS.length, 11, 'DesignPanel must feature all 11 theme presets');
 
   for (const preset of THEME_PRESETS) {
     assert.ok(THEME_REGISTRY[preset.id as ThemeId], `Preset ${preset.id} must exist in THEME_REGISTRY`);

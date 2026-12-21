@@ -227,7 +227,7 @@ export function MonoShopProvider({ children }: MonoShopProviderProps) {
         return next;
       });
       if (parentStorefront) {
-        parentStorefront.updateQuantity(id, qty);
+        parentStorefront.updateCartQuantity(id, qty);
       }
     },
     [parentStorefront]

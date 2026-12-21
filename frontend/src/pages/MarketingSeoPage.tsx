@@ -107,9 +107,8 @@ export default function MarketingSeoPage() {
     },
   });
 
-  const storeName = user?.shop_name || user?.store_name || user?.name || "Merchant Store";
-  const storeSlug = user?.store_slug || user?.subdomain || 'store';
-  const canonicalStoreUrl = getStorefrontUrl(storeSlug);
+  const storeName = user?.shop_name || user?.store_name || user?.business_name || user?.name || "Merchant Store";
+  const canonicalStoreUrl = getStorefrontUrl(user);
 
   const productsList = useMemo(() => Array.isArray(productsData) ? productsData : [], [productsData]);
   const discountsList = useMemo(() => Array.isArray(discountsData) ? discountsData : [], [discountsData]);
@@ -882,8 +881,10 @@ export default function MarketingSeoPage() {
       {/* Standee QR Code Modal */}
       {showQrModal && (
         <CounterQrModal
-          isOpen={showQrModal}
+          open={showQrModal}
           onClose={() => setShowQrModal(false)}
+          storeUrl={canonicalStoreUrl}
+          businessName={storeName}
         />
       )}
 

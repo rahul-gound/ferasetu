@@ -415,7 +415,7 @@ async function localGet(url: string) {
     const userId = requireAuth();
     const orders = db.orders.filter(o => o.user_id === userId);
     const userProducts = db.products.filter(p => p.user_id === userId);
-    const productCostMap = {};
+    const productCostMap: Record<string, number> = {};
     for (const p of userProducts) {
       if (p.cost_price != null) productCostMap[p.id] = Number(p.cost_price);
     }

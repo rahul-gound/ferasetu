@@ -126,7 +126,7 @@ export function runVisualQaAudit(
 
     // Check individual section configurations
     sections.forEach((sec, idx) => {
-      const cfg = sec.config || (sec as any).props || {};
+      const cfg: Record<string, any> = sec.config || (sec as any).props || {};
 
       // Check for empty headlines
       if (sec.type === 'hero' && (!cfg.title || cfg.title.trim() === '')) {

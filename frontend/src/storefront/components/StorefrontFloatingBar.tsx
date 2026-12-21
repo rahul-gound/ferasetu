@@ -58,7 +58,7 @@ export default function StorefrontFloatingBar() {
           {shopPhone && (
             <button
               type="button"
-              onClick={openWhatsAppCartOrder}
+              onClick={() => openWhatsAppCartOrder()}
               aria-label="Order on WhatsApp"
               title="Order on WhatsApp"
               className="min-h-[46px] min-w-[46px] p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center transition-all active:scale-95 shadow-md"
