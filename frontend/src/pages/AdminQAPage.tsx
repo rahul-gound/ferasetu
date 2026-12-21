@@ -405,7 +405,7 @@ export default function AdminQAPage() {
               <AlertOctagon size={16} className="text-red-600" />
             </div>
             <div className="text-2xl font-black text-red-600">{summary.openP0}</div>
-            <div className="text-[10px] text-slate-400 mt-0.5">Catastrophic</div>
+            <div className="text-[11px] text-slate-400 mt-0.5">Catastrophic</div>
           </div>
 
           <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
@@ -414,7 +414,7 @@ export default function AdminQAPage() {
               <AlertTriangle size={16} className="text-rose-500" />
             </div>
             <div className="text-2xl font-black text-rose-500">{summary.openP1}</div>
-            <div className="text-[10px] text-slate-400 mt-0.5">Critical Business</div>
+            <div className="text-[11px] text-slate-400 mt-0.5">Critical Business</div>
           </div>
 
           <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
@@ -423,7 +423,7 @@ export default function AdminQAPage() {
               <AlertTriangle size={16} className="text-amber-500" />
             </div>
             <div className="text-2xl font-black text-amber-600">{summary.openP2}</div>
-            <div className="text-[10px] text-slate-400 mt-0.5">Degraded / Broken</div>
+            <div className="text-[11px] text-slate-400 mt-0.5">Degraded / Broken</div>
           </div>
 
           <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
@@ -432,7 +432,7 @@ export default function AdminQAPage() {
               <Info size={16} className="text-blue-500" />
             </div>
             <div className="text-2xl font-black text-blue-600">{summary.openP3}</div>
-            <div className="text-[10px] text-slate-400 mt-0.5">Minor / Quality</div>
+            <div className="text-[11px] text-slate-400 mt-0.5">Minor / Quality</div>
           </div>
 
           <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
@@ -441,7 +441,7 @@ export default function AdminQAPage() {
               <RefreshCw size={16} className="text-orange-500" />
             </div>
             <div className="text-2xl font-black text-orange-600">{summary.newRegressions}</div>
-            <div className="text-[10px] text-slate-400 mt-0.5">New Breakages</div>
+            <div className="text-[11px] text-slate-400 mt-0.5">New Breakages</div>
           </div>
 
           <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
@@ -450,7 +450,7 @@ export default function AdminQAPage() {
               <Zap size={16} className="text-blue-500" />
             </div>
             <div className="text-2xl font-black text-blue-600">{summary.flakyTests}</div>
-            <div className="text-[10px] text-slate-400 mt-0.5">Intermittent</div>
+            <div className="text-[11px] text-slate-400 mt-0.5">Intermittent</div>
           </div>
 
           <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
@@ -459,7 +459,7 @@ export default function AdminQAPage() {
               <CheckCircle2 size={16} className="text-emerald-500" />
             </div>
             <div className="text-2xl font-black text-emerald-600">{summary.resolvedIssues}</div>
-            <div className="text-[10px] text-slate-400 mt-0.5">Fixed Issues</div>
+            <div className="text-[11px] text-slate-400 mt-0.5">Fixed Issues</div>
           </div>
         </div>
 

@@ -227,7 +227,7 @@ export default function AdminDashboardPage() {
             {/* AI Credit Overview Banner */}
             <div 
               onClick={() => navigate('/admin/ai-credits')}
-              className="bg-gradient-to-br from-orange-50/90 via-white to-amber-50/50 p-6 rounded-3xl border border-orange-200 shadow-xs hover:shadow-md transition-all cursor-pointer group"
+              className="bg-white p-6 rounded-3xl border border-orange-200 shadow-xs hover:shadow-md transition-all cursor-pointer group"
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-start gap-4">
@@ -237,7 +237,7 @@ export default function AdminDashboardPage() {
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-black uppercase tracking-wider text-orange-600">Shopkeeper AI Credit Monitor</span>
-                      <span className="text-[10px] font-bold bg-orange-100 text-orange-800 px-2 py-0.5 rounded-full">Live Telemetry</span>
+                      <span className="text-[11px] font-bold bg-orange-100 text-orange-800 px-2 py-0.5 rounded-full">Live Telemetry</span>
                     </div>
                     <div className="text-xl sm:text-2xl font-black text-slate-900 mt-1">
                       {(aiCreditsData?.summary?.totalCreditsUsed || 0).toLocaleString()} <span className="text-sm font-semibold text-slate-500">total AI credits consumed</span>
@@ -250,7 +250,7 @@ export default function AdminDashboardPage() {
 
                 <div className="flex items-center gap-6 sm:border-l sm:border-orange-100 sm:pl-6 justify-between sm:justify-end">
                   <div>
-                    <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Circulating Balance</div>
+                    <div className="text-[11px] font-black uppercase tracking-wider text-slate-400">Circulating Balance</div>
                     <div className="text-lg font-black text-emerald-600">
                       {(aiCreditsData?.summary?.totalBalanceRemaining || 0).toLocaleString()} cr
                     </div>
@@ -319,7 +319,7 @@ export default function AdminDashboardPage() {
           /* PRODUCT & PRIVACY TELEMETRY VIEW */
           <div className="space-y-8 animate-fade-in">
             {/* Privacy Principle & Live Radar Banner */}
-            <div className="p-6 bg-gradient-to-r from-blue-50/80 via-cyan-50/50 to-slate-50 border border-blue-200/80 rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+            <div className="p-6 bg-[#EFF5FF] border border-blue-200/80 rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="p-1.5 bg-blue-100 text-blue-700 rounded-lg">
@@ -444,7 +444,7 @@ export default function AdminDashboardPage() {
               {/* Visitor Telemetry Roster Table */}
               <div className="overflow-x-auto rounded-2xl border border-slate-100">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50/80 text-slate-500 font-bold uppercase tracking-wider text-[10px] border-b border-slate-100">
+                  <thead className="bg-slate-50/80 text-slate-500 font-bold uppercase tracking-wider text-[11px] border-b border-slate-100">
                     <tr>
                       <th className="py-3.5 px-4">Visitor IP Address</th>
                       <th className="py-3.5 px-4">Visited Path</th>
@@ -520,7 +520,7 @@ export default function AdminDashboardPage() {
 
                             {/* Event / Action */}
                             <td className="py-3 px-4">
-                              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
+                              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider ${
                                 visitor.event_name === 'page_view'
                                   ? 'bg-blue-50 text-blue-700 border border-blue-200'
                                   : visitor.event_name === 'cta_click'
@@ -624,7 +624,7 @@ export default function AdminDashboardPage() {
                             {item.ip}
                           </span>
                           {item.country && item.country !== 'Unknown' && (
-                            <span className="text-[10px] text-slate-500">{item.country}</span>
+                            <span className="text-[11px] text-slate-500">{item.country}</span>
                           )}
                         </div>
                         <span className="font-mono font-bold text-cyan-800 bg-cyan-50 border border-cyan-100 px-2 py-0.5 rounded-md text-[11px]">
@@ -689,7 +689,7 @@ export default function AdminDashboardPage() {
                       <div key={i} className="p-2.5 bg-rose-50/50 border border-rose-100 rounded-xl text-xs space-y-1">
                         <div className="flex items-center justify-between">
                           <span className="font-bold text-rose-950">{err.error_name}</span>
-                          <span className="text-[10px] text-slate-400 font-mono">{new Date(err.created_at).toLocaleTimeString()}</span>
+                          <span className="text-[11px] text-slate-400 font-mono">{new Date(err.created_at).toLocaleTimeString()}</span>
                         </div>
                         <div className="text-slate-500 font-mono text-[11px] truncate">{err.path}</div>
                       </div>
@@ -709,12 +709,15 @@ export default function AdminDashboardPage() {
 
 function FunnelStep({ step, value, sub, accent }: any) {
   return (
-    <div className={`p-4 rounded-2xl bg-slate-50 border-t-4 ${accent} border border-slate-200/80 flex flex-col justify-between`}>
-      <span className="text-xs font-bold text-slate-500">{step}</span>
-      <div className="my-2">
-        <span className="text-2xl font-black text-slate-900">{value}</span>
+    <div className="p-4 rounded-2xl bg-[#F7F9FC] border border-[#E5EAF2] flex flex-col justify-between">
+      <div className="flex items-center gap-2">
+        <span className={`h-2 w-2 rounded-full ${accent?.replace('border-t-', 'bg-') || 'bg-[#0052FF]'}`} />
+        <span className="text-xs font-semibold text-[#526077]">{step}</span>
       </div>
-      <span className="text-[11px] font-semibold text-slate-500">{sub}</span>
+      <div className="my-2">
+        <span className="text-2xl font-bold text-[#091124] tabular-nums">{value}</span>
+      </div>
+      <span className="text-xs font-medium text-[#526077]">{sub}</span>
     </div>
   );
 }
@@ -755,7 +758,7 @@ function HealthItem({ label, status, icon }: any) {
         </div>
         <span className="text-sm font-bold text-slate-700">{label}</span>
       </div>
-      <span className={`text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full ${isOk ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
+      <span className={`text-[11px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full ${isOk ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
         {isOk ? 'Stable' : 'Error'}
       </span>
     </div>

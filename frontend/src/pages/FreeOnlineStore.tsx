@@ -199,7 +199,7 @@ export default function FreeOnlineStore() {
       />
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-blue-50/60 via-white to-slate-50 pt-12 pb-16 md:pt-20 md:pb-24 border-b border-slate-200/80">
+      <section className="relative overflow-hidden bg-[#F7F9FC] pt-12 pb-16 md:pt-20 md:pb-24 border-b border-slate-200/80">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6">
           <div className="text-center max-w-3xl mx-auto">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-semibold mb-6">
@@ -480,7 +480,7 @@ export default function FreeOnlineStore() {
       </section>
 
       {/* Final CTA */}
-      <section className="py-16 bg-gradient-to-r from-emerald-600 to-teal-800 text-white text-center">
+      <section className="py-16 bg-[#0052FF] text-white text-center">
         <div className="max-w-[800px] mx-auto px-4 sm:px-6">
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight mb-4">
             ₹0 Me Apni Dukaan Aaj Hi Online Karein

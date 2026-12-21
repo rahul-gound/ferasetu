@@ -267,7 +267,7 @@ export default function CreateGiftCardPage() {
                   <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
                     Create gift card product
                   </h1>
-                  <Badge variant="outline" className="border-amber-300 bg-amber-50 text-amber-700 font-bold text-[10px] uppercase">
+                  <Badge variant="outline" className="border-amber-300 bg-amber-50 text-amber-700 font-bold text-[11px] uppercase">
                     BETA
                   </Badge>
                 </div>
@@ -529,7 +529,7 @@ export default function CreateGiftCardPage() {
                         <span className="text-emerald-700 font-extrabold">₹</span>
                         <span className="tabular-nums">{amount.toLocaleString('en-IN')}</span>
                         {idx === 0 && (
-                          <span className="text-[10px] text-slate-400 font-normal">(Default)</span>
+                          <span className="text-[11px] text-slate-400 font-normal">(Default)</span>
                         )}
                         <button
                           type="button"
@@ -631,7 +631,7 @@ export default function CreateGiftCardPage() {
                     </p>
                   </div>
                 </div>
-                <Badge variant="outline" className="border-emerald-300 bg-white text-emerald-800 text-[10px] font-bold">
+                <Badge variant="outline" className="border-emerald-300 bg-white text-emerald-800 text-[11px] font-bold">
                   Interactive Simulator
                 </Badge>
               </div>
@@ -664,7 +664,7 @@ export default function CreateGiftCardPage() {
                       onChange={e => setSimCardAmount(Number(e.target.value))}
                       className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600"
                     />
-                    <div className="flex justify-between text-[10px] text-slate-400 mt-1">
+                    <div className="flex justify-between text-[11px] text-slate-400 mt-1">
                       <span>₹500</span>
                       <span>₹2,500</span>
                       <span>₹5,000</span>
@@ -685,7 +685,7 @@ export default function CreateGiftCardPage() {
                       onChange={e => setSimOrderTotal(Number(e.target.value))}
                       className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600"
                     />
-                    <div className="flex justify-between text-[10px] text-slate-400 mt-1">
+                    <div className="flex justify-between text-[11px] text-slate-400 mt-1">
                       <span>₹200</span>
                       <span>₹1,500</span>
                       <span>₹3,000</span>

@@ -239,27 +239,13 @@
   50% { transform: translate3d(0, -10px, 0); }
 }
 
-@keyframes marquee-scroll {
-  0% { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(-50%, 0, 0); }
-}
-
 .animate-float-slow {
   animation: float-slow 6s ease-in-out infinite;
 }
 
-.animate-marquee {
-  animation: marquee-scroll 34s linear infinite;
-}
-
-.animate-marquee:hover {
-  animation-play-state: paused;
-}
-
 /* Reduced motion respect */
 @media (prefers-reduced-motion: reduce) {
-  .animate-float-slow,
-  .animate-marquee {
+  .animate-float-slow {
     animation: none !important;
   }
   * {

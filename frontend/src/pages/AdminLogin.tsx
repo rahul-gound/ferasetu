@@ -1,9 +1,19 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { ShieldCheck, ShieldAlert, ArrowRight, Home, LogOut, ArrowLeft, Loader2, KeyRound } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Home,
+  KeyRound,
+  Loader2,
+  LogOut,
+  ShieldAlert,
+  ShieldCheck,
+} from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../contexts/AuthContext';
 import { verifyAdminStatus, clearAdminSession } from '../services/adminAuth';
+import { Button } from '../components/ui/button';
 import SEO from '../components/SEO';
 
 export default function AdminLogin() {
@@ -16,7 +26,6 @@ export default function AdminLogin() {
   const [showDevLogin, setShowDevLogin] = useState(false);
   const navigate = useNavigate();
 
-  // If user is already authenticated with WorkOS, check if they are an authorized admin
   useEffect(() => {
     let isCurrent = true;
 
@@ -24,7 +33,6 @@ export default function AdminLogin() {
       if (isAuthLoading) return;
 
       if (!user) {
-        // Check if there is already a cached admin token
         const cachedToken = localStorage.getItem('admin_token');
         if (cachedToken) {
           setCheckingAdmin(true);
@@ -33,12 +41,10 @@ export default function AdminLogin() {
           setCheckingAdmin(false);
 
           if (res.status === 'authorized') {
-            toast.success('Welcome back, Administrator');
             navigate('/admin/dashboard', { replace: true });
             return;
-          } else {
-            clearAdminSession();
           }
+          clearAdminSession();
         }
         return;
       }
@@ -49,10 +55,11 @@ export default function AdminLogin() {
         if (!isCurrent) return;
 
         if (result.status === 'authorized') {
-          toast.success('Admin authorization verified');
           navigate('/admin/dashboard', { replace: true });
         } else if (result.status === 'forbidden') {
-          setForbiddenError(result.errorMessage || 'Account is not authorized as a platform administrator.');
+          setForbiddenError(
+            result.errorMessage || 'This account is not authorized as a platform administrator.'
+          );
         } else {
           clearAdminSession();
         }
@@ -64,13 +71,12 @@ export default function AdminLogin() {
     }
 
     evaluateAdminSession();
-
     return () => {
       isCurrent = false;
     };
   }, [user, isAuthLoading, navigate]);
 
-  const handleWorkOSLogin = async () => {
+  const handleWorkOSLogin = () => {
     try {
       sessionStorage.setItem('fera_auth_return_to', '/admin/dashboard');
     } catch {}
@@ -92,19 +98,19 @@ export default function AdminLogin() {
     try {
       const rawApi = import.meta.env.VITE_API_URL || '/api';
       const apiBase = rawApi.replace(/\/+$/, '');
-      const loginUrl = apiBase.endsWith('/api') ? `${apiBase}/admin/login` : `${apiBase}/api/admin/login`;
-      
+      const loginUrl = apiBase.endsWith('/api')
+        ? `${apiBase}/admin/login`
+        : `${apiBase}/api/admin/login`;
+
       const res = await fetch(loginUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: devUsername, password: devPassword })
+        body: JSON.stringify({ username: devUsername, password: devPassword }),
       });
       const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Authentication failed');
-      }
+      if (!res.ok) throw new Error(data.error || 'Authentication failed');
       localStorage.setItem('admin_token', data.token);
-      toast.success('Access Granted (Local Dev Session)');
+      toast.success('Local dev session started');
       navigate('/admin/dashboard');
     } catch (err: any) {
       toast.error(err.message || 'Dev login failed');
@@ -116,263 +122,119 @@ export default function AdminLogin() {
   const isDev = import.meta.env.DEV;
 
   return (
-    <div style={{ 
-      minHeight: '100vh', 
-      display: 'flex', 
-      alignItems: 'center', 
-      justifyContent: 'center', 
-      background: '#090c1a',
-      fontFamily: 'Inter, system-ui, sans-serif'
-    }}>
-      <SEO title="Admin Command Center — FeraSetu" noindex />
-      <style>{`
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        .login-card { animation: fadeIn 0.6s ease-out both; }
-        .btn-hover:hover { transform: translateY(-2px); }
-      `}</style>
+    <div className="flex min-h-screen items-center justify-center bg-[#091124] px-5 py-12 text-white">
+      <SEO title="Admin Sign In — FeraSetu" noindex />
 
-      <div className="login-card" style={{ 
-        width: '100%', 
-        maxWidth: '460px', 
-        padding: '20px'
-      }}>
-        {/* Back to Platform Link */}
-        <Link to="/" style={{ 
-          display: 'inline-flex', 
-          alignItems: 'center', 
-          gap: 8, 
-          color: 'rgba(255,255,255,0.4)', 
-          textDecoration: 'none', 
-          fontSize: '13px', 
-          fontWeight: 600, 
-          marginBottom: '32px',
-          transition: 'color 0.2s'
-        }} onMouseEnter={e => e.currentTarget.style.color = '#fff'} onMouseLeave={e => e.currentTarget.style.color = 'rgba(255,255,255,0.4)'}>
-          <Home size={16} /> Back to FeraSetu
+      <div className="w-full max-w-md space-y-6">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[#CBD5E1] hover:text-white transition-colors"
+        >
+          <Home size={15} strokeWidth={1.75} />
+          <span>Back to FeraSetu</span>
         </Link>
 
-        <div style={{ 
-          background: 'rgba(255,255,255,0.03)', 
-          backdropFilter: 'blur(20px)',
-          border: '1px solid rgba(255,255,255,0.08)',
-          borderRadius: '32px',
-          padding: '48px 40px',
-          boxShadow: '0 40px 100px rgba(0,0,0,0.5)'
-        }}>
-          {/* Header Icon */}
-          <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-            <div style={{ 
-              width: '64px', 
-              height: '64px', 
-              background: forbiddenError 
-                ? 'rgba(239, 68, 68, 0.15)' 
-                : 'linear-gradient(135deg, #ff6b35 0%, #e55a24 100%)', 
-              border: forbiddenError ? '1px solid rgba(239, 68, 68, 0.3)' : 'none',
-              borderRadius: '20px', 
-              display: 'flex', 
-              alignItems: 'center', 
-              justifyContent: 'center', 
-              color: forbiddenError ? '#ef4444' : '#fff', 
-              margin: '0 auto 20px',
-              boxShadow: forbiddenError ? 'none' : '0 12px 32px rgba(255,107,53,0.3)'
-            }}>
-              {forbiddenError ? <ShieldAlert size={32} /> : <ShieldCheck size={32} />}
+        <div className="rounded-3xl border border-[#26385E] bg-[#101C36] p-8 sm:p-10 space-y-6">
+          <div className="space-y-3 text-center">
+            <div
+              className={`mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border ${
+                forbiddenError
+                  ? 'border-[#FCA5A5]/40 bg-[#DC2626]/15 text-[#FCA5A5]'
+                  : 'border-[#60A5FA]/30 bg-[#0052FF]/20 text-[#93C5FD]'
+              }`}
+            >
+              {forbiddenError ? <ShieldAlert size={22} strokeWidth={1.75} /> : <ShieldCheck size={22} strokeWidth={1.75} />}
             </div>
-
-            <h1 style={{ fontSize: '24px', fontWeight: 900, color: '#fff', letterSpacing: '-0.03em', marginBottom: '8px' }}>
-              Command Center
+            <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-white">
+              Admin sign in
             </h1>
-            <p style={{ color: 'rgba(255,255,255,0.45)', fontSize: '14px', fontWeight: 500, lineHeight: 1.5 }}>
-              Restricted platform operations for authorized administrators
+            <p className="text-sm text-[#CBD5E1] leading-relaxed">
+              Platform operations for authorized FeraSetu administrators.
             </p>
           </div>
 
-          {/* Loading State */}
           {(isAuthLoading || checkingAdmin) && (
-            <div style={{ textAlign: 'center', padding: '24px 0' }}>
-              <Loader2 size={32} style={{ animation: 'spin 1s linear infinite', color: '#ff6b35', margin: '0 auto 16px' }} />
-              <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '14px', fontWeight: 600 }}>
-                Verifying administrator identity with WorkOS...
-              </p>
+            <div className="flex flex-col items-center gap-3 py-6">
+              <Loader2 size={24} className="animate-spin text-[#60A5FA]" />
+              <p className="text-sm text-[#CBD5E1]">Verifying administrator session</p>
             </div>
           )}
 
-          {/* Forbidden State (Logged in with WorkOS, but NOT an admin) */}
           {!isAuthLoading && !checkingAdmin && forbiddenError && (
-            <div>
-              <div style={{
-                background: 'rgba(239, 68, 68, 0.08)',
-                border: '1px solid rgba(239, 68, 68, 0.2)',
-                borderRadius: '16px',
-                padding: '16px',
-                marginBottom: '24px',
-                textAlign: 'left'
-              }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-                  <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#ef4444' }}></span>
-                  <span style={{ fontSize: '11px', fontWeight: 800, color: '#ef4444', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                    Access Denied (HTTP 403)
-                  </span>
-                </div>
-                <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: '13px', lineHeight: 1.5, margin: 0 }}>
-                  Signed in as <strong style={{ color: '#fff' }}>{user?.email}</strong>. This account does not possess platform administration privileges.
+            <div className="space-y-4">
+              <div className="rounded-2xl border border-[#FCA5A5]/30 bg-[#DC2626]/10 p-4 text-sm text-[#FEE2E2]">
+                <p className="font-semibold text-white">Access denied</p>
+                <p className="mt-1 text-xs leading-relaxed text-[#FECACA]">
+                  Signed in as <span className="font-semibold text-white">{user?.email}</span>.{' '}
+                  {forbiddenError}
                 </p>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                <button
+              <div className="space-y-2.5">
+                <Button type="button" variant="brand" size="lg" onClick={handleSwitchAccount} className="w-full">
+                  <LogOut size={16} strokeWidth={2} />
+                  <span>Switch account</span>
+                </Button>
+                <Button
                   type="button"
-                  onClick={handleSwitchAccount}
-                  className="btn-hover"
-                  style={{
-                    padding: '16px',
-                    borderRadius: '16px',
-                    background: '#ff6b35',
-                    color: '#fff',
-                    fontWeight: 800,
-                    fontSize: '14px',
-                    border: 'none',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: 10,
-                    transition: 'all 0.2s',
-                    boxShadow: '0 8px 24px rgba(255,107,53,0.3)'
-                  }}
-                >
-                  <LogOut size={16} /> Sign In with Another Account
-                </button>
-
-                <button
-                  type="button"
+                  variant="outline"
+                  size="lg"
                   onClick={() => navigate('/dashboard')}
-                  style={{
-                    padding: '14px',
-                    borderRadius: '16px',
-                    background: 'rgba(255,255,255,0.05)',
-                    color: 'rgba(255,255,255,0.7)',
-                    fontWeight: 600,
-                    fontSize: '13px',
-                    border: '1px solid rgba(255,255,255,0.1)',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: 8,
-                    transition: 'all 0.2s'
-                  }}
+                  className="w-full border-[#26385E] bg-transparent text-[#CBD5E1] hover:bg-[#182848] hover:text-white"
                 >
-                  <ArrowLeft size={16} /> Return to Store Dashboard
-                </button>
+                  <ArrowLeft size={16} strokeWidth={2} />
+                  <span>Return to store dashboard</span>
+                </Button>
               </div>
             </div>
           )}
 
-          {/* Unauthenticated State (Ready to authenticate with WorkOS) */}
           {!isAuthLoading && !checkingAdmin && !forbiddenError && (
-            <div>
-              <div style={{
-                background: 'rgba(255,255,255,0.02)',
-                border: '1px solid rgba(255,255,255,0.06)',
-                borderRadius: '16px',
-                padding: '16px',
-                marginBottom: '28px',
-                textAlign: 'left'
-              }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                  <ShieldCheck size={14} style={{ color: '#ff6b35' }} />
-                  <span style={{ fontSize: '11px', fontWeight: 700, color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                    Identity Verification
-                  </span>
-                </div>
-                <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '12px', lineHeight: 1.5, margin: 0 }}>
-                  Authentication is managed securely via WorkOS AuthKit with Multi-Factor Authentication (MFA) and Single Sign-On (SSO).
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleWorkOSLogin}
-                className="btn-hover"
-                style={{ 
-                  width: '100%',
-                  padding: '18px', 
-                  borderRadius: '18px', 
-                  background: '#fff', 
-                  color: '#090c1a', 
-                  fontWeight: 800, 
-                  fontSize: '15px', 
-                  border: 'none', 
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 12,
-                  transition: 'all 0.2s',
-                  boxShadow: '0 12px 30px rgba(255,255,255,0.1)'
-                }}
-              >
+            <div className="space-y-5">
+              <Button type="button" variant="default" size="xl" onClick={handleWorkOSLogin} className="w-full">
                 <span>Continue with WorkOS</span>
-                <ArrowRight size={18} />
-              </button>
+                <ArrowRight size={17} strokeWidth={2} />
+              </Button>
 
-              {/* Dev bypass toggle (only in development or testing) */}
+              <p className="text-center text-xs text-[#94A3B8]">
+                Protected by WorkOS AuthKit SSO and MFA.
+              </p>
+
               {isDev && (
-                <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px dashed rgba(255,255,255,0.1)' }}>
+                <div className="border-t border-[#26385E] pt-4">
                   <button
                     type="button"
-                    onClick={() => setShowDevLogin(!showDevLogin)}
-                    style={{
-                      background: 'transparent',
-                      border: 'none',
-                      color: 'rgba(255,255,255,0.3)',
-                      fontSize: '11px',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 4,
-                      margin: '0 auto'
-                    }}
+                    onClick={() => setShowDevLogin((prev) => !prev)}
+                    className="mx-auto inline-flex items-center gap-1.5 text-xs text-[#94A3B8] hover:text-white"
                   >
-                    <KeyRound size={12} /> {showDevLogin ? 'Hide Dev Sandbox' : 'Local Dev Sandbox Login'}
+                    <KeyRound size={12} />
+                    <span>{showDevLogin ? 'Hide local dev login' : 'Local dev login'}</span>
                   </button>
 
                   {showDevLogin && (
-                    <form onSubmit={handleDevLogin} style={{ marginTop: '16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    <form onSubmit={handleDevLogin} className="mt-3 space-y-2.5">
                       <input
                         value={devUsername}
-                        onChange={e => setDevUsername(e.target.value)}
-                        placeholder="Admin Email/Username"
-                        style={{ padding: '8px 12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', borderRadius: '8px', fontSize: '12px' }}
+                        onChange={(e) => setDevUsername(e.target.value)}
+                        placeholder="Admin email"
+                        className="h-10 w-full rounded-xl border border-[#26385E] bg-[#091124] px-3 text-xs text-white placeholder:text-[#64748B] focus:border-[#60A5FA] focus:outline-none"
                       />
                       <input
                         type="password"
                         value={devPassword}
-                        onChange={e => setDevPassword(e.target.value)}
-                        placeholder="Admin Dev Password"
-                        style={{ padding: '8px 12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', borderRadius: '8px', fontSize: '12px' }}
+                        onChange={(e) => setDevPassword(e.target.value)}
+                        placeholder="Password"
+                        className="h-10 w-full rounded-xl border border-[#26385E] bg-[#091124] px-3 text-xs text-white placeholder:text-[#64748B] focus:border-[#60A5FA] focus:outline-none"
                       />
-                      <button
-                        type="submit"
-                        disabled={devLoading}
-                        style={{ padding: '8px', background: 'rgba(255,107,53,0.3)', border: '1px solid #ff6b35', color: '#fff', borderRadius: '8px', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}
-                      >
-                        {devLoading ? 'Verifying...' : 'Dev Login'}
-                      </button>
+                      <Button type="submit" variant="brand" size="sm" disabled={devLoading} className="w-full">
+                        {devLoading ? 'Verifying' : 'Sign in'}
+                      </Button>
                     </form>
                   )}
                 </div>
               )}
             </div>
           )}
-
-          {/* System Footer Badge */}
-          <div style={{ marginTop: '36px', textAlign: 'center' }}>
-            <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.25)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-              System Integrity Level: High • WorkOS AuthKit
-            </p>
-          </div>
         </div>
       </div>
     </div>

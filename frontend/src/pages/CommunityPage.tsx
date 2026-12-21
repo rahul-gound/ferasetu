@@ -782,7 +782,7 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
                 <span className="font-bold text-slate-900">
                   Real-Time Bi-Directional Auto-Translation Active
                 </span>
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase bg-white border border-orange-200 text-orange-700">
+                <span className="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold uppercase bg-white border border-orange-200 text-orange-700">
                   Your Language: {language.toUpperCase()}
                 </span>
                 {isTranslatingCommunity && (
@@ -941,13 +941,13 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
                           </span>
                           {getStatusBadge(disc.status)}
                           {disc.isPinned && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md">
                               <Pin size={10} />
                               Pinned
                             </span>
                           )}
                           {isTranslated && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">
                               <Languages size={10} />
                               {isOverridden ? `Original (${itemLang.toUpperCase()})` : `Auto-translated to ${language.toUpperCase()}`}
                             </span>
@@ -989,7 +989,7 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
                       {/* Official Admin Note / Decision Banner ("tell this feature will be approve and make it better") */}
                       {disc.adminNote && (
                         <div className="mb-4 p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-emerald-950 text-xs space-y-1">
-                          <div className="flex items-center gap-1.5 font-bold text-emerald-800 uppercase text-[10px] tracking-wider">
+                          <div className="flex items-center gap-1.5 font-bold text-emerald-800 uppercase text-[11px] tracking-wider">
                             <ShieldCheck size={14} className="text-emerald-600" />
                             Official FeraSetu Engineering & Roadmap Note
                           </div>
@@ -1002,7 +1002,7 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
                       {/* Footer Actions */}
                       <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs text-slate-500">
                         <div className="flex items-center gap-2">
-                          <div className="w-6 h-6 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-[10px]">
+                          <div className="w-6 h-6 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-[11px]">
                             {disc.author.charAt(0)}
                           </div>
                           <span className="font-semibold text-slate-800">{disc.author}</span>
@@ -1038,7 +1038,7 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
                           onClick={(e) => e.stopPropagation()}
                         >
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                               Status:
                             </span>
                             <select
@@ -1115,14 +1115,14 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
                                         <span className="font-bold text-slate-900">{rep.author}</span>
                                         <span className="text-slate-400 font-normal">({rep.storeName})</span>
                                         {(rep.isAdmin || rep.author === 'FeraSetu Team' || rep.adminBadge) && (
-                                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-orange-500 text-white">
+                                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-orange-500 text-white">
                                             <ShieldCheck size={10} />
                                             {rep.adminBadge || 'FeraSetu Team'}
                                           </span>
                                         )}
                                       </div>
                                       <div className="flex items-center gap-2">
-                                        <span className="text-[10px] text-slate-400">{rep.time}</span>
+                                        <span className="text-[11px] text-slate-400">{rep.time}</span>
                                         {isEffectiveAdmin && (
                                           <button
                                             type="button"
@@ -1145,7 +1145,7 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
                                         <button
                                           type="button"
                                           onClick={() => toggleIndividualOverride(`reply_${disc.id}_${rIdx}`)}
-                                          className="text-[10px] font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1 cursor-pointer"
+                                          className="text-[11px] font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1 cursor-pointer"
                                         >
                                           <RotateCcw size={10} />
                                           {isRepOverridden

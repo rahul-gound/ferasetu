@@ -165,7 +165,7 @@ export default function TransfersPage() {
             <h1 className="text-xl sm:text-2xl font-black text-[#152238] tracking-tight">
               Inventory Transfers
             </h1>
-            <span className="px-2 py-0.5 rounded-full bg-gradient-to-r from-blue-600 to-blue-600 text-white text-[10px] font-black uppercase tracking-wider shadow-2xs">
+            <span className="px-2 py-0.5 rounded-full bg-[#0052FF] text-white text-[11px] font-black uppercase tracking-wider shadow-2xs">
               BETA
             </span>
           </div>
@@ -301,7 +301,7 @@ export default function TransfersPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#F8FAFC] border-b border-[#E5EAF1] text-slate-500 font-bold uppercase tracking-wider text-[10px]">
+              <thead className="bg-[#F8FAFC] border-b border-[#E5EAF1] text-slate-500 font-bold uppercase tracking-wider text-[11px]">
                 <tr>
                   <th className="py-3.5 px-4 sm:px-6">Transfer</th>
                   <th className="py-3.5 px-4">Route (Origin → Destination)</th>

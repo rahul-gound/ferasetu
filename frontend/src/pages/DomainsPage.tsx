@@ -282,7 +282,7 @@ export default function DomainsPage() {
           <div>
             <div className="flex items-center gap-2">
               <span className="text-sm font-extrabold text-orange-900">Triage: 1 Missing DNS Record</span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-orange-200 text-orange-950">
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-orange-200 text-orange-950">
                 Action Required
               </span>
             </div>
@@ -403,7 +403,7 @@ export default function DomainsPage() {
                     <div className="flex flex-col">
                       <div className="flex items-center gap-2">
                         <span className="font-bold text-slate-900">{dom.name}</span>
-                        <span className={`px-1.5 py-0.2 rounded text-[10px] font-black uppercase ${
+                        <span className={`px-1.5 py-0.2 rounded text-[11px] font-black uppercase ${
                           dom.type === 'primary'
                             ? 'bg-blue-100 text-blue-800'
                             : dom.type === 'fallback'
@@ -440,7 +440,7 @@ export default function DomainsPage() {
                       <span className={`font-bold ${dom.hasIssue ? 'text-orange-700' : 'text-emerald-700'}`}>
                         {dom.sslGrade}
                       </span>
-                      <span className="text-[10px] text-slate-400">
+                      <span className="text-[11px] text-slate-400">
                         {dom.sslDaysRemaining > 0 ? `${dom.sslDaysRemaining} days remaining` : 'Awaiting CNAME'}
                       </span>
                     </div>
@@ -457,7 +457,7 @@ export default function DomainsPage() {
                   </td>
 
                   <td className="py-3.5 px-4">
-                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
                       dom.status === 'operational'
                         ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                         : dom.status === 'healthy'
@@ -528,7 +528,7 @@ export default function DomainsPage() {
             <div key={node.code} className="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-xs flex flex-col justify-between">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-slate-900">{node.city}</span>
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-slate-100 text-slate-600">
+                <span className="px-1.5 py-0.5 rounded text-[11px] font-mono bg-slate-100 text-slate-600">
                   {node.code}
                 </span>
               </div>
@@ -554,7 +554,7 @@ export default function DomainsPage() {
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-sm font-extrabold text-slate-900">FeraSetu AI Domain Copilot</h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-blue-50 text-blue-700">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-blue-50 text-blue-700">
                   Engine v2.4
                 </span>
               </div>
@@ -793,7 +793,7 @@ export default function DomainsPage() {
                   <span className="text-xs font-extrabold text-slate-900">
                     Detected Provider: {connectDetection.provider?.name || 'Custom DNS'}
                   </span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
                     CNAME Copied
                   </span>
                 </div>

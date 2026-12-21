@@ -798,7 +798,7 @@ export default function OrdersPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge status={order.status} />
                     {topBuyerPhoneSet.has((order.customer_phone || '').replace(/\D/g, '')) && (
-                      <span className="px-1.5 py-0.5 rounded text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1">
+                      <span className="px-1.5 py-0.5 rounded text-[11px] font-black bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1">
                         <Award size={10} />
                         <span>VIP Buyer</span>
                       </span>
@@ -820,14 +820,14 @@ export default function OrdersPage() {
                       }
                       if (intel && intel.is_profitable) {
                         return (
-                          <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          <span className="px-1.5 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                             +₹{intel.gross_profit} ({intel.margin_percent}%)
                           </span>
                         );
                       }
                       if (intel && intel.is_loss) {
                         return (
-                          <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                          <span className="px-1.5 py-0.5 rounded text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
                             Loss: ₹{Math.abs(intel.gross_profit || 0)}
                           </span>
                         );
@@ -1015,7 +1015,7 @@ export default function OrdersPage() {
                               {order.customer_name}
                             </span>
                             {topBuyerPhoneSet.has((order.customer_phone || '').replace(/\D/g, '')) && (
-                              <span className="px-1.5 py-0.2 rounded text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300" title="Top Spender / VIP Customer">
+                              <span className="px-1.5 py-0.2 rounded text-[11px] font-black bg-amber-100 text-amber-900 border border-amber-300" title="Top Spender / VIP Customer">
                                 VIP
                               </span>
                             )}
@@ -1058,7 +1058,7 @@ export default function OrdersPage() {
                                   </span>
                                 )}
                                 {items.length > 1 && (
-                                  <span className="absolute -bottom-1 -right-1 bg-slate-900 text-white text-[9px] font-bold px-1 rounded-full border border-white shadow-xs">
+                                  <span className="absolute -bottom-1 -right-1 bg-slate-900 text-white text-[11px] font-bold px-1 rounded-full border border-white shadow-xs">
                                     +{items.length - 1}
                                   </span>
                                 )}
@@ -1084,7 +1084,7 @@ export default function OrdersPage() {
                           <span className="font-extrabold text-slate-900 tabular-nums text-sm">
                             ₹{order.total.toLocaleString('en-IN')}
                           </span>
-                          <span className="text-[10px] text-slate-500 font-medium">
+                          <span className="text-[11px] text-slate-500 font-medium">
                             {order.delivery_fee ? `+₹${order.delivery_fee} delivery` : 'Free Delivery'}
                           </span>
                         </div>
@@ -1113,7 +1113,7 @@ export default function OrdersPage() {
                                 <span className="text-xs font-bold text-emerald-700">
                                   +₹{intel.gross_profit}
                                 </span>
-                                <span className="text-[10px] text-slate-500 font-medium">
+                                <span className="text-[11px] text-slate-500 font-medium">
                                   {intel.margin_percent}% margin
                                 </span>
                               </div>
@@ -1125,7 +1125,7 @@ export default function OrdersPage() {
                                 <span className="text-xs font-bold text-rose-600">
                                   Loss (₹{Math.abs(intel.gross_profit || 0)})
                                 </span>
-                                <span className="text-[10px] text-rose-400 font-medium">
+                                <span className="text-[11px] text-rose-400 font-medium">
                                   Below cost
                                 </span>
                               </div>
@@ -1981,7 +1981,7 @@ export default function OrdersPage() {
               {/* Notes */}
               {selectedOrder.notes && (
                 <div style={{ background: 'rgba(245,158,11,0.1)', borderRadius: '10px', padding: '14px' }}>
-                  <h3 style={{ fontSize: '12px', fontWeight: 600, color: '#D97706', marginBottom: '6px' }}>📝 CUSTOMER NOTES</h3>
+                  <h3 style={{ fontSize: '12px', fontWeight: 600, color: '#D97706', marginBottom: '6px' }}>Customer notes</h3>
                   <p style={{ fontSize: '14px', color: 'var(--text)' }}>{selectedOrder.notes}</p>
                 </div>
               )}

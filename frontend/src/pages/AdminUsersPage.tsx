@@ -182,12 +182,12 @@ export default function AdminUsersPage() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-100">
-                  <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Partner Details</th>
-                  <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Business</th>
-                  <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Subscription & Plan</th>
-                  <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">AI Credits</th>
-                  <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Activity</th>
-                  <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400 text-right">Control</th>
+                  <th className="px-6 py-5 text-[11px] font-black uppercase tracking-widest text-slate-400">Partner Details</th>
+                  <th className="px-6 py-5 text-[11px] font-black uppercase tracking-widest text-slate-400">Business</th>
+                  <th className="px-6 py-5 text-[11px] font-black uppercase tracking-widest text-slate-400">Subscription & Plan</th>
+                  <th className="px-6 py-5 text-[11px] font-black uppercase tracking-widest text-slate-400">AI Credits</th>
+                  <th className="px-6 py-5 text-[11px] font-black uppercase tracking-widest text-slate-400">Activity</th>
+                  <th className="px-6 py-5 text-[11px] font-black uppercase tracking-widest text-slate-400 text-right">Control</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -210,7 +210,7 @@ export default function AdminUsersPage() {
                       </td>
                       <td className="px-6 py-5">
                         <div className="font-bold text-slate-700">{user.business_name || '—'}</div>
-                        <div className="flex items-center gap-3 mt-1 text-[10px] font-black text-slate-400 uppercase tracking-tighter">
+                        <div className="flex items-center gap-3 mt-1 text-[11px] font-black text-slate-400 uppercase tracking-tighter">
                           <span className="flex items-center gap-1"><Package size={12} /> {user.product_count || 0}</span>
                           <span className="flex items-center gap-1"><ShoppingCart size={12} /> {user.order_count || 0}</span>
                         </div>
@@ -222,14 +222,14 @@ export default function AdminUsersPage() {
                           title="Click to edit subscription & pricing"
                         >
                           <div className="flex items-center gap-1.5">
-                            <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border ${planInfo.badge}`}>
+                            <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider border ${planInfo.badge}`}>
                               {planInfo.name}
                             </span>
-                            <span className="text-[10px] font-black text-slate-800 bg-slate-100 px-1.5 py-0.5 rounded-md border border-slate-200">
+                            <span className="text-[11px] font-black text-slate-800 bg-slate-100 px-1.5 py-0.5 rounded-md border border-slate-200">
                               {planInfo.price}/{planInfo.interval}
                             </span>
                           </div>
-                          <div className="flex items-center gap-1.5 text-[10px] font-bold mt-0.5">
+                          <div className="flex items-center gap-1.5 text-[11px] font-bold mt-0.5">
                             <span className={`inline-block w-1.5 h-1.5 rounded-full ${user.subscription_status === 'active' ? 'bg-emerald-500' : user.subscription_status === 'trial' ? 'bg-blue-500 animate-pulse' : user.subscription_status === 'expired' ? 'bg-rose-500' : 'bg-slate-400'}`} />
                             <span className={`capitalize ${user.subscription_status === 'active' ? 'text-emerald-700' : user.subscription_status === 'trial' ? 'text-blue-700' : user.subscription_status === 'expired' ? 'text-rose-700' : 'text-slate-500'}`}>
                               {user.subscription_status || (user.plan === 'free' ? 'free' : 'active')}
@@ -249,7 +249,7 @@ export default function AdminUsersPage() {
                           title="View Shopkeeper AI Credit Monitor"
                         >
                           <div className="flex items-center gap-1.5">
-                            <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black border ${
+                            <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black border ${
                               (user.ai_credits_balance || 0) <= 0
                                 ? 'bg-rose-100 text-rose-800 border-rose-200'
                                 : (user.ai_credits_balance || 0) <= 10
@@ -260,14 +260,14 @@ export default function AdminUsersPage() {
                               <span>{user.ai_credits_balance || 0} cr</span>
                             </span>
                           </div>
-                          <div className="text-[10px] font-semibold text-slate-500">
+                          <div className="text-[11px] font-semibold text-slate-500">
                             {user.ai_credits_used_month || 0} / {user.ai_credits_monthly_limit || 20} used
                           </div>
                         </div>
                       </td>
                       <td className="px-6 py-5">
                         <div className="text-xs font-bold text-slate-600">Joined</div>
-                        <div className="text-[10px] font-black text-slate-400 mt-0.5 uppercase tracking-tighter">
+                        <div className="text-[11px] font-black text-slate-400 mt-0.5 uppercase tracking-tighter">
                           {new Date(user.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
                         </div>
                       </td>
@@ -394,7 +394,7 @@ export default function AdminUsersPage() {
                           <span className="text-xs font-black text-slate-900">{plan.name}</span>
                           <span className="text-xs font-black text-orange-600">{plan.price}</span>
                         </div>
-                        <span className="text-[10px] text-slate-400 font-medium">/{plan.interval}</span>
+                        <span className="text-[11px] text-slate-400 font-medium">/{plan.interval}</span>
                       </button>
                     ))}
                   </div>

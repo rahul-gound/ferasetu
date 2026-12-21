@@ -289,7 +289,7 @@ export default function WebsiteSettingsPage() {
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-bold text-slate-900">Show store on Google</span>
-                  <span className="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-blue-100 text-blue-800">
+                  <span className="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-blue-100 text-blue-800">
                     Googlebot
                   </span>
                 </div>
@@ -320,7 +320,7 @@ export default function WebsiteSettingsPage() {
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-bold text-slate-900">Show on Microsoft Bing & Yahoo</span>
-                  <span className="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-teal-100 text-teal-800">
+                  <span className="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-teal-100 text-teal-800">
                     Bingbot
                   </span>
                 </div>
@@ -351,7 +351,7 @@ export default function WebsiteSettingsPage() {
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-bold text-slate-900">Search Engine Indexing Directive</span>
-                  <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-200 text-slate-700">
+                  <span className="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-slate-200 text-slate-700">
                     robots.txt
                   </span>
                 </div>
@@ -382,7 +382,7 @@ export default function WebsiteSettingsPage() {
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-bold text-slate-900">Auto XML Sitemap Submission</span>
-                  <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800">
+                  <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800">
                     sitemap.xml
                   </span>
                 </div>
@@ -413,7 +413,7 @@ export default function WebsiteSettingsPage() {
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-bold text-slate-900">Local Maps & Neighborhood Search</span>
-                  <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-100 text-blue-800">
+                  <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-100 text-blue-800">
                     Nearby Kirana
                   </span>
                 </div>
@@ -561,7 +561,7 @@ export default function WebsiteSettingsPage() {
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-bold text-slate-900">Maintenance / Opening Soon Mode</span>
                   {settings.maintenance_mode && (
-                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800">
+                    <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800">
                       Active
                     </span>
                   )}
@@ -593,7 +593,7 @@ export default function WebsiteSettingsPage() {
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-bold text-slate-900">Require Customer Login at Checkout</span>
-                  <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-200 text-slate-700">
+                  <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-200 text-slate-700">
                     Accounts
                   </span>
                 </div>
@@ -662,14 +662,14 @@ export default function WebsiteSettingsPage() {
               <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-2 font-sans">
                 {/* Google Result URL Breadcrumbs */}
                 <div className="flex items-center gap-2 text-xs text-slate-600 truncate">
-                  <div className="w-5 h-5 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 text-[10px] font-black text-orange-600">
+                  <div className="w-5 h-5 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 text-[11px] font-black text-orange-600">
                     FS
                   </div>
                   <div className="flex flex-col min-w-0">
                     <span className="text-[11px] font-medium text-slate-700 truncate leading-none">
                       {displayTitle}
                     </span>
-                    <span className="text-[10px] text-slate-500 truncate leading-tight">
+                    <span className="text-[11px] text-slate-500 truncate leading-tight">
                       {settings.canonical_url || `https://${storeSlug}.ferasetu.store`}
                     </span>
                   </div>
@@ -685,7 +685,7 @@ export default function WebsiteSettingsPage() {
                   <span className="text-amber-500 font-bold">★★★★★</span>
                   <span className="font-bold text-slate-800">4.9</span>
                   <span className="text-slate-400">•</span>
-                  <span className="text-emerald-700 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded text-[10px]">
+                  <span className="text-emerald-700 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded text-[11px]">
                     In Stock • 0% Markup
                   </span>
                 </div>
@@ -696,7 +696,7 @@ export default function WebsiteSettingsPage() {
                 </p>
 
                 {/* Search Engine Badges Status */}
-                <div className="pt-3 mt-3 border-t border-slate-100 flex flex-wrap gap-2 text-[10px] font-bold text-slate-500">
+                <div className="pt-3 mt-3 border-t border-slate-100 flex flex-wrap gap-2 text-[11px] font-bold text-slate-500">
                   <span className={`px-2 py-0.5 rounded-md ${settings.show_on_google ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-400'}`}>
                     {settings.show_on_google ? '✓ Google Indexed' : '✕ Google Hidden'}
                   </span>
@@ -729,7 +729,7 @@ export default function WebsiteSettingsPage() {
                     <p className="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">
                       {displayDesc}
                     </p>
-                    <p className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold pt-1">
+                    <p className="text-[11px] text-slate-400 uppercase tracking-wider font-semibold pt-1">
                       {storeSlug}.ferasetu.store
                     </p>
                   </div>

@@ -49,7 +49,7 @@ export default function AdminOrdersPage() {
                 key={s}
                 onClick={() => { setStatus(s); setPage(1); }}
                 className={`
-                  px-4 py-1.5 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all
+                  px-4 py-1.5 text-[11px] font-black uppercase tracking-widest rounded-lg transition-all
                   ${status === s ? 'bg-white text-orange-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}
                 `}
               >
@@ -64,11 +64,11 @@ export default function AdminOrdersPage() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-100">
-                  <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Order ID</th>
-                  <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Shop / Partner</th>
-                  <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Amount</th>
-                  <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Status</th>
-                  <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Date</th>
+                  <th className="px-6 py-5 text-[11px] font-black uppercase tracking-widest text-slate-400">Order ID</th>
+                  <th className="px-6 py-5 text-[11px] font-black uppercase tracking-widest text-slate-400">Shop / Partner</th>
+                  <th className="px-6 py-5 text-[11px] font-black uppercase tracking-widest text-slate-400">Amount</th>
+                  <th className="px-6 py-5 text-[11px] font-black uppercase tracking-widest text-slate-400">Status</th>
+                  <th className="px-6 py-5 text-[11px] font-black uppercase tracking-widest text-slate-400">Date</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -84,7 +84,7 @@ export default function AdminOrdersPage() {
                   <tr key={order?.id || idx} className="hover:bg-slate-50/50 transition-colors">
                     <td className="px-6 py-5">
                       <div className="font-black text-slate-900">#{String(order?.id || '').slice(0, 8)}</div>
-                      <div className="text-[10px] text-slate-400 font-bold uppercase">{order?.customer_name || 'Customer'}</div>
+                      <div className="text-[11px] text-slate-400 font-bold uppercase">{order?.customer_name || 'Customer'}</div>
                     </td>
                     <td className="px-6 py-5">
                       <div className="flex items-center gap-2">
@@ -95,13 +95,13 @@ export default function AdminOrdersPage() {
                     </td>
                     <td className="px-6 py-5">
                       <div className="font-black text-slate-900">₹{(order?.total || 0).toLocaleString()}</div>
-                      <div className={`text-[10px] font-black uppercase ${order?.payment_status === 'paid' ? 'text-emerald-500' : 'text-rose-500'}`}>
+                      <div className={`text-[11px] font-black uppercase ${order?.payment_status === 'paid' ? 'text-emerald-500' : 'text-rose-500'}`}>
                         {order?.payment_status || 'unpaid'}
                       </div>
                     </td>
                     <td className="px-6 py-5">
                       <span className={`
-                        px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border
+                        px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-widest border
                         ${order?.status === 'delivered' ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 
                           order?.status === 'pending' ? 'bg-amber-100 text-amber-700 border-amber-200' : 
                           'bg-blue-100 text-blue-700 border-blue-200'}

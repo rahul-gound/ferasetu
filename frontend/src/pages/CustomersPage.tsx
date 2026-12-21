@@ -449,7 +449,7 @@ export default function CustomersPage() {
               </span>
               <div className="flex items-center gap-1 flex-wrap">
                 {activeSegment.rules?.map((r: SegmentRule, idx: number) => (
-                  <span key={idx} className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md text-[10px] font-mono border border-slate-200">
+                  <span key={idx} className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md text-[11px] font-mono border border-slate-200">
                     {r.field.replace('_', ' ')} {r.operator.replace('_', ' ')} {String(r.value)}
                   </span>
                 ))}
@@ -473,7 +473,7 @@ export default function CustomersPage() {
 
       {/* Customer Segment Educational Guide */}
       {showSegmentGuide && (
-        <div className="bg-gradient-to-r from-blue-50/80 via-blue-50/50 to-white rounded-2xl border border-blue-100/80 p-4 sm:p-5 text-xs text-slate-700 space-y-3 relative shadow-2xs">
+        <div className="bg-[#EFF5FF] rounded-2xl border border-blue-100/80 p-4 sm:p-5 text-xs text-slate-700 space-y-3 relative shadow-2xs">
           <button
             type="button"
             onClick={() => setShowSegmentGuide(false)}
@@ -586,7 +586,7 @@ export default function CustomersPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#F8FAFC] border-b border-[#E5EAF1] text-[#667085] font-bold uppercase tracking-wider text-[10px]">
+              <thead className="bg-[#F8FAFC] border-b border-[#E5EAF1] text-[#667085] font-bold uppercase tracking-wider text-[11px]">
                 <tr>
                   <th className="py-3.5 px-4 sm:px-6">Customer</th>
                   <th className="py-3.5 px-4">Contact</th>
@@ -622,7 +622,7 @@ export default function CustomersPage() {
                             <span className="font-bold text-slate-900 group-hover:text-[#0052FF] transition-colors block truncate">
                               {cust.name}
                             </span>
-                            <span className="text-[10px] text-slate-400">
+                            <span className="text-[11px] text-slate-400">
                               Joined {new Date(cust.created_at).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })}
                             </span>
                           </div>
@@ -650,12 +650,12 @@ export default function CustomersPage() {
                       {/* Account Status Badge */}
                       <td className="py-3.5 px-4">
                         {isRegistered ? (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
                             <CheckCircle2 size={11} className="text-emerald-600" />
                             Registered Account
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">
                             Guest Shopper
                           </span>
                         )}
@@ -751,7 +751,7 @@ export default function CustomersPage() {
               {/* Account Overview Cards */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="p-3.5 rounded-xl border border-slate-100 bg-[#F8FAFC]">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
                     Account Status
                   </span>
                   <span className={`text-xs font-bold inline-block px-2 py-0.5 rounded-full ${
@@ -764,7 +764,7 @@ export default function CustomersPage() {
                 </div>
 
                 <div className="p-3.5 rounded-xl border border-slate-100 bg-[#F8FAFC]">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
                     Lifetime Spend
                   </span>
                   <span className="text-sm font-black text-slate-900 tabular-nums">

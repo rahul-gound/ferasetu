@@ -384,7 +384,7 @@ export default function AICreditsPage() {
   return (
     <div className="space-y-8 max-w-7xl mx-auto pb-16 animate-fade-in">
       {/* 1. HERO & TOP TELEMETRY */}
-      <section className="rounded-3xl border border-orange-200/80 bg-gradient-to-br from-orange-50/80 via-white to-amber-50/40 p-6 sm:p-8 lg:p-10 shadow-sm relative overflow-hidden">
+      <section className="rounded-3xl border border-orange-200/80 bg-white p-6 sm:p-8 lg:p-10 shadow-sm relative overflow-hidden">
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-100 text-orange-800 text-xs font-black uppercase tracking-wider mb-3">
@@ -575,19 +575,19 @@ export default function AICreditsPage() {
                         <span className="font-bold text-white">{item.total} credits</span>
                       </div>
                       {item.copilot > 0 && (
-                        <div className="flex justify-between text-blue-300 text-[10px]">
+                        <div className="flex justify-between text-blue-300 text-[11px]">
                           <span>Copilot:</span>
                           <span>{item.copilot} cr</span>
                         </div>
                       )}
                       {item.website > 0 && (
-                        <div className="flex justify-between text-orange-300 text-[10px]">
+                        <div className="flex justify-between text-orange-300 text-[11px]">
                           <span>Website AI:</span>
                           <span>{item.website} cr</span>
                         </div>
                       )}
                       {item.customer > 0 && (
-                        <div className="flex justify-between text-blue-300 text-[10px]">
+                        <div className="flex justify-between text-blue-300 text-[11px]">
                           <span>Storefront:</span>
                           <span>{item.customer} cr</span>
                         </div>
@@ -602,13 +602,13 @@ export default function AICreditsPage() {
                         ? 'h-1 bg-slate-200'
                         : isHovered
                         ? 'bg-orange-600 ring-2 ring-orange-300 shadow-md scale-y-102 origin-bottom'
-                        : 'bg-gradient-to-t from-orange-500 to-amber-400 hover:from-orange-600 hover:to-amber-500'
+                        : 'bg-[#EA580C] hover:bg-[#C2410C]'
                     }`}
                     style={{ height: `${Math.max(4, heightPercent)}%` }}
                   />
 
                   {/* Date label at bottom */}
-                  <span className={`text-[10px] mt-2 font-medium truncate max-w-full ${
+                  <span className={`text-[11px] mt-2 font-medium truncate max-w-full ${
                     isHovered ? 'text-orange-600 font-bold' : 'text-slate-400'
                   }`}>
                     {idx % (graphDays === 30 ? 4 : graphDays === 14 ? 2 : 1) === 0 ? item.displayDate.split(' ')[1] : ''}
@@ -976,18 +976,18 @@ export default function AICreditsPage() {
                 key={packId}
                 className={`rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition-all relative border ${
                   isGrowth
-                    ? 'border-orange-500 bg-gradient-to-b from-orange-50/50 via-white to-orange-50/20 shadow-md ring-2 ring-orange-500/20'
+                    ? 'border-orange-500 bg-[#FFF4ED]/40 shadow-md ring-2 ring-orange-500/20'
                     : 'border-slate-200 bg-slate-50/50 hover:bg-white hover:shadow-xs'
                 }`}
               >
                 {/* Popular or Best Value Badge */}
                 {isGrowth && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-orange-600 text-white text-[10px] font-black uppercase tracking-wider shadow-xs">
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-orange-600 text-white text-[11px] font-black uppercase tracking-wider shadow-xs">
                     Most Popular
                   </span>
                 )}
                 {isScale && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-black uppercase tracking-wider shadow-xs">
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-slate-900 text-white text-[11px] font-black uppercase tracking-wider shadow-xs">
                     Best Value
                   </span>
                 )}
@@ -1048,7 +1048,7 @@ export default function AICreditsPage() {
                     type="button"
                     onClick={() => buyPack(packId, true)}
                     disabled={!!buying}
-                    className="w-full py-1.5 text-[10px] font-bold text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-all cursor-pointer"
+                    className="w-full py-1.5 text-[11px] font-bold text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-all cursor-pointer"
                     title="Simulate instant payment confirmation without gateway"
                   >
                     Simulate Instant Sandbox Top-up
@@ -1123,7 +1123,7 @@ export default function AICreditsPage() {
                         })}
                       </td>
                       <td className="py-3.5 px-4">
-                        <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                        <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
                           log.usage_type === 'website_ai'
                             ? 'bg-orange-100 text-orange-800'
                             : log.usage_type === 'customer_assistant'
@@ -1198,7 +1198,7 @@ export default function AICreditsPage() {
                         {p.usage_scope || 'shared pool'}
                       </td>
                       <td className="py-3.5 px-6 text-right">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
                           <CheckCircle2 size={11} />
                           {p.status || 'Completed'}
                         </span>
@@ -1252,7 +1252,7 @@ function KpiSummaryCard({
             </div>
             <span className="text-xs font-bold text-slate-800">{title}</span>
           </div>
-          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeColor}`}>
+          <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeColor}`}>
             {badge}
           </span>
         </div>
@@ -1262,7 +1262,7 @@ function KpiSummaryCard({
 
       <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] font-medium text-slate-500">
         <span className="truncate">{subtext}</span>
-        <span className="shrink-0 text-[10px] font-mono text-slate-400">{costNote}</span>
+        <span className="shrink-0 text-[11px] font-mono text-slate-400">{costNote}</span>
       </div>
     </div>
   );

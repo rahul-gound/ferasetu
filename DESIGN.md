@@ -27,29 +27,35 @@ colors:
   danger-bg: "#FEF2F2"
 typography:
   display:
-    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+    fontFamily: "'Bricolage Grotesque', Inter, system-ui, sans-serif"
     fontSize: "2.75rem"
     fontWeight: 800
     lineHeight: 1.12
     letterSpacing: "-0.03em"
   title:
-    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+    fontFamily: "'Bricolage Grotesque', Inter, system-ui, sans-serif"
     fontSize: "1.5rem"
     fontWeight: 700
     lineHeight: 1.25
     letterSpacing: "-0.02em"
   body:
-    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+    fontFamily: "Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif"
     fontSize: "0.9375rem"
     fontWeight: 400
     lineHeight: 1.6
     letterSpacing: "0em"
   caption:
-    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+    fontFamily: "Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif"
     fontSize: "0.8125rem"
     fontWeight: 500
     lineHeight: 1.4
     letterSpacing: "0.01em"
+  mono:
+    fontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, monospace"
+    fontSize: "0.8125rem"
+    fontWeight: 500
+    lineHeight: 1.5
+    letterSpacing: "0em"
 rounded:
   sm: "6px"
   md: "10px"

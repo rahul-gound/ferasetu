@@ -125,4 +125,22 @@ Aligned with the **FeraSetu Human UI/UX & Global Shopkeeper Rule** (`GEMINI.md`)
 - **Split-Pane AI Chat + Live Storefront Canvas:** Rebuilt `frontend/src/pages/FeraSetuAIPage.tsx` with `frontend/src/components/ai/FeraStoreCanvas.tsx` and `frontend/src/components/ai/storePromptPatcher.ts`, rendering the real `TemplateRenderer` inside Desktop/Tablet/Mobile viewports with `Preview / Sections / Config` tabs, theme & color swatch bar, undo stack, live natural-language storefront patching, and real `POST /website` / `POST /website/publish` persistence.
 - **Real Photography & Public Redesign:** Replaced all 5 AI-generated images in `frontend/public/redesign/` with verified Unsplash photography (2.76 MB → 1.25 MB), redesigned `LandingPage.tsx` (9 sections including interactive `Grocery / Boutique / Local Delivery` preview switcher and turnover presets, removing Three.js from initial landing load), and fixed `PricingPage.tsx` React error `#31` (`PlanFeature` `{ label, included }`, `displayName`, `tagline`, `highlighted`).
 - **Design Libraries & Verification Skills Installed:** Cloned `voltagent/awesome-design-md` (134 `DESIGN.md` systems), `Graphify-Labs/graphify` (`v0.9.131`), `Leonxlnx/unlazy`, `Leonxlnx/cook`, `DeadInternetStudios/100x-engineer-skill`, and `Leonxlnx/taste-skill`.
+
+## 7. Deep Unslop Pass Across Secondary & Admin Pages (2026-12-20)
+- **Installed `heydamir/unslop` & `unslop-text`:** Installed `.agents/skills/unslop/` and `.agents/skills/unslop-text/` alongside our expanded study of `awesome-design-md` (`airtable`, `cal`, `mercury`, `ramp`, `todoist`, `intercom`, `vercel`, `v0`, `linear.app`, `claude`, `coinbase`, `squareup`, `stripe`, `shopify`, `wise`).
+- **4 Slop-Heavy Pages Rebuilt to Zero Inline Styles & Zero Purple/Glass Slop:**
+  - `SupportPage.tsx` (`108` → `0`): Intercom × Linear ticket inbox & chat, removed hardcoded fake WhatsApp number, accessible `X` close modal.
+  - `GetStartedPage.tsx` (`78` → `0`): Removed `#667eea → #764ba2` purple AI gradient and emoji step icons; rebuilt on calm `#F7F9FC` + Deep Navy `#091124` preview shell.
+  - `SurveyFeedbackPage.tsx` (`72` → `0`): Fixed invisible white-on-white header text, rebuilt 2-column form + Guided Q&A layout.
+  - `AdminLogin.tsx` (`68` → `0`): Vercel × Coinbase calm Deep Navy card, removed glassmorphism bloat and fake integrity badge.
+- **Systemic Micro-Text & CTA Band Sweep:** Eliminated illegible `text-[8/9/10px]` across 20 active merchant/admin pages (bumping to `text-[11px]`+) and unified bottom CTA bands across SEO pages (`OnlineDukaanBanaye`, `KiranaStoreOnline`, `FreeOnlineStore`, `ShopifyAlternativeIndia`) onto committed Sovereign Blue `#0052FF`.
+- **Bundle Impact:** Production build dropped from `3,615` → `3,059` modules (removed the `915 KB` `vendor-three` chunk).
+
+## 8. Flagship FeraSetu AI Studio Redesign (2026-12-20)
+- **Design Synthesis:** Rebuilt `frontend/src/pages/FeraSetuAIPage.tsx` using `awesome-design-md` AI company patterns (`anthropic`, `claude`, `openai`, `perplexity`, `gemini`, `v0`) plus `unslop`, `impeccable`, `taste-skill`, and `unlazy`:
+  - **Centered Empty Opening (`Claude × Gemini × v0`):** Calm opening heading, store host context (`ferasetu.store`), single floating auto-growing composer with inline mode switcher (`Storefront` / `Operations` / `Copy`), image attach, voice input, and 4 quiet single-line starter pills.
+  - **Editorial Conversation Thread (`Anthropic × OpenAI × Perplexity`):** Soft neutral user prompt pills, borderless markdown prose (`EditorialProse`: headings, lists, inline code, fenced code blocks), collapsible reasoning disclosure, quiet `Copy` / `Listen` row, and `localStorage`-persisted Recent Chats history drawer with delete.
+  - **Claude-Style Inline Canvas Artifact Card:** Appears directly in the reply stream whenever storefront edits apply, showing theme name, applied change list, `Open`, and `Undo change`.
+  - **Split-Pane Live Storefront Canvas (`FeraStoreCanvas.tsx`):** Desktop/Tablet/Mobile viewports, `Preview / Sections / Config` tabs, real `TemplateRenderer` + `POST /website` & `POST /website/publish`.
+- **Verification:** All 5 gates in `.unlazy/fera-ai/GATES.md` passed & reverified (`0` Sarvam/`API_AI`/`ferasetu.shop`/purple leaks, `0` TS errors, clean `npm run build` + 62 SEO pages, `0` Impeccable anti-patterns).
 - **Verification:** `npx tsc --noEmit` passed (0 errors), `npm run build` passed in `3.48s` (62 static SEO HTML pages generated), SlopMonster copy lint scored `5/5 CLEAN`, and 0 Sarvam references in rebuilt files.

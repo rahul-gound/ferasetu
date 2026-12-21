@@ -154,7 +154,7 @@ export default function PrivacyPage() {
       />
 
       {/* Hero Header */}
-      <section className="relative pt-12 pb-10 border-b border-slate-200 bg-gradient-to-b from-blue-50/40 via-white to-[#F8FAFC]">
+      <section className="relative pt-12 pb-10 border-b border-slate-200 bg-[#F7F9FC]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl">
             <Link

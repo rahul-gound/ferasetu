@@ -233,7 +233,7 @@ export default function AdminErrorLogsPage() {
             {recurringIncidents.map((incident, idx) => (
               <div
                 key={idx}
-                className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-rose-50 via-red-50 to-orange-50 border-2 border-rose-300 shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
+                className="p-4 sm:p-5 rounded-2xl bg-[#FEF2F2] border-2 border-rose-300 shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
               >
                 <div className="flex items-start gap-3 flex-1">
                   <div className="p-2.5 rounded-xl bg-rose-600 text-white shrink-0 shadow-sm animate-pulse">
@@ -241,13 +241,13 @@ export default function AdminErrorLogsPage() {
                   </div>
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-600 text-white shadow-xs">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-rose-600 text-white shadow-xs">
                         Critical Incident
                       </span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200">
                         {incident.logs.length} Total Occurrences
                       </span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200 flex items-center gap-1">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200 flex items-center gap-1">
                         <Users size={11} />
                         {incident.users.size} Affected {incident.users.size === 1 ? 'User' : 'Users'}
                       </span>
@@ -332,7 +332,7 @@ export default function AdminErrorLogsPage() {
         <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs text-slate-600">
-              <thead className="bg-slate-50 border-b border-slate-200 text-[10px] font-semibold uppercase tracking-wider text-slate-700">
+              <thead className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-700">
                 <tr>
                   <th className="px-4 py-3">Ticket ID</th>
                   <th className="px-4 py-3">Status</th>
@@ -363,7 +363,7 @@ export default function AdminErrorLogsPage() {
                         #{log.id.slice(0, 12)}
                       </td>
                       <td className="px-4 py-3.5">
-                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${
                           log.status === 'resolved'
                             ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                             : 'bg-amber-50 text-amber-700 border border-amber-200'
@@ -382,11 +382,11 @@ export default function AdminErrorLogsPage() {
                           </div>
                           <div>
                             {log.is_paid || (log.plan_tier && log.plan_tier !== 'free' && log.plan_tier !== 'trial') ? (
-                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold tracking-wider uppercase bg-blue-50 text-blue-700 border border-blue-200">
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold tracking-wider uppercase bg-blue-50 text-blue-700 border border-blue-200">
                                 PAID: {(log.plan_tier || 'PRO').toUpperCase()}
                               </span>
                             ) : (
-                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-semibold tracking-wider uppercase bg-slate-100 text-slate-600">
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold tracking-wider uppercase bg-slate-100 text-slate-600">
                                 FREE TIER
                               </span>
                             )}
@@ -397,7 +397,7 @@ export default function AdminErrorLogsPage() {
                         <p className="font-semibold text-slate-900 truncate group-hover:text-blue-600 transition-colors">
                           {log.error_message}
                         </p>
-                        <p className="font-mono text-[10px] text-slate-400 truncate mt-0.5">
+                        <p className="font-mono text-[11px] text-slate-400 truncate mt-0.5">
                           {log.error_name || 'Error'}
                         </p>
                       </td>
@@ -455,7 +455,7 @@ export default function AdminErrorLogsPage() {
                   <div>
                     <div className="flex items-center gap-2">
                       <h3 className="text-sm font-bold text-slate-900 font-mono">#{selectedLog.id}</h3>
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                      <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${
                         selectedLog.status === 'resolved'
                           ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                           : 'bg-amber-50 text-amber-700 border border-amber-200'
@@ -484,36 +484,36 @@ export default function AdminErrorLogsPage() {
                       <User size={14} className="text-blue-600" /> User & Subscription Specifications
                     </span>
                     {selectedLog.is_paid || (selectedLog.plan_tier && selectedLog.plan_tier !== 'free' && selectedLog.plan_tier !== 'trial') ? (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200">
                         Paid Merchant
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-200 text-slate-700">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-slate-200 text-slate-700">
                         Free Plan
                       </span>
                     )}
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-[11px]">
                     <div>
-                      <div className="text-[10px] uppercase font-bold text-slate-400">User Identity</div>
+                      <div className="text-[11px] uppercase font-bold text-slate-400">User Identity</div>
                       <div className="font-medium text-slate-800 truncate" title={selectedLog.user_name || '—'}>
                         {selectedLog.user_name || (selectedLog.user_id ? `#${selectedLog.user_id.slice(0, 8)}` : 'Anonymous')}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[10px] uppercase font-bold text-slate-400">Email</div>
+                      <div className="text-[11px] uppercase font-bold text-slate-400">Email</div>
                       <div className="font-mono text-slate-800 truncate" title={selectedLog.user_email || '—'}>
                         {selectedLog.user_email || '—'}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[10px] uppercase font-bold text-slate-400">Exact Plan Tier</div>
+                      <div className="text-[11px] uppercase font-bold text-slate-400">Exact Plan Tier</div>
                       <div className="font-bold uppercase text-blue-700">
                         {selectedLog.plan_tier || 'free'}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[10px] uppercase font-bold text-slate-400">Merchant Store</div>
+                      <div className="text-[11px] uppercase font-bold text-slate-400">Merchant Store</div>
                       <div className="font-mono text-slate-800 truncate">
                         {selectedLog.store_slug ? `${selectedLog.store_slug}.ferasetu.com` : '—'}
                       </div>
@@ -532,11 +532,11 @@ export default function AdminErrorLogsPage() {
                 {/* URL & User Agent */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-                    <div className="font-bold text-slate-500 text-[10px] uppercase tracking-wider mb-1">Origin URL</div>
+                    <div className="font-bold text-slate-500 text-[11px] uppercase tracking-wider mb-1">Origin URL</div>
                     <p className="font-mono text-slate-800 break-all text-[11px]">{selectedLog.url || '—'}</p>
                   </div>
                   <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-                    <div className="font-bold text-slate-500 text-[10px] uppercase tracking-wider mb-1">User Browser</div>
+                    <div className="font-bold text-slate-500 text-[11px] uppercase tracking-wider mb-1">User Browser</div>
                     <p className="font-mono text-slate-800 break-all text-[11px]">{selectedLog.user_agent || '—'}</p>
                   </div>
                 </div>
@@ -555,7 +555,7 @@ export default function AdminErrorLogsPage() {
                 {selectedLog.component_stack && (
                   <div>
                     <div className="font-bold text-slate-700 mb-1">React Component Stack</div>
-                    <pre className="p-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-mono text-[10px] overflow-x-auto max-h-36">
+                    <pre className="p-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-mono text-[11px] overflow-x-auto max-h-36">
                       {selectedLog.component_stack}
                     </pre>
                   </div>
@@ -565,7 +565,7 @@ export default function AdminErrorLogsPage() {
                 {selectedLog.network_log && (
                   <div>
                     <div className="font-bold text-slate-700 mb-1">Network & Performance Snapshot</div>
-                    <pre className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 font-mono text-[10px] overflow-x-auto max-h-36">
+                    <pre className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 font-mono text-[11px] overflow-x-auto max-h-36">
                       {typeof selectedLog.network_log === 'string'
                         ? selectedLog.network_log
                         : JSON.stringify(selectedLog.network_log, null, 2)}

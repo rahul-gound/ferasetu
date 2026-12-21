@@ -578,7 +578,7 @@ export default function IntegrationsPage() {
 
             {/* AI Quick Execution Chips */}
             <div className="pt-3 border-t border-slate-100 flex items-center gap-2 overflow-x-auto pb-1 text-xs no-scrollbar">
-              <span className="text-slate-700 font-bold uppercase text-[10px] tracking-wider shrink-0 flex items-center gap-1">
+              <span className="text-slate-700 font-bold uppercase text-[11px] tracking-wider shrink-0 flex items-center gap-1">
                 <Play size={11} className="text-[#0052FF]" />
                 Quick Autonomous Actions:
               </span>
@@ -787,7 +787,7 @@ export default function IntegrationsPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-100 text-slate-400 uppercase text-[10px] tracking-wider font-bold">
+                  <tr className="border-b border-slate-100 text-slate-400 uppercase text-[11px] tracking-wider font-bold">
                     <th className="pb-2.5">Endpoint URL</th>
                     <th className="pb-2.5">Subscribed Topics</th>
                     <th className="pb-2.5">Status</th>
@@ -805,7 +805,7 @@ export default function IntegrationsPage() {
                         {wh.events}
                       </td>
                       <td className="py-3">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
                           Active
                         </span>
                       </td>
@@ -899,11 +899,11 @@ export default function IntegrationsPage() {
                           {service.name}
                         </h4>
                         <div className="flex items-center gap-1.5 mt-0.5">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                             {service.category}
                           </span>
                           {service.aiUsable && (
-                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-md text-[9px] font-bold uppercase bg-blue-50 text-blue-700 border border-blue-200/60">
+                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-md text-[11px] font-bold uppercase bg-blue-50 text-blue-700 border border-blue-200/60">
                               <Sparkles size={9} />
                               AI Ready
                             </span>
@@ -913,7 +913,7 @@ export default function IntegrationsPage() {
                     </div>
 
                     {service.badge && (
-                      <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase shrink-0 ${
+                      <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wider uppercase shrink-0 ${
                         isConnected
                           ? 'bg-emerald-50 text-emerald-800 border border-emerald-200/60'
                           : 'bg-slate-100 text-slate-600 border border-slate-200'
@@ -1030,7 +1030,7 @@ export default function IntegrationsPage() {
                     <h3 className="text-base sm:text-lg font-black text-slate-900">
                       {selectedAiApp.name} &bull; Fera AI Tool
                     </h3>
-                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700">
+                    <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-50 text-blue-700">
                       Autonomous Tool
                     </span>
                   </div>
@@ -1160,7 +1160,7 @@ export default function IntegrationsPage() {
                     <summary className="cursor-pointer hover:text-slate-200 font-mono">
                       View Raw Execution JSON Telemetry
                     </summary>
-                    <pre className="mt-2 p-2 bg-black/60 rounded-lg overflow-x-auto text-[10px] text-slate-300 font-mono">
+                    <pre className="mt-2 p-2 bg-black/60 rounded-lg overflow-x-auto text-[11px] text-slate-300 font-mono">
                       {JSON.stringify(aiResult, null, 2)}
                     </pre>
                   </details>

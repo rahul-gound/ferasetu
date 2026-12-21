@@ -2,10 +2,21 @@ import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { ArrowRight, ChevronRight, Sparkles, MessageCircle } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  ChevronRight,
+  Globe,
+  MessageSquare,
+  Package,
+  Rocket,
+  Send,
+  Sparkles,
+} from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
+import { Button } from '../components/ui/button';
 import StorefrontPreviewCard from '../components/onboarding/StorefrontPreviewCard';
 
 interface Question {
@@ -26,42 +37,12 @@ interface PersonalizationData {
 }
 
 const QUESTIONS: Question[] = [
-  {
-    id: '1',
-    questionKey: 'businessName',
-    placeholderKey: 'businessNamePlaceholder',
-    key: 'business_name',
-  },
-  {
-    id: '2',
-    questionKey: 'businessType',
-    placeholderKey: 'businessTypePlaceholder',
-    key: 'business_type',
-  },
-  {
-    id: '3',
-    questionKey: 'description',
-    placeholderKey: 'descriptionPlaceholder',
-    key: 'business_description',
-  },
-  {
-    id: '4',
-    questionKey: 'targetAudience',
-    placeholderKey: 'targetAudiencePlaceholder',
-    key: 'target_audience',
-  },
-  {
-    id: '5',
-    questionKey: 'mainProducts',
-    placeholderKey: 'mainProductsPlaceholder',
-    key: 'main_products',
-  },
-  {
-    id: '6',
-    questionKey: 'preferredLanguage',
-    placeholderKey: 'preferredLanguagePlaceholder',
-    key: 'preferred_language',
-  },
+  { id: '1', questionKey: 'businessName', placeholderKey: 'businessNamePlaceholder', key: 'business_name' },
+  { id: '2', questionKey: 'businessType', placeholderKey: 'businessTypePlaceholder', key: 'business_type' },
+  { id: '3', questionKey: 'description', placeholderKey: 'descriptionPlaceholder', key: 'business_description' },
+  { id: '4', questionKey: 'targetAudience', placeholderKey: 'targetAudiencePlaceholder', key: 'target_audience' },
+  { id: '5', questionKey: 'mainProducts', placeholderKey: 'mainProductsPlaceholder', key: 'main_products' },
+  { id: '6', questionKey: 'preferredLanguage', placeholderKey: 'preferredLanguagePlaceholder', key: 'preferred_language' },
 ];
 
 export default function GetStartedPage() {
@@ -69,13 +50,14 @@ export default function GetStartedPage() {
   const queryClient = useQueryClient();
   const { user, updateUser } = useAuth();
   const { translate } = useLanguage();
-  
-  const SETUP_STEPS = [
-    { icon: '📝', title: translate('addFirstProduct'), desc: 'Upload a product with name, price, and image' },
-    { icon: '🌐', title: translate('chooseTemplate'), desc: 'Pick from 8+ professional templates' },
-    { icon: '✨', title: translate('personalizeStore'), desc: 'Add your branding and description' },
-    { icon: '🚀', title: translate('goLive'), desc: 'Publish your website and share with customers' },
+
+  const setupSteps = [
+    { icon: <Package size={16} strokeWidth={1.75} />, title: translate('addFirstProduct'), desc: 'Add a product with name, price, and photo' },
+    { icon: <Sparkles size={16} strokeWidth={1.75} />, title: 'Design with FeraSetu AI', desc: 'Shape your storefront inside the live Canvas' },
+    { icon: <Globe size={16} strokeWidth={1.75} />, title: translate('personalizeStore'), desc: 'Add your store link or custom domain' },
+    { icon: <Rocket size={16} strokeWidth={1.75} />, title: translate('goLive'), desc: 'Publish and share directly with buyers' },
   ];
+
   const [currentStep, setCurrentStep] = useState(0);
   const [data, setData] = useState<PersonalizationData>({
     business_name: user?.business_name || '',
@@ -97,27 +79,21 @@ export default function GetStartedPage() {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setData(prev => ({ ...prev, [name]: value }));
+    setData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleNext = () => {
     const currentQuestion = QUESTIONS[currentStep];
     const fieldValue = data[currentQuestion.key];
-
     if (!fieldValue || !fieldValue.trim()) {
       toast.error(translate('Please answer this question'));
       return;
     }
-
-    if (currentStep < QUESTIONS.length - 1) {
-      setCurrentStep(currentStep + 1);
-    }
+    if (currentStep < QUESTIONS.length - 1) setCurrentStep((prev) => prev + 1);
   };
 
   const handleSkip = () => {
-    if (currentStep < QUESTIONS.length - 1) {
-      setCurrentStep(currentStep + 1);
-    }
+    if (currentStep < QUESTIONS.length - 1) setCurrentStep((prev) => prev + 1);
   };
 
   const saveMutation = useMutation({
@@ -128,364 +104,230 @@ export default function GetStartedPage() {
       });
       return data;
     },
-    onSuccess: async () => {
+    onSuccess: () => {
       toast.success(translate('profileUpdated'));
       updateUser({
         business_name: data.business_name,
         preferred_language: data.preferred_language,
       });
       queryClient.invalidateQueries({ queryKey: ['user'] });
-      setTimeout(() => navigate('/dashboard'), 1000);
+      setTimeout(() => navigate('/dashboard'), 600);
     },
     onError: () => {
       toast.error(translate('profileSaveFailed'));
     },
   });
 
-  const handleFinish = () => {
-    saveMutation.mutate();
-  };
-
   const sendAIMessage = async () => {
-    if (!aiInput.trim()) return;
-
+    if (!aiInput.trim() || aiLoading) return;
     const userMsg = aiInput;
     setAiInput('');
-    setAiMessages(prev => [...prev, { role: 'user', content: userMsg }]);
+    setAiMessages((prev) => [...prev, { role: 'user', content: userMsg }]);
     setAiLoading(true);
-
     try {
       const res = await api.post('/ai/chat', {
         message: userMsg,
         language: data.preferred_language,
       });
-      setAiMessages(prev => [...prev, { role: 'assistant', content: res.data.content }]);
+      setAiMessages((prev) => [...prev, { role: 'assistant', content: res.data.content }]);
     } catch {
-      toast.error('Failed to get response');
+      toast.error('Could not get a response');
     } finally {
       setAiLoading(false);
     }
   };
 
   const currentQuestion = QUESTIONS[currentStep];
+  const isLastStep = currentStep === QUESTIONS.length - 1;
 
   return (
-    <div style={{
-      minHeight: '100vh',
-      background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: '20px',
-    }}>
-      <style>{`
-        @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
-        .slide-in { animation: slideIn 0.3s ease-out; }
-        .pulse-dot { animation: pulse 2s infinite; }
-      `}</style>
-
-      <div
-        data-gs-container
-        className="grid grid-cols-1 md:grid-cols-2 rounded-2xl bg-white shadow-xl overflow-hidden max-w-[900px] w-full"
-      >
-        {/* Left Panel - Content */}
-        <div className="p-6 sm:p-10 flex flex-col justify-between">
-          {/* Header */}
+    <div className="flex min-h-screen items-center justify-center bg-[#F7F9FC] px-4 py-10">
+      <div className="grid w-full max-w-5xl grid-cols-1 overflow-hidden rounded-3xl border border-[#E5EAF2] bg-white shadow-ambient-lg md:grid-cols-12">
+        {/* Left: Form / AI Helper */}
+        <div className="flex flex-col justify-between p-6 sm:p-10 md:col-span-7">
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '32px' }}>
-              <Sparkles size={32} color="#667eea" />
-              <div>
-                <h1 style={{ fontSize: '28px', fontWeight: 800, color: '#1F2937', margin: 0 }}>{translate('welcome')}</h1>
-                <p style={{ fontSize: '13px', color: '#6B7280', margin: '4px 0 0 0' }}>Let's turn your shop into an online store in a few guided steps.</p>
-              </div>
+            <div className="mb-8 flex items-center gap-3">
+              <img src="/logo-official.png" alt="FeraSetu" className="h-8 w-auto object-contain" />
             </div>
 
-            {/* Progress */}
-            <div style={{ marginBottom: '32px' }}>
-              <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
-                {QUESTIONS.map((_, idx) => (
+            <div className="mb-8 space-y-2">
+              <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-[#091124]">
+                {translate('welcome')}
+              </h1>
+              <p className="text-sm text-[#526077]">
+                Set up your shop profile in {QUESTIONS.length} short steps.
+              </p>
+            </div>
+
+            {/* Step Progress */}
+            <div className="mb-8 space-y-2">
+              <div className="flex gap-1.5">
+                {QUESTIONS.map((q, idx) => (
                   <div
-                    key={idx}
-                    style={{
-                      height: '4px',
-                      flex: 1,
-                      background: idx <= currentStep ? '#667eea' : '#E5E7EB',
-                      borderRadius: '2px',
-                      transition: 'all 0.3s',
-                    }}
+                    key={q.id}
+                    className={`h-1.5 flex-1 rounded-full transition-colors ${
+                      idx <= currentStep ? 'bg-[#0052FF]' : 'bg-[#E5EAF2]'
+                    }`}
                   />
                 ))}
               </div>
-              <p style={{ fontSize: '13px', color: '#6B7280', margin: 0 }}>
-                Step {currentStep + 1} of {QUESTIONS.length} — building your store profile
+              <p className="text-xs font-medium text-[#526077] tabular-nums">
+                Step {currentStep + 1} of {QUESTIONS.length}
               </p>
             </div>
           </div>
 
           {!showAIAssistant ? (
-            <>
-              {/* Question */}
-              <div className="slide-in" style={{ marginBottom: '24px' }}>
-                <h2 style={{ fontSize: '24px', fontWeight: 700, color: '#1F2937', marginBottom: '16px' }}>
+            <div className="space-y-6">
+              <div>
+                <label
+                  htmlFor={`gs-${currentQuestion.key}`}
+                  className="mb-2.5 block font-display text-xl font-semibold text-[#091124]"
+                >
                   {translate(currentQuestion.questionKey)}
-                </h2>
+                </label>
                 <input
+                  id={`gs-${currentQuestion.key}`}
                   type="text"
                   name={currentQuestion.key}
-                  value={data[currentQuestion.key]}
+                  value={data[currentQuestion.key] || ''}
                   onChange={handleInputChange}
                   placeholder={translate(currentQuestion.placeholderKey)}
                   autoFocus
-                  style={{
-                    width: '100%',
-                    padding: '14px 16px',
-                    border: '2px solid #E5E7EB',
-                    borderRadius: '10px',
-                    fontSize: '15px',
-                    boxSizing: 'border-box',
-                    transition: 'border-color 0.2s',
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      isLastStep ? saveMutation.mutate() : handleNext();
+                    }
                   }}
-                  onFocus={e => e.currentTarget.style.borderColor = '#667eea'}
-                  onBlur={e => e.currentTarget.style.borderColor = '#E5E7EB'}
-                  onKeyDown={e => e.key === 'Enter' && handleNext()}
+                  className="h-12 w-full rounded-xl border border-[#D5DCE8] bg-white px-4 text-sm text-[#091124] placeholder:text-[#64748B] focus:border-[#0052FF] focus:outline-none focus:ring-2 focus:ring-[#0052FF]/15"
                 />
               </div>
 
-              {/* Actions */}
-              <div style={{ display: 'flex', gap: '12px' }}>
-                <button
-                  onClick={currentStep === QUESTIONS.length - 1 ? handleFinish : handleNext}
+              <div className="flex flex-wrap items-center gap-2.5">
+                <Button
+                  type="button"
+                  size="lg"
                   disabled={saveMutation.isPending}
-                  style={{
-                    flex: 1,
-                    padding: '14px 20px',
-                    background: '#667eea',
-                    color: '#fff',
-                    border: 'none',
-                    borderRadius: '10px',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '8px',
-                    opacity: saveMutation.isPending ? 0.7 : 1,
-                  }}
+                  onClick={isLastStep ? () => saveMutation.mutate() : handleNext}
+                  className="flex-1"
                 >
-                  {currentStep === QUESTIONS.length - 1 ? (
-                    <>
-                      {saveMutation.isPending ? 'Saving...' : translate('finish')} <ArrowRight size={18} />
-                    </>
-                  ) : (
-                    <>
-                      {translate('next')} <ChevronRight size={18} />
-                    </>
-                  )}
-                </button>
-                <button
-                  onClick={handleSkip}
-                  style={{
-                    padding: '14px 20px',
-                    background: '#F3F4F6',
-                    color: '#6B7280',
-                    border: 'none',
-                    borderRadius: '10px',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
-                >
-                  {translate('skip')}
-                </button>
-                <button
+                  <span>
+                    {isLastStep
+                      ? saveMutation.isPending
+                        ? 'Saving'
+                        : translate('finish')
+                      : translate('next')}
+                  </span>
+                  {isLastStep ? <ArrowRight size={17} /> : <ChevronRight size={17} />}
+                </Button>
+                {!isLastStep && (
+                  <Button type="button" variant="outline" size="lg" onClick={handleSkip}>
+                    {translate('skip')}
+                  </Button>
+                )}
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="icon"
                   onClick={() => setShowAIAssistant(true)}
-                  style={{
-                    padding: '14px 20px',
-                    background: '#F3F4F6',
-                    color: '#6B7280',
-                    border: 'none',
-                    borderRadius: '10px',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                  }}
-                  title="Ask FeraSetu AI for help"
+                  aria-label="Ask FeraSetu AI"
+                  title="Ask FeraSetu AI"
+                  className="h-12 w-12"
                 >
-                  <MessageCircle size={18} />
-                </button>
+                  <MessageSquare size={18} strokeWidth={1.75} />
+                </Button>
               </div>
-            </>
+            </div>
           ) : (
-            <>
-              {/* FeraSetu AI Chat */}
-              <div style={{
-                display: 'flex',
-                flexDirection: 'column',
-                height: '100%',
-                gap: '12px',
-              }}>
-                <div style={{
-                  flex: 1,
-                  overflowY: 'auto',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '12px',
-                  paddingBottom: '12px',
-                }}>
-                  {aiMessages.length === 0 && (
-                    <div style={{ color: '#9CA3AF', fontSize: '14px', textAlign: 'center', paddingTop: '20px' }}>
-                      💬 Ask me anything about your store setup!
-                    </div>
-                  )}
-                  {aiMessages.map((msg, idx) => (
-                    <div
-                      key={idx}
-                      style={{
-                        display: 'flex',
-                        justifyContent: msg.role === 'user' ? 'flex-end' : 'flex-start',
-                      }}
+            <div className="flex h-[320px] flex-col gap-3">
+              <div className="flex-1 min-h-0 overflow-y-auto rounded-xl border border-[#E5EAF2] bg-[#F7F9FC] p-3.5 space-y-2.5">
+                {aiMessages.length === 0 && (
+                  <p className="py-6 text-center text-sm text-[#526077]">
+                    Ask anything about setting up your store.
+                  </p>
+                )}
+                {aiMessages.map((msg, idx) => (
+                  <div
+                    key={idx}
+                    className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                  >
+                    <span
+                      className={`max-w-[82%] rounded-xl px-3 py-2 text-sm leading-relaxed ${
+                        msg.role === 'user'
+                          ? 'bg-[#0052FF] text-white'
+                          : 'border border-[#E5EAF2] bg-white text-[#334155]'
+                      }`}
                     >
-                      <div
-                        style={{
-                          maxWidth: '70%',
-                          padding: '12px 16px',
-                          borderRadius: msg.role === 'user' ? '12px 4px 12px 12px' : '4px 12px 12px 12px',
-                          background: msg.role === 'user' ? '#667eea' : '#F3F4F6',
-                          color: msg.role === 'user' ? '#fff' : '#1F2937',
-                          fontSize: '14px',
-                          lineHeight: 1.5,
-                        }}
-                      >
-                        {msg.content}
-                      </div>
-                    </div>
-                  ))}
-                  {aiLoading && (
-                    <div style={{ display: 'flex', gap: '6px', paddingTop: '12px' }}>
-                      <span className="pulse-dot" style={{ width: '8px', height: '8px', background: '#667eea', borderRadius: '50%' }} />
-                      <span className="pulse-dot" style={{ width: '8px', height: '8px', background: '#667eea', borderRadius: '50%', animationDelay: '0.2s' }} />
-                      <span className="pulse-dot" style={{ width: '8px', height: '8px', background: '#667eea', borderRadius: '50%', animationDelay: '0.4s' }} />
-                    </div>
-                  )}
-                  <div ref={chatEndRef} />
-                </div>
-
-                {/* Input */}
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  <input
-                    type="text"
-                    value={aiInput}
-                    onChange={e => setAiInput(e.target.value)}
-                    onKeyDown={e => e.key === 'Enter' && sendAIMessage()}
-                    placeholder="Ask a question..."
-                    disabled={aiLoading}
-                    style={{
-                      flex: 1,
-                      padding: '10px 12px',
-                      border: '2px solid #E5E7EB',
-                      borderRadius: '8px',
-                      fontSize: '14px',
-                      boxSizing: 'border-box',
-                    }}
-                  />
-                  <button
-                    onClick={sendAIMessage}
-                    disabled={aiLoading || !aiInput.trim()}
-                    style={{
-                      padding: '10px 14px',
-                      background: '#667eea',
-                      color: '#fff',
-                      border: 'none',
-                      borderRadius: '8px',
-                      cursor: aiLoading ? 'not-allowed' : 'pointer',
-                      opacity: aiLoading ? 0.5 : 1,
-                    }}
-                  >
-                    Send
-                  </button>
-                  <button
-                    onClick={() => setShowAIAssistant(false)}
-                    style={{
-                      padding: '10px 14px',
-                      background: '#F3F4F6',
-                      border: 'none',
-                      borderRadius: '8px',
-                      cursor: 'pointer',
-                      fontSize: '14px',
-                    }}
-                  >
-                    Back
-                  </button>
-                </div>
+                      {msg.content}
+                    </span>
+                  </div>
+                ))}
+                {aiLoading && (
+                  <p className="text-xs font-medium text-[#526077]">Thinking...</p>
+                )}
+                <div ref={chatEndRef} />
               </div>
-            </>
+
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={aiInput}
+                  onChange={(e) => setAiInput(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && sendAIMessage()}
+                  placeholder="Ask a question"
+                  disabled={aiLoading}
+                  className="h-11 flex-1 rounded-xl border border-[#D5DCE8] bg-white px-3.5 text-sm text-[#091124] focus:border-[#0052FF] focus:outline-none"
+                />
+                <Button type="button" size="icon" onClick={sendAIMessage} disabled={aiLoading || !aiInput.trim()}>
+                  <Send size={15} />
+                </Button>
+                <Button type="button" variant="outline" onClick={() => setShowAIAssistant(false)}>
+                  Back
+                </Button>
+              </div>
+            </div>
           )}
         </div>
 
-        {/* Right Panel - Info */}
-        <div
-          data-gs-right
-          className="hidden md:flex flex-col justify-between p-10 text-white"
-          style={{
-            background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-          }}
-        >
-          <div>
-            <div style={{ marginBottom: 24 }}>
-              <StorefrontPreviewCard
-                businessName={data.business_name}
-                businessType={data.business_type}
-                mainProducts={data.main_products}
-              />
-            </div>
+        {/* Right: Deep Navy Preview Panel */}
+        <div className="hidden flex-col justify-between bg-[#091124] p-10 text-white md:col-span-5 md:flex">
+          <div className="space-y-6">
+            <StorefrontPreviewCard
+              businessName={data.business_name}
+              businessType={data.business_type}
+              mainProducts={data.main_products}
+            />
 
-            <h3 style={{ fontSize: '18px', fontWeight: 700, marginBottom: '20px', margin: 0 }}>🚀 Next Steps</h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              {SETUP_STEPS.map((step, idx) => (
-                <div
-                  key={idx}
-                  style={{
-                    padding: '16px',
-                    background: 'rgba(255,255,255,0.1)',
-                    borderRadius: '12px',
-                    backdropFilter: 'blur(10px)',
-                    border: '1px solid rgba(255,255,255,0.2)',
-                  }}
-                >
-                  <div style={{ fontSize: '24px', marginBottom: '8px' }}>{step.icon}</div>
-                  <h4 style={{ margin: '0 0 4px 0', fontSize: '15px', fontWeight: 600 }}>{step.title}</h4>
-                  <p style={{ margin: 0, fontSize: '13px', opacity: 0.9 }}>{step.desc}</p>
-                </div>
-              ))}
+            <div className="space-y-3">
+              <h2 className="font-display text-sm font-semibold text-[#CBD5E1]">Next steps</h2>
+              <div className="divide-y divide-[#182848] border-y border-[#182848]">
+                {setupSteps.map((step) => (
+                  <div key={step.title} className="flex gap-3 py-3">
+                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#101C36] text-[#60A5FA]">
+                      {step.icon}
+                    </span>
+                    <div>
+                      <p className="text-sm font-semibold text-white">{step.title}</p>
+                      <p className="text-xs text-[#94A3B8]">{step.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
 
-          {/* Benefits */}
-          <div style={{ paddingTop: '20px', borderTop: '1px solid rgba(255,255,255,0.2)' }}>
-            <p style={{ fontSize: '12px', opacity: 0.8, margin: '16px 0 12px 0' }}>✨ Why FeraSetu?</p>
-            <ul style={{ margin: 0, paddingLeft: '20px', fontSize: '13px', opacity: 0.9 }}>
-              <li>Free plan enabled</li>
-              <li>No coding needed</li>
-              <li>Multi-language support</li>
-              <li>AI-powered features</li>
-            </ul>
-          </div>
+          <ul className="mt-8 space-y-2 text-xs text-[#CBD5E1]">
+            <li className="flex items-center gap-2">
+              <Check size={14} className="text-[#EA580C]" strokeWidth={2.5} />
+              <span>0% FeraSetu platform commission</span>
+            </li>
+            <li className="flex items-center gap-2">
+              <Check size={14} className="text-[#60A5FA]" strokeWidth={2.5} />
+              <span>Export your catalog and orders anytime</span>
+            </li>
+          </ul>
         </div>
       </div>
-
-      {/* Mobile Responsive */}
-      <style>{`
-        @media (max-width: 768px) {
-          [data-gs-container] {
-            grid-template-columns: 1fr !important;
-            max-width: 100% !important;
-          }
-          [data-gs-right] {
-            display: none;
-          }
-        }
-      `}</style>
     </div>
   );
 }

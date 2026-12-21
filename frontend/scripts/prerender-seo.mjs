@@ -406,11 +406,7 @@ function generateSemanticBody(route) {
       </header>
 
       <main style="max-width: 960px; margin: 0 auto; padding: 48px 24px; font-family: Inter, system-ui, -apple-system, sans-serif; box-sizing: border-box;">
-        <div style="display: inline-block; padding: 4px 12px; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 9999px; font-size: 12px; font-weight: 700; color: #9a3412; text-transform: uppercase; margin-bottom: 20px;">
-          Sovereign Commerce • 0% Platform Commission
-        </div>
-        
-        <h1 style="font-size: 36px; font-weight: 900; color: #0f172a; margin: 0 0 16px 0; line-height: 1.2; letter-spacing: -0.02em;">
+        <h1 style="font-size: 36px; font-weight: 800; color: #091124; margin: 0 0 16px 0; line-height: 1.15; letter-spacing: -0.025em;">
           ${route.title}
         </h1>
 
@@ -481,8 +477,8 @@ function generateSemanticBody(route) {
             </div>
           </div>
 
-          <p style="margin: 0; color: #94a3b8;">
-            © 2026 FeraSetu Technologies. Sovereign digital commerce infrastructure. Zero platform commission.
+          <p style="margin: 0; color: #475569;">
+            © 2026 FeraSetu Technologies. Direct online storefronts with 0% platform commission.
           </p>
         </div>
       </footer>

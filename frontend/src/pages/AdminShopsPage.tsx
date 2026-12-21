@@ -167,11 +167,11 @@ export default function AdminShopsPage() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-100">
-                  <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Shop Name & Website URL</th>
-                  <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Owner</th>
-                  <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Products</th>
-                  <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Created</th>
-                  <th className="px-6 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400 text-right">Actions</th>
+                  <th className="px-6 py-5 text-[11px] font-black uppercase tracking-widest text-slate-400">Shop Name & Website URL</th>
+                  <th className="px-6 py-5 text-[11px] font-black uppercase tracking-widest text-slate-400">Owner</th>
+                  <th className="px-6 py-5 text-[11px] font-black uppercase tracking-widest text-slate-400">Products</th>
+                  <th className="px-6 py-5 text-[11px] font-black uppercase tracking-widest text-slate-400">Created</th>
+                  <th className="px-6 py-5 text-[11px] font-black uppercase tracking-widest text-slate-400 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -210,7 +210,7 @@ export default function AdminShopsPage() {
                               <Globe size={11} className="text-orange-500 shrink-0" />
                               <span className="truncate max-w-[240px]">{currentHostname}</span>
                               {shop.custom_domain && (
-                                <span className="px-1.5 py-0.2 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-black uppercase">
+                                <span className="px-1.5 py-0.2 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-black uppercase">
                                   Custom Domain
                                 </span>
                               )}
@@ -321,7 +321,7 @@ export default function AdminShopsPage() {
 
               {/* Current URL Notice */}
               <div className="text-xs space-y-1">
-                <span className="font-bold text-slate-400 uppercase tracking-wider text-[10px]">Current Website URL</span>
+                <span className="font-bold text-slate-400 uppercase tracking-wider text-[11px]">Current Website URL</span>
                 <div className="font-mono text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 break-all">
                   https://{editingShop.hostname || (editingShop.subdomain ? `${editingShop.subdomain}.ferasetu.com` : 'store.ferasetu.com')}
                 </div>

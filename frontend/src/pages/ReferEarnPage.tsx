@@ -205,7 +205,7 @@ export default function ReferEarnPage() {
         </div>
 
         {/* How it Works Guide */}
-        <div className="lg:col-span-5 bg-gradient-to-br from-blue-50/90 to-blue-50/60 border border-blue-100/80 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+        <div className="lg:col-span-5 bg-[#EFF5FF] border border-blue-100/80 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
           <h2 className="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
             <Sparkles size={18} className="text-[#0052FF]" />
             How It Works

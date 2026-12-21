@@ -655,7 +655,7 @@ export default function DocsPage() {
       />
 
       {/* Hero Header */}
-      <section className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-white via-slate-50 to-slate-100/60 pt-12 pb-14 px-4 sm:px-6">
+      <section className="relative overflow-hidden border-b border-slate-200 bg-[#F7F9FC] pt-12 pb-14 px-4 sm:px-6">
         <div className="max-w-[1240px] mx-auto text-center">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-blue-700 text-xs font-semibold uppercase tracking-wider mb-4">
             <BookOpen size={14} className="text-blue-600" />

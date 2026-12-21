@@ -1,8 +1,12 @@
 // =============================================================================
-// FeraSetu AI — Conversational Store Assistant & Live Website Canvas Studio
-// Split-pane v0 × Linear × Claude architecture:
-//   - Left pane: Calm conversational prompt thread with real store context
-//   - Right pane: Interactive live storefront Canvas (TemplateRenderer)
+// FeraSetu AI — Flagship Storefront Studio & Operations Copilot
+// Synthesized from awesome-design-md AI systems:
+//   - Anthropic / Claude: quiet editorial prose, collapsible reasoning,
+//     inline interactive Artifact cards, warm calm spacing
+//   - Gemini / OpenAI: centered floating composer in the empty state
+//   - Perplexity: left conversation history drawer, crisp tonal pills
+//   - v0: split-pane live interactive storefront Canvas (TemplateRenderer)
+// Palette locked to FeraSetu DESIGN.md: White, #F7F9FC, #091124, #0052FF, #EA580C
 // =============================================================================
 
 import { useState, useRef, useEffect, useCallback, type ReactNode } from 'react';
@@ -10,9 +14,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
-  AlertTriangle,
   ArrowRight,
-  Bot,
+  ArrowUp,
   BrainCircuit,
   Check,
   CheckCircle,
@@ -21,28 +24,30 @@ import {
   Copy,
   FileText,
   Globe,
+  History,
   LayoutTemplate,
   Loader2,
   MessageSquare,
   Mic,
   MicOff,
+  Package,
+  PanelRightClose,
   PanelRightOpen,
   Plus,
   RotateCcw,
-  Send,
-  Sparkles,
+  SquarePen,
   Store,
-  TrendingUp,
-  User,
+  Trash2,
+  Volume2,
   X,
   XCircle,
+  AlertTriangle,
 } from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { SUPPORTED_LANGUAGES } from '../i18n';
 import { Button } from '../components/ui/button';
-import FeroMascot from '../components/ui/FeroMascot';
 import FeraStoreCanvas from '../components/ai/FeraStoreCanvas';
 import {
   applyPromptPatchToStore,
@@ -54,23 +59,14 @@ import type { ThemeId } from '../storefront/theme/themeTypes';
 import type { ShopProduct } from '../types/template';
 
 // ---------------------------------------------------------------------------
-// Types
+// Types & Persistence
 // ---------------------------------------------------------------------------
+
+type ComposerMode = 'storefront' | 'operations' | 'copy';
 
 interface CanvasPatchSummary {
   changes: string[];
   themeName: string;
-}
-
-interface Message {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
-  timestamp: Date;
-  model?: string;
-  canvasPatch?: CanvasPatchSummary;
-  proposedActions?: ProposedAction[];
-  image?: string;
 }
 
 interface ProposedAction {
@@ -79,6 +75,25 @@ interface ProposedAction {
   riskLevel: 'read_only' | 'reversible_write' | 'sensitive';
   preview: string;
   requiresApproval: boolean;
+}
+
+interface Message {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  timestamp: string;
+  model?: string;
+  mode?: ComposerMode;
+  canvasPatch?: CanvasPatchSummary;
+  proposedActions?: ProposedAction[];
+  image?: string;
+}
+
+interface StoredThread {
+  id: string;
+  title: string;
+  updatedAt: string;
+  messages: Message[];
 }
 
 interface WebsiteRecord {
@@ -97,106 +112,207 @@ interface WebsiteRecord {
   sections?: unknown[];
 }
 
-// ---------------------------------------------------------------------------
-// Starter Prompts (flat, direct, zero fluff)
-// ---------------------------------------------------------------------------
+const THREADS_STORAGE_KEY = 'ferasetu_ai_threads_v1';
 
-const STARTER_CARDS = [
+const MODES: Array<{ id: ComposerMode; label: string; placeholder: string; icon: ReactNode }> = [
   {
-    title: 'Build my online storefront',
-    desc: 'Open the live Canvas and customize your shop layout, colors, and sections.',
+    id: 'storefront',
+    label: 'Storefront',
+    placeholder: 'Describe a store layout, switch colors, or change your hero headline',
+    icon: <LayoutTemplate size={14} strokeWidth={1.75} />,
+  },
+  {
+    id: 'operations',
+    label: 'Operations',
+    placeholder: 'Check low stock, pending orders, or today’s revenue',
+    icon: <Package size={14} strokeWidth={1.75} />,
+  },
+  {
+    id: 'copy',
+    label: 'Copy',
+    placeholder: 'Write a product description, Hindi translation, or WhatsApp message',
+    icon: <FileText size={14} strokeWidth={1.75} />,
+  },
+];
+
+const QUICK_PROMPTS: Array<{ label: string; prompt: string; mode: ComposerMode; icon: ReactNode }> = [
+  {
+    label: 'Build my online store',
     prompt: 'Build my online store website with a clean retail layout',
-    icon: <LayoutTemplate size={18} strokeWidth={1.75} className="text-[#0052FF]" />,
+    mode: 'storefront',
+    icon: <Store size={14} strokeWidth={1.75} />,
   },
   {
-    title: 'Style it as a boutique',
-    desc: 'Switch to Atelier editorial typography and adjust your brand accent live.',
+    label: 'Boutique layout in navy',
     prompt: 'Switch my storefront to a minimal boutique theme with deep navy accents',
-    icon: <Sparkles size={18} strokeWidth={1.75} className="text-[#EA580C]" />,
+    mode: 'storefront',
+    icon: <LayoutTemplate size={14} strokeWidth={1.75} />,
   },
   {
-    title: 'Audit low stock items',
-    desc: 'Spot products running low and calculate restock counts before you sell out.',
+    label: 'Check low stock',
     prompt: 'Which of my products are running low on stock and need restocking?',
-    icon: <AlertTriangle size={18} strokeWidth={1.75} className="text-[#D97706]" />,
+    mode: 'operations',
+    icon: <AlertTriangle size={14} strokeWidth={1.75} />,
   },
   {
-    title: 'Draft a WhatsApp promo',
-    desc: 'Write a short, clear message to share your store link with repeat buyers.',
-    prompt: 'Write a friendly WhatsApp promotional message to share my store link with customers',
-    icon: <MessageSquare size={18} strokeWidth={1.75} className="text-[#059669]" />,
+    label: 'Draft WhatsApp promo',
+    prompt: 'Write a short WhatsApp message to share my store link with repeat customers',
+    mode: 'copy',
+    icon: <MessageSquare size={14} strokeWidth={1.75} />,
   },
 ];
 
-const QUICK_CHIPS = [
-  { label: 'Build website', msg: 'Build my online store website', icon: <Store size={14} className="text-[#0052FF]" /> },
-  { label: 'Orange theme', msg: 'Change primary brand color to saffron orange', icon: <Sparkles size={14} className="text-[#EA580C]" /> },
-  { label: 'Blue theme', msg: 'Change primary brand color to sovereign blue', icon: <Globe size={14} className="text-[#0052FF]" /> },
-  { label: 'Low stock', msg: 'Which of my products are running low on stock?', icon: <AlertTriangle size={14} className="text-[#D97706]" /> },
-  { label: "Today's sales", msg: "What is today's sales revenue and how does it compare to yesterday?", icon: <TrendingUp size={14} className="text-[#059669]" /> },
-  { label: 'Product copy', msg: 'Write a clear product description for my best-selling product', icon: <FileText size={14} className="text-[#334155]" /> },
-];
+function loadStoredThreads(): StoredThread[] {
+  try {
+    const raw = localStorage.getItem(THREADS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.slice(0, 20) : [];
+  } catch {
+    return [];
+  }
+}
 
-const WELCOME_MESSAGE: Message = {
-  id: 'ferasetu-welcome',
-  role: 'assistant',
-  content:
-    '**Welcome to FeraSetu AI.** Ask me to design or update your online store and watch the live UI render right in the Canvas beside this chat. You can also check low stock, review orders, and draft WhatsApp messages from here.',
-  timestamp: new Date(),
-  model: 'FeraSetu AI',
-};
+function saveStoredThreads(threads: StoredThread[]) {
+  try {
+    // Strip large data-URI image previews before saving to localStorage
+    const compact = threads.slice(0, 20).map((t) => ({
+      ...t,
+      messages: t.messages.slice(-40).map((m) => ({
+        ...m,
+        image: m.image && m.image.startsWith('data:') ? undefined : m.image,
+      })),
+    }));
+    localStorage.setItem(THREADS_STORAGE_KEY, JSON.stringify(compact));
+  } catch {}
+}
 
 // ---------------------------------------------------------------------------
-// Formatting Helper
+// Editorial Markdown Renderer (Anthropic / Claude reading typography)
 // ---------------------------------------------------------------------------
 
-function formatMessage(text: string): ReactNode {
+function renderInline(line: string): ReactNode {
+  const parts = line.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return (
+        <strong key={i} className="font-semibold text-[#091124]">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (part.startsWith('`') && part.endsWith('`')) {
+      return (
+        <code
+          key={i}
+          className="rounded-md bg-[#F1F5F9] px-1.5 py-0.5 font-mono text-[13px] text-[#091124]"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    return <span key={i}>{part}</span>;
+  });
+}
+
+function EditorialProse({ text }: { text: string }) {
   const clean = text.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
-  const lines = clean.split('\n');
+  const blocks = clean.split(/\n{2,}/);
 
   return (
-    <>
-      {lines.map((line, i) => {
-        const parts = line.split(/(\*\*[^*]+\*\*)/g);
+    <div className="space-y-3 text-[15px] leading-[1.68] text-[#1E293B]">
+      {blocks.map((block, idx) => {
+        const lines = block.split('\n').filter((l) => l.trim().length > 0);
+        if (lines.length === 0) return null;
+
+        // Heading block
+        if (lines.length === 1 && /^#{1,3}\s+/.test(lines[0])) {
+          const title = lines[0].replace(/^#{1,3}\s+/, '');
+          return (
+            <h3 key={idx} className="font-display text-base font-semibold text-[#091124] pt-1">
+              {renderInline(title)}
+            </h3>
+          );
+        }
+
+        // Code block
+        if (lines[0].startsWith('```')) {
+          const codeBody = block.replace(/^```[^\n]*\n?/, '').replace(/```$/, '');
+          return (
+            <pre
+              key={idx}
+              className="overflow-x-auto rounded-xl border border-[#182848] bg-[#091124] p-4 font-mono text-[13px] leading-relaxed text-[#DBEAFE]"
+            >
+              {codeBody}
+            </pre>
+          );
+        }
+
+        // Bullet list block
+        const allBullets = lines.every((l) => /^[-*•]\s+/.test(l.trim()));
+        if (allBullets) {
+          return (
+            <ul key={idx} className="space-y-1.5 pl-5 list-disc marker:text-[#64748B]">
+              {lines.map((item, j) => (
+                <li key={j} className="leading-[1.65]">
+                  {renderInline(item.trim().replace(/^[-*•]\s+/, ''))}
+                </li>
+              ))}
+            </ul>
+          );
+        }
+
+        // Numbered list block
+        const allNumbered = lines.every((l) => /^\d+\.\s+/.test(l.trim()));
+        if (allNumbered) {
+          return (
+            <ol key={idx} className="space-y-1.5 pl-5 list-decimal marker:text-[#64748B]">
+              {lines.map((item, j) => (
+                <li key={j} className="leading-[1.65]">
+                  {renderInline(item.trim().replace(/^\d+\.\s+/, ''))}
+                </li>
+              ))}
+            </ol>
+          );
+        }
+
         return (
-          <span key={i}>
-            {parts.map((part, j) =>
-              part.startsWith('**') && part.endsWith('**') ? (
-                <strong key={j} className="font-semibold text-[#091124]">
-                  {part.slice(2, -2)}
-                </strong>
-              ) : (
-                <span key={j}>{part}</span>
-              )
-            )}
-            {i < lines.length - 1 && <br />}
-          </span>
+          <p key={idx} className="max-w-[66ch]">
+            {lines.map((line, j) => (
+              <span key={j}>
+                {renderInline(line)}
+                {j < lines.length - 1 && <br />}
+              </span>
+            ))}
+          </p>
         );
       })}
-    </>
+    </div>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Message Subcomponents
+// Message Turn (Claude × OpenAI × Perplexity editorial layout)
 // ---------------------------------------------------------------------------
 
-function ChatBubble({
+function MessageTurn({
   message,
   onOpenCanvas,
   onUndo,
+  onSpeak,
   canUndo,
 }: {
   message: Message;
   onOpenCanvas: () => void;
   onUndo: () => void;
+  onSpeak: (text: string) => void;
   canUndo: boolean;
 }) {
   const isUser = message.role === 'user';
   const [showThoughts, setShowThoughts] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const contentStr = typeof message?.content === 'string' ? message.content : '';
+  const contentStr = typeof message.content === 'string' ? message.content : '';
   const thoughtMatch = contentStr.match(/<think>([\s\S]*?)<\/think>/);
   const thoughts = thoughtMatch ? thoughtMatch[1].trim() : null;
   const plainText = contentStr
@@ -215,124 +331,124 @@ function ChatBubble({
     }
   };
 
-  return (
-    <div className={`flex gap-3 items-start ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
-      <div
-        className={`h-8 w-8 rounded-xl shrink-0 flex items-center justify-center ${
-          isUser ? 'bg-[#091124] text-white' : 'bg-[#EFF5FF] text-[#0052FF] border border-[#BFDBFE]'
-        }`}
-      >
-        {isUser ? <User size={15} strokeWidth={2} /> : <Bot size={16} strokeWidth={2} />}
-      </div>
-
-      <div className={`max-w-[88%] flex flex-col gap-1.5 ${isUser ? 'items-end' : 'items-start'}`}>
-        {!isUser && (
-          <div className="flex items-center gap-2 px-0.5">
-            <span className="text-xs font-semibold text-[#334155]">FeraSetu AI</span>
-            {thoughts && (
-              <button
-                type="button"
-                onClick={() => setShowThoughts((prev) => !prev)}
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#0052FF] hover:underline"
-              >
-                <BrainCircuit size={12} />
-                <span>{showThoughts ? 'Hide reasoning' : 'Reasoning'}</span>
-              </button>
-            )}
-          </div>
-        )}
-
-        {showThoughts && thoughts && (
-          <div className="rounded-xl border border-[#BFDBFE] bg-[#EFF5FF]/60 p-3 text-xs font-mono text-[#334155] leading-relaxed">
-            {thoughts}
-          </div>
-        )}
-
-        <div
-          className={`rounded-2xl px-4 py-3 text-sm leading-relaxed break-words ${
-            isUser
-              ? 'bg-[#0052FF] text-white rounded-tr-sm'
-              : 'bg-white border border-[#E5EAF2] text-[#334155] rounded-tl-sm'
-          }`}
-        >
+  if (isUser) {
+    return (
+      <div className="flex justify-end">
+        <div className="max-w-[82%] space-y-2 rounded-2xl bg-[#EFF3F8] px-4 py-3 text-[15px] leading-relaxed text-[#091124]">
           {message.image && (
             <img
               src={message.image}
-              alt="Uploaded product"
-              className="mb-2.5 max-h-48 w-auto rounded-xl object-cover border border-white/20"
+              alt="Uploaded attachment"
+              className="max-h-52 w-auto rounded-xl object-cover border border-[#DCE2EC]"
             />
           )}
+          <p className="whitespace-pre-wrap break-words">{message.content}</p>
+        </div>
+      </div>
+    );
+  }
 
-          <div className={isUser ? 'text-white' : 'text-[#334155]'}>
-            {formatMessage(message.content)}
-          </div>
-
-          {/* Inline Live Canvas Patch Card */}
-          {!isUser && message.canvasPatch && (
-            <div className="mt-3 rounded-xl border border-[#BFDBFE] bg-[#F7F9FC] p-3 space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#091124]">
-                  <LayoutTemplate size={14} className="text-[#0052FF]" />
-                  <span>Canvas updated ({message.canvasPatch.themeName})</span>
-                </span>
-              </div>
-              <ul className="space-y-1 text-xs text-[#334155]">
-                {message.canvasPatch.changes.map((c) => (
-                  <li key={c} className="flex items-start gap-1.5">
-                    <Check size={13} className="text-[#059669] shrink-0 mt-0.5" strokeWidth={2.5} />
-                    <span>{c}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                <button
-                  type="button"
-                  onClick={onOpenCanvas}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#0052FF] px-3 text-xs font-semibold text-white hover:bg-[#0042D6]"
-                >
-                  <span>View in Canvas</span>
-                  <ArrowRight size={12} />
-                </button>
-                {canUndo && (
-                  <button
-                    type="button"
-                    onClick={onUndo}
-                    className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#D5DCE8] bg-white px-2.5 text-xs font-semibold text-[#334155] hover:bg-[#EFF3F8]"
-                  >
-                    <RotateCcw size={12} />
-                    <span>Undo</span>
-                  </button>
-                )}
-              </div>
+  return (
+    <article className="space-y-3 group">
+      {/* Quiet Reasoning Disclosure */}
+      {thoughts && (
+        <div>
+          <button
+            type="button"
+            onClick={() => setShowThoughts((prev) => !prev)}
+            className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-[#526077] hover:bg-[#EFF3F8] hover:text-[#091124] transition-colors"
+          >
+            <BrainCircuit size={13} strokeWidth={1.75} />
+            <span>{showThoughts ? 'Hide thought process' : 'Thought process'}</span>
+            <ChevronDown
+              size={13}
+              className={`transition-transform duration-200 ${showThoughts ? 'rotate-180' : ''}`}
+            />
+          </button>
+          {showThoughts && (
+            <div className="mt-2 rounded-xl border border-[#E5EAF2] bg-[#F7F9FC] p-3.5 text-xs font-mono leading-relaxed text-[#334155]">
+              {thoughts}
             </div>
           )}
+        </div>
+      )}
 
-          {!isUser && (
-            <div className="mt-2.5 pt-2 border-t border-[#F1F5F9] flex items-center gap-2">
+      {/* Borderless Editorial Assistant Reply */}
+      <EditorialProse text={contentStr} />
+
+      {/* Claude-Style Inline Interactive Canvas Artifact Card */}
+      {message.canvasPatch && (
+        <div className="rounded-2xl border border-[#DCE2EC] bg-white overflow-hidden max-w-lg transition-colors hover:border-[#BFDBFE]">
+          <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-[#E5EAF2] bg-[#F7F9FC]">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EFF5FF] text-[#0052FF]">
+                <LayoutTemplate size={15} strokeWidth={1.75} />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-[#091124]">
+                  {message.canvasPatch.themeName}
+                </p>
+                <p className="text-xs text-[#526077]">Live storefront Canvas updated</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenCanvas}
+              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-[#0052FF] px-3 text-xs font-semibold text-white hover:bg-[#0042D6] transition-colors"
+            >
+              <span>Open</span>
+              <ArrowRight size={12} strokeWidth={2} />
+            </button>
+          </div>
+          <ul className="px-4 py-3 space-y-1.5 text-xs text-[#334155]">
+            {message.canvasPatch.changes.map((c) => (
+              <li key={c} className="flex items-start gap-2">
+                <Check size={13} className="mt-0.5 shrink-0 text-[#059669]" strokeWidth={2.5} />
+                <span>{c}</span>
+              </li>
+            ))}
+          </ul>
+          {canUndo && (
+            <div className="flex items-center justify-end border-t border-[#F1F5F9] px-4 py-2">
               <button
                 type="button"
-                onClick={handleCopy}
+                onClick={onUndo}
                 className="inline-flex items-center gap-1 text-xs font-medium text-[#526077] hover:text-[#091124]"
               >
-                {copied ? <Check size={12} className="text-[#059669]" /> : <Copy size={12} />}
-                <span>{copied ? 'Copied' : 'Copy'}</span>
+                <RotateCcw size={12} strokeWidth={1.75} />
+                <span>Undo change</span>
               </button>
             </div>
           )}
         </div>
+      )}
 
-        <span className="text-[11px] text-[#64748B] px-0.5 tabular-nums">
-          {new Date(message.timestamp).toLocaleTimeString('en-IN', {
-            hour: '2-digit',
-            minute: '2-digit',
-          })}
-        </span>
+      {/* Quiet Utility Row (Claude / OpenAI restraint) */}
+      <div className="flex items-center gap-1 pt-0.5 text-[#64748B]">
+        <button
+          type="button"
+          onClick={handleCopy}
+          aria-label="Copy response"
+          className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs font-medium hover:bg-[#EFF3F8] hover:text-[#091124] transition-colors"
+        >
+          {copied ? <Check size={13} className="text-[#059669]" /> : <Copy size={13} strokeWidth={1.75} />}
+          <span>{copied ? 'Copied' : 'Copy'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => onSpeak(plainText)}
+          aria-label="Read aloud"
+          className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs font-medium hover:bg-[#EFF3F8] hover:text-[#091124] transition-colors"
+        >
+          <Volume2 size={13} strokeWidth={1.75} />
+          <span>Listen</span>
+        </button>
       </div>
-    </div>
+    </article>
   );
 }
 
-function ApprovalCard({
+function ApprovalBanner({
   action,
   onConfirm,
   onReject,
@@ -342,12 +458,12 @@ function ApprovalCard({
   onReject: () => void;
 }) {
   return (
-    <div className="ml-11 rounded-2xl border border-[#FED7AA] bg-[#FFF4ED] p-4 max-w-lg space-y-3">
-      <div className="flex items-center gap-2 text-xs font-bold text-[#9A3412]">
-        <AlertTriangle size={14} />
-        <span>Review suggested action</span>
+    <div className="rounded-2xl border border-[#FED7AA] bg-[#FFF4ED] p-4 max-w-xl space-y-3">
+      <div className="flex items-center gap-2 text-xs font-semibold text-[#9A3412]">
+        <AlertTriangle size={14} strokeWidth={2} />
+        <span>Confirmation needed</span>
       </div>
-      <p className="text-sm text-[#091124] leading-relaxed">{action.preview}</p>
+      <p className="text-sm leading-relaxed text-[#091124]">{action.preview}</p>
       <div className="flex items-center gap-2">
         <Button type="button" variant="default" size="sm" onClick={onConfirm} className="rounded-xl">
           <CheckCircle size={13} />
@@ -363,7 +479,7 @@ function ApprovalCard({
 }
 
 // ---------------------------------------------------------------------------
-// Main Studio Page
+// Main FeraSetu AI Studio Page
 // ---------------------------------------------------------------------------
 
 export default function FeraSetuAIPage() {
@@ -373,9 +489,15 @@ export default function FeraSetuAIPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  // Chat state
-  const [messages, setMessages] = useState<Message[]>([WELCOME_MESSAGE]);
+  // Thread history state
+  const [threads, setThreads] = useState<StoredThread[]>(() => loadStoredThreads());
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [conversationId, setConversationId] = useState<string>(() => crypto.randomUUID());
+
+  // Active conversation state (empty array triggers centered Gemini/Claude/v0 opening!)
+  const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
+  const [mode, setMode] = useState<ComposerMode>('storefront');
   const [isListening, setIsListening] = useState(false);
   const [autoPlay, setAutoPlay] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
@@ -421,13 +543,15 @@ export default function FeraSetuAIPage() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const langDropdownRef = useRef<HTMLDivElement>(null);
   const hasInitializedQuery = useRef(false);
-  const conversationIdRef = useRef(crypto.randomUUID());
 
   const storeSlug = user?.subdomain || user?.organization?.store_slug || 'yourshop';
   const storeHost = user?.custom_domain || `${storeSlug}.ferasetu.store`;
   const liveStoreUrl = storeHost ? `https://${storeHost}` : '';
 
-  // Load real storefront record
+  const isEmptyState = messages.length === 0;
+  const activeModeMeta = MODES.find((m) => m.id === mode) || MODES[0];
+
+  // Hydrate real website record
   const { data: websiteData } = useQuery<WebsiteRecord | null>({
     queryKey: ['website'],
     queryFn: async () => {
@@ -440,7 +564,7 @@ export default function FeraSetuAIPage() {
     },
   });
 
-  // Load real merchant products for live Canvas preview
+  // Hydrate real merchant catalog
   const { data: products = [] } = useQuery<ShopProduct[]>({
     queryKey: ['products'],
     queryFn: async () => {
@@ -453,7 +577,6 @@ export default function FeraSetuAIPage() {
     },
   });
 
-  // Hydrate Canvas from backend website record once
   useEffect(() => {
     if (!websiteData || hasHydratedSite) return;
     const savedThemeId = (websiteData.template ||
@@ -483,7 +606,24 @@ export default function FeraSetuAIPage() {
     setHasHydratedSite(true);
   }, [websiteData, hasHydratedSite, user]);
 
-  // Open canvas if URL ?canvas=1 changes
+  // Persist current conversation to local history whenever messages grow
+  useEffect(() => {
+    if (messages.length === 0) return;
+    const firstUser = messages.find((m) => m.role === 'user');
+    const title = firstUser
+      ? firstUser.content.slice(0, 56) + (firstUser.content.length > 56 ? '…' : '')
+      : 'Store conversation';
+    setThreads((prev) => {
+      const rest = prev.filter((t) => t.id !== conversationId);
+      const next: StoredThread[] = [
+        { id: conversationId, title, updatedAt: new Date().toISOString(), messages },
+        ...rest,
+      ].slice(0, 20);
+      saveStoredThreads(next);
+      return next;
+    });
+  }, [messages, conversationId]);
+
   useEffect(() => {
     if (searchParams.get('canvas') === '1') {
       setIsCanvasOpen(true);
@@ -491,12 +631,12 @@ export default function FeraSetuAIPage() {
     }
   }, [searchParams]);
 
-  // Auto-scroll messages
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+    if (!isEmptyState) {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [messages, isEmptyState]);
 
-  // Close language popover on outside click
   useEffect(() => {
     const onOutside = (e: MouseEvent) => {
       if (langDropdownRef.current && !langDropdownRef.current.contains(e.target as Node)) {
@@ -506,6 +646,14 @@ export default function FeraSetuAIPage() {
     document.addEventListener('mousedown', onOutside);
     return () => document.removeEventListener('mousedown', onOutside);
   }, []);
+
+  // Auto-resize composer textarea cleanly
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
+  }, [input]);
 
   const pushCanvasChange = useCallback(
     (next: StoreCanvasState) => {
@@ -541,10 +689,10 @@ export default function FeraSetuAIPage() {
       });
       setIsDirty(false);
       queryClient.invalidateQueries({ queryKey: ['website'] });
-      toast.success('Storefront draft saved');
+      toast.success('Draft saved');
       return true;
     } catch (err: any) {
-      toast.error(err?.response?.data?.error || 'Could not save draft. Please try again.');
+      toast.error(err?.response?.data?.error || 'Could not save draft');
       return false;
     } finally {
       setIsSaving(false);
@@ -561,7 +709,7 @@ export default function FeraSetuAIPage() {
       queryClient.invalidateQueries({ queryKey: ['website'] });
       toast.success('Storefront published live');
     } catch (err: any) {
-      toast.error(err?.response?.data?.error || 'Could not publish right now.');
+      toast.error(err?.response?.data?.error || 'Could not publish right now');
     } finally {
       setIsPublishing(false);
     }
@@ -584,22 +732,29 @@ export default function FeraSetuAIPage() {
     }
   };
 
-  // Optional TTS
-  const speakText = async (text: string, lang: string) => {
-    if (!text) return;
-    try {
-      const res = await api.post('/voice/text-to-speech', { text, language: lang });
-      const data = res.data as { audio: string | null };
-      if (data.audio) {
-        if (audioRef.current) audioRef.current.pause();
-        const audio = new Audio(`data:audio/wav;base64,${data.audio}`);
-        audioRef.current = audio;
-        audio.play().catch(() => {});
+  const speakText = useCallback(
+    async (text: string) => {
+      if (!text) return;
+      try {
+        const res = await api.post('/voice/text-to-speech', {
+          text,
+          language: language || 'en',
+        });
+        const data = res.data as { audio: string | null };
+        if (data.audio) {
+          if (audioRef.current) audioRef.current.pause();
+          const audio = new Audio(`data:audio/wav;base64,${data.audio}`);
+          audioRef.current = audio;
+          audio.play().catch(() => {});
+        }
+      } catch {
+        toast.error('Voice playback unavailable');
       }
-    } catch {}
-  };
+    },
+    [language]
+  );
 
-  // AI chat mutation — communicates solely with FeraSetu backend
+  // Exclusive backend chat endpoint — zero secret leaks
   const sendMutation = useMutation({
     mutationFn: async (payload: {
       message: string;
@@ -610,7 +765,7 @@ export default function FeraSetuAIPage() {
         const res = await api.post('/v1/ai/chat', {
           message: payload.message,
           language: lang,
-          conversationId: conversationIdRef.current,
+          conversationId,
           conversationHistory: payload.conversationHistory,
         });
         return res.data as {
@@ -623,7 +778,7 @@ export default function FeraSetuAIPage() {
         const res = await api.post('/ai/chat', {
           message: payload.message,
           language: lang,
-          conversationId: conversationIdRef.current,
+          conversationId,
         });
         return res.data as {
           content: string;
@@ -639,7 +794,7 @@ export default function FeraSetuAIPage() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith('image/')) {
-      toast.error('Please pick a PNG, JPG, or WEBP image.');
+      toast.error('Choose a PNG, JPG, or WEBP image');
       return;
     }
     const reader = new FileReader();
@@ -655,19 +810,21 @@ export default function FeraSetuAIPage() {
   };
 
   const sendMessage = useCallback(
-    (text: string) => {
+    (text: string, overrideMode?: ComposerMode) => {
       const trimmed = text.trim();
       if ((!trimmed && !selectedImage) || sendMutation.isPending) return;
 
+      const activeMode = overrideMode || mode;
       const messageContent =
         trimmed ||
-        'Review this uploaded product image, suggest a clear title and price, and show it inside my storefront Canvas.';
+        'Review this uploaded product photo, suggest a clear title and price, and show it inside my storefront Canvas.';
 
       const userMsg: Message = {
         id: `${Date.now()}-u`,
         role: 'user',
         content: messageContent,
-        timestamp: new Date(),
+        timestamp: new Date().toISOString(),
+        mode: activeMode,
         image: selectedImage?.previewUrl,
       };
 
@@ -676,11 +833,11 @@ export default function FeraSetuAIPage() {
       setInput('');
       clearSelectedImage();
 
-      // Immediate live Canvas patching when user asks to build/edit their storefront
+      // Immediate deterministic Canvas patch when user asks to build or edit storefront
       const patch = applyPromptPatchToStore(messageContent, canvasState);
       let patchSummary: CanvasPatchSummary | undefined;
 
-      if (patch.shouldOpenCanvas) {
+      if (patch.shouldOpenCanvas || (activeMode === 'storefront' && /\b(build|create|change|update|make|style|switch)\b/i.test(messageContent))) {
         setIsCanvasOpen(true);
         setMobilePane('canvas');
       }
@@ -693,7 +850,6 @@ export default function FeraSetuAIPage() {
       }
 
       const history = nextMessages
-        .filter((m) => m.id !== 'ferasetu-welcome')
         .slice(-10)
         .map((m) => ({ role: m.role, content: m.content }));
 
@@ -708,7 +864,7 @@ export default function FeraSetuAIPage() {
               id: `${Date.now()}-a`,
               role: 'assistant',
               content: data.content,
-              timestamp: new Date(),
+              timestamp: new Date().toISOString(),
               model: data.model || 'FeraSetu AI',
               canvasPatch: patchSummary,
               proposedActions: data.proposedActions,
@@ -726,11 +882,10 @@ export default function FeraSetuAIPage() {
                 .replace(/\*\*([^*]+)\*\*/g, '$1')
                 .replace(/#/g, '')
                 .trim();
-              speakText(clean, language || 'en');
+              speakText(clean);
             }
           },
           onError: (err: any) => {
-            // If we already updated the Canvas live, still confirm the local preview update honestly
             if (patchSummary) {
               setMessages((prev) => [
                 ...prev,
@@ -738,8 +893,8 @@ export default function FeraSetuAIPage() {
                   id: `${Date.now()}-local`,
                   role: 'assistant',
                   content:
-                    'I updated your live storefront Canvas preview. Click **Save** or **Publish** in the Canvas header when you are ready to push it live.',
-                  timestamp: new Date(),
+                    'Your live storefront Canvas has been updated. Review the preview beside this chat, then select **Save** or **Publish** when you are ready.',
+                  timestamp: new Date().toISOString(),
                   model: 'FeraSetu Canvas',
                   canvasPatch: patchSummary,
                 },
@@ -747,23 +902,17 @@ export default function FeraSetuAIPage() {
               return;
             }
             const status = err?.response?.status;
-            if (status === 402) {
-              toast.error('AI credits exhausted. Add credits to keep chatting.');
-            } else if (status === 429) {
-              toast.error('Please wait a moment before sending another message.');
-            } else if (status === 401) {
-              toast.error('Session expired. Please sign in again.');
-            } else {
-              toast.error('Could not reach FeraSetu AI. Please try again.');
-            }
+            if (status === 402) toast.error('AI credits exhausted. Add credits to continue.');
+            else if (status === 429) toast.error('Please wait a moment before sending again.');
+            else if (status === 401) toast.error('Session expired. Please sign in again.');
+            else toast.error('Could not reach FeraSetu AI. Please try again.');
           },
         }
       );
     },
-    [messages, selectedImage, sendMutation, canvasState, pushCanvasChange, autoPlay, language, updateUser]
+    [messages, selectedImage, sendMutation, mode, canvasState, pushCanvasChange, autoPlay, speakText, updateUser]
   );
 
-  // Handle ?q= param
   useEffect(() => {
     const q = searchParams.get('q');
     if (q && !hasInitializedQuery.current) {
@@ -773,10 +922,9 @@ export default function FeraSetuAIPage() {
   }, [searchParams, sendMessage]);
 
   const startVoice = () => {
-    const SR =
-      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SR) {
-      toast.error('Voice input is not supported in this browser.');
+      toast.error('Voice input is not supported in this browser');
       return;
     }
     const recognition = new SR();
@@ -792,7 +940,7 @@ export default function FeraSetuAIPage() {
     };
     recognition.onerror = () => {
       setIsListening(false);
-      toast.error('Voice input unavailable. Please type instead.');
+      toast.error('Voice input unavailable');
     };
     recognition.start();
   };
@@ -801,65 +949,203 @@ export default function FeraSetuAIPage() {
     const action = pendingApprovals.find((a) => a.id === actionId);
     setPendingApprovals((prev) => prev.filter((a) => a.id !== actionId));
     if (!action) return;
-    if (confirmed) {
-      if (action.toolName.includes('website')) {
-        handleOpenCanvas();
-        toast.success('Opened storefront in Live Canvas');
-      } else {
-        toast.success('Action confirmed');
-      }
+    if (confirmed && action.toolName.includes('website')) {
+      handleOpenCanvas();
+      toast.success('Opened storefront Canvas');
+    } else if (confirmed) {
+      toast.success('Action confirmed');
     } else {
-      toast('Action cancelled');
+      toast('Cancelled');
     }
   };
 
-  const handleResetChat = () => {
-    setMessages([WELCOME_MESSAGE]);
+  const handleNewChat = () => {
+    setMessages([]);
     setPendingApprovals([]);
-    conversationIdRef.current = crypto.randomUUID();
-    toast.success('New conversation started');
+    setInput('');
+    setConversationId(crypto.randomUUID());
+    setHistoryOpen(false);
+  };
+
+  const handleSelectThread = (thread: StoredThread) => {
+    setConversationId(thread.id);
+    setMessages(thread.messages);
+    setPendingApprovals([]);
+    setHistoryOpen(false);
+  };
+
+  const handleDeleteThread = (id: string) => {
+    setThreads((prev) => {
+      const next = prev.filter((t) => t.id !== id);
+      saveStoredThreads(next);
+      return next;
+    });
+    if (id === conversationId) handleNewChat();
   };
 
   const currentLang = SUPPORTED_LANGUAGES.find((l) => l.code === language);
   const credits = user?.ai_credits_balance ?? 20;
   const isLoading = sendMutation.isPending;
+  const canSend = Boolean(input.trim() || selectedImage) && !isLoading;
 
-  return (
-    <div id="ferasetu-ai-page" className="flex flex-col h-full min-h-0 w-full bg-white overflow-hidden">
-      {/* Studio Top Bar */}
-      <header className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 h-16 shrink-0 border-b border-[#E5EAF2] bg-white z-10">
-        <div className="flex items-center gap-3 min-w-0">
-          <FeroMascot size={32} showBadge={false} />
-          <div className="min-w-0">
-            <h1 className="font-display text-base font-bold text-[#091124] leading-tight truncate">
-              FeraSetu AI
-            </h1>
-            <p className="text-xs text-[#526077] truncate">
-              Chat &amp; build your live storefront on{' '}
-              <span className="font-mono text-[#0052FF]">ferasetu.store</span>
-            </p>
+  // Shared floating composer (Anthropic / Claude / Gemini / v0 geometry)
+  const composerBlock = (
+    <div className="w-full rounded-[22px] border border-[#DCE2EC] bg-white p-2.5 shadow-[0_2px_10px_rgba(9,17,36,0.04)] focus-within:border-[#0052FF]/60 focus-within:ring-2 focus-within:ring-[#0052FF]/10 transition-all">
+      {selectedImage && (
+        <div className="mb-2 flex items-center justify-between gap-2 rounded-xl border border-[#BFDBFE] bg-[#EFF5FF] px-3 py-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <img
+              src={selectedImage.previewUrl}
+              alt="Attached upload"
+              className="h-9 w-9 rounded-lg object-cover shrink-0"
+            />
+            <span className="truncate text-xs font-medium text-[#091124]">{selectedImage.name}</span>
           </div>
+          <button
+            type="button"
+            onClick={clearSelectedImage}
+            aria-label="Remove attached image"
+            className="rounded-lg p-1 text-[#526077] hover:bg-white hover:text-[#091124]"
+          >
+            <X size={14} strokeWidth={1.75} />
+          </button>
         </div>
+      )}
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          {/* Open / Show Canvas Toggle */}
-          {!isCanvasOpen && (
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={handleOpenCanvas}
-              className="h-9 rounded-xl px-3"
-            >
-              <PanelRightOpen size={14} strokeWidth={2} />
-              <span>Open Canvas</span>
-            </Button>
-          )}
+      <textarea
+        ref={textareaRef}
+        rows={isEmptyState ? 2 : 1}
+        value={input}
+        onChange={(e) => setInput(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendMessage(input);
+          }
+        }}
+        disabled={isLoading}
+        placeholder={activeModeMeta.placeholder}
+        className="w-full resize-none bg-transparent px-2.5 py-1.5 text-[15px] leading-relaxed text-[#091124] placeholder:text-[#64748B] focus:outline-none min-h-[44px] max-h-[160px]"
+      />
+
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-2 px-1 pt-2 border-t border-[#F1F5F9]">
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={isLoading}
+            aria-label="Attach image"
+            title="Attach product image"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#526077] hover:bg-[#F1F5F9] hover:text-[#091124] transition-colors"
+          >
+            <Plus size={16} strokeWidth={1.75} />
+          </button>
 
           <button
             type="button"
+            onClick={startVoice}
+            disabled={isLoading}
+            aria-label="Voice input"
+            title="Voice input"
+            className={`inline-flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
+              isListening
+                ? 'bg-[#DC2626] text-white'
+                : 'text-[#526077] hover:bg-[#F1F5F9] hover:text-[#091124]'
+            }`}
+          >
+            <Mic size={15} strokeWidth={1.75} />
+          </button>
+
+          <span className="mx-1 h-4 w-px bg-[#E5EAF2]" aria-hidden="true" />
+
+          {/* Quiet Composer Mode Switcher (Storefront / Operations / Copy) */}
+          <div role="tablist" aria-label="Assistant mode" className="flex items-center gap-0.5">
+            {MODES.map((m) => {
+              const active = mode === m.id;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setMode(m.id)}
+                  className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors ${
+                    active
+                      ? 'bg-[#EFF5FF] text-[#0052FF]'
+                      : 'text-[#526077] hover:bg-[#F1F5F9] hover:text-[#091124]'
+                  }`}
+                >
+                  {m.icon}
+                  <span className="hidden sm:inline">{m.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <button
+          type="button"
+          aria-label="Send message"
+          disabled={!canSend}
+          onClick={() => sendMessage(input)}
+          className={`inline-flex h-9 w-9 items-center justify-center rounded-xl transition-all ${
+            canSend
+              ? 'bg-[#0052FF] text-white hover:bg-[#0042D6] active:scale-95 cursor-pointer'
+              : 'bg-[#F1F5F9] text-[#94A3B8] cursor-not-allowed'
+          }`}
+        >
+          {isLoading ? <Loader2 size={15} className="animate-spin" /> : <ArrowUp size={16} strokeWidth={2.2} />}
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div id="ferasetu-ai-page" className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-white">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={handleImageSelect}
+      />
+
+      {/* Quiet Studio Top Chrome (56px, single hairline border) */}
+      <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-[#E5EAF2] bg-white px-4 z-20">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <button
+            type="button"
+            onClick={() => setHistoryOpen((prev) => !prev)}
+            aria-label="Conversation history"
+            title="Recent conversations"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#526077] hover:bg-[#F1F5F9] hover:text-[#091124] transition-colors"
+          >
+            <History size={16} strokeWidth={1.75} />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleNewChat}
+            aria-label="New chat"
+            title="New chat"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#526077] hover:bg-[#F1F5F9] hover:text-[#091124] transition-colors"
+          >
+            <SquarePen size={16} strokeWidth={1.75} />
+          </button>
+
+          <span className="mx-1 h-4 w-px bg-[#E5EAF2]" aria-hidden="true" />
+
+          <span className="font-display text-[15px] font-semibold text-[#091124] truncate">
+            FeraSetu AI
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
             onClick={() => navigate('/ai-credits')}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#E5EAF2] bg-[#F7F9FC] px-3 text-xs font-semibold text-[#091124] hover:bg-[#EFF3F8] tabular-nums"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-[#334155] hover:bg-[#F1F5F9] tabular-nums"
+            title="AI credits"
           >
             <Coins size={14} className="text-[#EA580C]" strokeWidth={1.75} />
             <span>{credits}</span>
@@ -868,26 +1154,23 @@ export default function FeraSetuAIPage() {
           <button
             type="button"
             onClick={() => setAutoPlay((prev) => !prev)}
-            aria-label={autoPlay ? 'Mute voice replies' : 'Enable voice replies'}
-            className={`hidden sm:inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors ${
-              autoPlay
-                ? 'border-[#BFDBFE] bg-[#EFF5FF] text-[#0052FF]'
-                : 'border-[#E5EAF2] bg-white text-[#526077] hover:bg-[#F7F9FC]'
+            aria-label={autoPlay ? 'Mute auto voice replies' : 'Enable auto voice replies'}
+            className={`hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
+              autoPlay ? 'bg-[#EFF5FF] text-[#0052FF]' : 'text-[#526077] hover:bg-[#F1F5F9]'
             }`}
           >
-            {autoPlay ? <Mic size={14} /> : <MicOff size={14} />}
-            <span className="hidden md:inline">{autoPlay ? 'Voice On' : 'Voice Off'}</span>
+            {autoPlay ? <Mic size={14} strokeWidth={1.75} /> : <MicOff size={14} strokeWidth={1.75} />}
           </button>
 
           <div className="relative hidden sm:block" ref={langDropdownRef}>
             <button
               type="button"
               onClick={() => setLangOpen((prev) => !prev)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#E5EAF2] bg-white px-2.5 text-xs font-semibold text-[#334155] hover:bg-[#F7F9FC]"
+              className="inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-medium text-[#334155] hover:bg-[#F1F5F9]"
             >
-              <Globe size={14} className="text-[#0052FF]" strokeWidth={1.75} />
+              <Globe size={13} strokeWidth={1.75} />
               <span className="hidden md:inline">{currentLang?.nativeName || 'English'}</span>
-              <ChevronDown size={12} className="text-[#64748B]" />
+              <ChevronDown size={12} />
             </button>
             {langOpen && (
               <div className="absolute right-0 top-full mt-1.5 w-44 rounded-xl border border-[#E5EAF2] bg-white py-1.5 shadow-ambient-lg z-50">
@@ -899,7 +1182,7 @@ export default function FeraSetuAIPage() {
                       setLanguage(lang.code);
                       setLangOpen(false);
                     }}
-                    className={`flex w-full items-center justify-between px-3 py-2 text-xs font-semibold ${
+                    className={`flex w-full items-center justify-between px-3 py-2 text-xs font-medium ${
                       language === lang.code
                         ? 'bg-[#EFF5FF] text-[#0052FF]'
                         : 'text-[#334155] hover:bg-[#F7F9FC]'
@@ -915,21 +1198,104 @@ export default function FeraSetuAIPage() {
 
           <button
             type="button"
-            onClick={handleResetChat}
-            aria-label="New conversation"
-            title="New conversation"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5EAF2] bg-white text-[#526077] hover:bg-[#F7F9FC] hover:text-[#091124]"
+            onClick={isCanvasOpen ? handleCloseCanvas : handleOpenCanvas}
+            className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors ${
+              isCanvasOpen
+                ? 'border-[#BFDBFE] bg-[#EFF5FF] text-[#0052FF]'
+                : 'border-[#E5EAF2] bg-white text-[#091124] hover:bg-[#F7F9FC]'
+            }`}
           >
-            <RotateCcw size={14} strokeWidth={1.75} />
+            {isCanvasOpen ? (
+              <>
+                <PanelRightClose size={14} strokeWidth={1.75} />
+                <span className="hidden sm:inline">Hide Canvas</span>
+              </>
+            ) : (
+              <>
+                <PanelRightOpen size={14} strokeWidth={1.75} />
+                <span className="hidden sm:inline">Canvas</span>
+              </>
+            )}
           </button>
         </div>
       </header>
+
+      {/* Slide-over Conversation History Drawer (Perplexity / Claude rail) */}
+      {historyOpen && (
+        <>
+          <div
+            className="fixed inset-0 z-30 bg-[#091124]/25"
+            onClick={() => setHistoryOpen(false)}
+            aria-hidden="true"
+          />
+          <aside
+            aria-label="Conversation history"
+            className="absolute inset-y-14 left-0 z-40 flex w-72 flex-col border-r border-[#E5EAF2] bg-white shadow-ambient-lg"
+          >
+            <div className="flex items-center justify-between border-b border-[#E5EAF2] px-4 py-3">
+              <span className="text-sm font-semibold text-[#091124]">Recent chats</span>
+              <button
+                type="button"
+                onClick={() => setHistoryOpen(false)}
+                aria-label="Close history"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#526077] hover:bg-[#F1F5F9]"
+              >
+                <X size={15} strokeWidth={1.75} />
+              </button>
+            </div>
+            <div className="p-2.5 border-b border-[#F1F5F9]">
+              <button
+                type="button"
+                onClick={handleNewChat}
+                className="flex h-9 w-full items-center gap-2 rounded-lg border border-[#E5EAF2] bg-[#F7F9FC] px-3 text-xs font-medium text-[#091124] hover:bg-[#EFF3F8]"
+              >
+                <Plus size={14} strokeWidth={1.75} />
+                <span>New conversation</span>
+              </button>
+            </div>
+            <div className="flex-1 min-h-0 overflow-y-auto p-2 space-y-1">
+              {threads.length === 0 ? (
+                <p className="px-3 py-6 text-center text-xs text-[#64748B]">
+                  Conversations appear here after your first message.
+                </p>
+              ) : (
+                threads.map((thread) => (
+                  <div
+                    key={thread.id}
+                    className={`group flex items-center justify-between gap-1 rounded-lg px-2.5 py-2 text-xs transition-colors ${
+                      thread.id === conversationId
+                        ? 'bg-[#EFF5FF] text-[#0052FF]'
+                        : 'text-[#334155] hover:bg-[#F7F9FC]'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => handleSelectThread(thread)}
+                      className="flex-1 min-w-0 truncate text-left font-medium"
+                    >
+                      {thread.title}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteThread(thread.id)}
+                      aria-label="Delete conversation"
+                      className="opacity-0 group-hover:opacity-100 rounded p-1 text-[#64748B] hover:text-[#DC2626] transition-opacity"
+                    >
+                      <Trash2 size={12} strokeWidth={1.75} />
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          </aside>
+        </>
+      )}
 
       {/* Mobile Chat / Canvas Switcher */}
       {isCanvasOpen && (
         <div
           role="tablist"
-          aria-label="Studio view"
+          aria-label="Studio pane"
           className="flex lg:hidden shrink-0 border-b border-[#E5EAF2] bg-white px-4"
         >
           <button
@@ -937,7 +1303,7 @@ export default function FeraSetuAIPage() {
             role="tab"
             aria-selected={mobilePane === 'chat'}
             onClick={() => setMobilePane('chat')}
-            className={`flex-1 min-h-[44px] text-sm font-semibold border-b-2 transition-colors ${
+            className={`flex-1 min-h-[44px] border-b-2 text-sm font-semibold transition-colors ${
               mobilePane === 'chat'
                 ? 'border-[#0052FF] text-[#0052FF]'
                 : 'border-transparent text-[#526077]'
@@ -950,204 +1316,113 @@ export default function FeraSetuAIPage() {
             role="tab"
             aria-selected={mobilePane === 'canvas'}
             onClick={() => setMobilePane('canvas')}
-            className={`flex-1 min-h-[44px] text-sm font-semibold border-b-2 transition-colors ${
+            className={`flex-1 min-h-[44px] border-b-2 text-sm font-semibold transition-colors ${
               mobilePane === 'canvas'
                 ? 'border-[#0052FF] text-[#0052FF]'
                 : 'border-transparent text-[#526077]'
             }`}
           >
-            Live Canvas
+            Canvas
           </button>
         </div>
       )}
 
-      {/* Split-Pane Studio Body */}
+      {/* Main Split-Pane Studio */}
       <div className="flex flex-1 min-h-0 overflow-hidden">
-        {/* Left: Chat Pane */}
+        {/* Chat Column */}
         <div
           className={`${
             isCanvasOpen
               ? isCanvasExpanded
                 ? 'hidden'
                 : mobilePane === 'canvas'
-                ? 'hidden lg:flex lg:w-[430px] xl:w-[470px] shrink-0'
-                : 'flex flex-1 lg:flex-none lg:w-[430px] xl:w-[470px] shrink-0'
+                ? 'hidden lg:flex lg:w-[440px] xl:w-[480px] shrink-0'
+                : 'flex flex-1 lg:flex-none lg:w-[440px] xl:w-[480px] shrink-0'
               : 'flex flex-1'
-          } flex-col min-w-0 h-full min-h-0 bg-[#F7F9FC]`}
+          } flex-col min-w-0 h-full min-h-0 bg-[#FAFBFD]`}
         >
-          {/* Thread */}
-          <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-6">
-            <div className={`${isCanvasOpen ? 'w-full' : 'max-w-3xl mx-auto'} space-y-5`}>
-              {messages.map((msg) => (
-                <ChatBubble
-                  key={msg.id}
-                  message={msg}
-                  onOpenCanvas={handleOpenCanvas}
-                  onUndo={handleUndoCanvas}
-                  canUndo={canvasHistory.length > 0}
-                />
-              ))}
-
-              {pendingApprovals.map((action) => (
-                <ApprovalCard
-                  key={action.id}
-                  action={action}
-                  onConfirm={() => handleApproval(action.id, true)}
-                  onReject={() => handleApproval(action.id, false)}
-                />
-              ))}
-
-              {isLoading && (
-                <div className="flex gap-3 items-start">
-                  <div className="h-8 w-8 rounded-xl shrink-0 flex items-center justify-center bg-[#EFF5FF] text-[#0052FF] border border-[#BFDBFE]">
-                    <Loader2 size={15} className="animate-spin" />
-                  </div>
-                  <div className="rounded-2xl rounded-tl-sm border border-[#E5EAF2] bg-white px-4 py-3 text-xs font-semibold text-[#334155]">
-                    Working on your request...
-                  </div>
+          {isEmptyState ? (
+            /* Centered Unhurried Opening (Claude × Gemini × v0) */
+            <div className="flex flex-1 min-h-0 flex-col items-center justify-center overflow-y-auto px-5 py-10">
+              <div className={`w-full ${isCanvasOpen ? 'max-w-md' : 'max-w-2xl'} space-y-6`}>
+                <div className="space-y-2 text-center">
+                  <h1 className="font-display text-balance text-2xl sm:text-4xl font-semibold tracking-[-0.03em] text-[#091124]">
+                    What should we build today?
+                  </h1>
+                  <p className="text-sm text-[#526077]">
+                    Working on{' '}
+                    <span className="font-mono text-[13px] text-[#0052FF]">{storeHost}</span> ·
+                    0% platform commission
+                  </p>
                 </div>
-              )}
 
-              {/* Starter Grid before first user turn */}
-              {messages.length <= 1 && (
-                <div className={`grid gap-3 pt-2 ${isCanvasOpen ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'}`}>
-                  {STARTER_CARDS.map((card) => (
+                {composerBlock}
+
+                {/* Quiet Single-Line Starter Pills (Anthropic restraint) */}
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  {QUICK_PROMPTS.map((item) => (
                     <button
-                      key={card.title}
+                      key={item.label}
                       type="button"
-                      onClick={() => sendMessage(card.prompt)}
                       disabled={isLoading}
-                      className="text-left rounded-2xl border border-[#E5EAF2] bg-white p-4 hover:border-[#0052FF]/45 hover:shadow-ambient transition-all space-y-2 disabled:opacity-50"
+                      onClick={() => {
+                        setMode(item.mode);
+                        sendMessage(item.prompt, item.mode);
+                      }}
+                      className="inline-flex h-9 items-center gap-2 rounded-full border border-[#E5EAF2] bg-white px-3.5 text-xs font-medium text-[#334155] hover:border-[#BFDBFE] hover:bg-[#EFF5FF] hover:text-[#0052FF] transition-colors disabled:opacity-50"
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="flex items-center gap-2 text-sm font-semibold text-[#091124]">
-                          {card.icon}
-                          <span>{card.title}</span>
-                        </span>
-                        <ArrowRight size={14} className="text-[#64748B] shrink-0" />
-                      </div>
-                      <p className="text-xs text-[#526077] leading-relaxed">{card.desc}</p>
+                      <span className="text-[#64748B]">{item.icon}</span>
+                      <span>{item.label}</span>
                     </button>
                   ))}
                 </div>
-              )}
-
-              <div ref={messagesEndRef} />
-            </div>
-          </div>
-
-          {/* Prompt Composer */}
-          <div className="shrink-0 border-t border-[#E5EAF2] bg-white px-4 sm:px-5 py-3">
-            <div className={`${isCanvasOpen ? 'w-full' : 'max-w-3xl mx-auto'} space-y-2.5`}>
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                {QUICK_CHIPS.map((chip) => (
-                  <button
-                    key={chip.label}
-                    type="button"
-                    disabled={isLoading}
-                    onClick={() => sendMessage(chip.msg)}
-                    className="whitespace-nowrap inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-[#E5EAF2] bg-[#F7F9FC] px-3 text-xs font-medium text-[#334155] hover:border-[#BFDBFE] hover:bg-[#EFF5FF] hover:text-[#0052FF] transition-colors disabled:opacity-50"
-                  >
-                    {chip.icon}
-                    <span>{chip.label}</span>
-                  </button>
-                ))}
               </div>
+            </div>
+          ) : (
+            /* Active Editorial Conversation + Docked Composer */
+            <>
+              <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-7">
+                <div className={`${isCanvasOpen ? 'w-full' : 'mx-auto max-w-3xl'} space-y-7`}>
+                  {messages.map((msg) => (
+                    <MessageTurn
+                      key={msg.id}
+                      message={msg}
+                      onOpenCanvas={handleOpenCanvas}
+                      onUndo={handleUndoCanvas}
+                      onSpeak={speakText}
+                      canUndo={canvasHistory.length > 0}
+                    />
+                  ))}
 
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={handleImageSelect}
-              />
+                  {pendingApprovals.map((action) => (
+                    <ApprovalBanner
+                      key={action.id}
+                      action={action}
+                      onConfirm={() => handleApproval(action.id, true)}
+                      onReject={() => handleApproval(action.id, false)}
+                    />
+                  ))}
 
-              <div className="rounded-2xl border border-[#D5DCE8] bg-white p-2.5 focus-within:border-[#0052FF] focus-within:ring-2 focus-within:ring-[#0052FF]/15 transition-all">
-                {selectedImage && (
-                  <div className="mb-2 flex items-center justify-between gap-2 rounded-xl border border-[#BFDBFE] bg-[#EFF5FF] px-2.5 py-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <img
-                        src={selectedImage.previewUrl}
-                        alt="Attached upload"
-                        className="h-9 w-9 rounded-lg object-cover shrink-0"
-                      />
-                      <span className="truncate text-xs font-semibold text-[#091124]">
-                        {selectedImage.name}
-                      </span>
+                  {isLoading && (
+                    <div className="flex items-center gap-2.5 text-sm text-[#526077]">
+                      <Loader2 size={15} className="animate-spin text-[#0052FF]" />
+                      <span>Thinking</span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={clearSelectedImage}
-                      aria-label="Remove attached image"
-                      className="p-1 text-[#526077] hover:text-[#091124]"
-                    >
-                      <X size={14} />
-                    </button>
-                  </div>
-                )}
-
-                <textarea
-                  ref={textareaRef}
-                  rows={2}
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                      e.preventDefault();
-                      sendMessage(input);
-                    }
-                  }}
-                  disabled={isLoading}
-                  placeholder="Describe your store, change colors/headlines, or ask about orders..."
-                  className="w-full resize-none bg-transparent px-1 py-0.5 text-sm text-[#091124] placeholder:text-[#64748B] focus:outline-none min-h-[42px] max-h-[120px]"
-                />
-
-                <div className="mt-1.5 flex items-center justify-between gap-2 pt-2 border-t border-[#F1F5F9]">
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      disabled={isLoading}
-                      aria-label="Attach product image"
-                      className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#E5EAF2] bg-[#F7F9FC] px-2.5 text-xs font-semibold text-[#334155] hover:bg-[#EFF3F8]"
-                    >
-                      <Plus size={14} strokeWidth={2} />
-                      <span className="hidden sm:inline">Image</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={startVoice}
-                      disabled={isLoading}
-                      aria-label="Voice input"
-                      className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition-colors ${
-                        isListening
-                          ? 'border-[#DC2626] bg-[#DC2626] text-white'
-                          : 'border-[#E5EAF2] bg-[#F7F9FC] text-[#334155] hover:bg-[#EFF3F8]'
-                      }`}
-                    >
-                      <Mic size={14} strokeWidth={1.75} />
-                      <span className="hidden sm:inline">{isListening ? 'Listening' : 'Voice'}</span>
-                    </button>
-                  </div>
-
-                  <Button
-                    type="button"
-                    variant="default"
-                    size="sm"
-                    disabled={(!input.trim() && !selectedImage) || isLoading}
-                    onClick={() => sendMessage(input)}
-                    className="h-9 rounded-xl px-4"
-                  >
-                    <span>Send</span>
-                    <Send size={13} strokeWidth={2} />
-                  </Button>
+                  )}
+                  <div ref={messagesEndRef} />
                 </div>
               </div>
-            </div>
-          </div>
+
+              <div className="shrink-0 bg-[#FAFBFD] px-4 sm:px-6 pb-4 pt-2">
+                <div className={isCanvasOpen ? 'w-full' : 'mx-auto max-w-3xl'}>
+                  {composerBlock}
+                </div>
+              </div>
+            </>
+          )}
         </div>
 
-        {/* Right: Live Interactive Storefront Canvas */}
+        {/* Right Pane: Live Storefront Canvas (v0 artifact surface) */}
         {isCanvasOpen && (
           <div
             className={`${

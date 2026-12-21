@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Bot, Download, Send } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../services/api';
+import { Button } from '../components/ui/button';
 import { getPlanBadge } from '../config/beta';
 
 interface SurveyQuestion {
@@ -52,7 +53,7 @@ export default function SurveyFeedbackPage() {
       try {
         const [questionRes, historyRes] = await Promise.all([
           api.get<{ questions: SurveyQuestion[] }>('/survey/questions'),
-          api.get<{ submissions: SurveySubmission[] }>('/survey/submissions')
+          api.get<{ submissions: SurveySubmission[] }>('/survey/submissions'),
         ]);
         setQuestions(questionRes.data.questions || []);
         setHistory(historyRes.data.submissions || []);
@@ -85,6 +86,7 @@ export default function SurveyFeedbackPage() {
         .map(([questionId, answer]) => ({ questionId, answer })),
     [answers]
   );
+
   const starterBadge = getPlanBadge('basic') || 'Free (Beta)';
 
   const sendAssistantMessage = async (event: FormEvent) => {
@@ -106,16 +108,14 @@ export default function SurveyFeedbackPage() {
         summary?: SurveySummary;
       }>('/survey/assistant', {
         answers: Object.entries(nextAnswers).map(([questionId, answer]) => ({ questionId, answer })),
-        latestMessage: text
+        latestMessage: text,
       });
 
       setAiMessages((prev) => [...prev, { role: 'assistant', text: res.data.reply }]);
       setActiveQuestionId(res.data.done ? null : res.data.nextQuestion?.id || null);
-      if (res.data.summary) {
-        setAssistantSummary(res.data.summary);
-      }
+      if (res.data.summary) setAssistantSummary(res.data.summary);
     } catch {
-      toast.error('Assistant is unavailable. You can still submit the form below.');
+      toast.error('Assistant unavailable. You can still submit the form.');
     } finally {
       setAiLoading(false);
     }
@@ -128,7 +128,7 @@ export default function SurveyFeedbackPage() {
       return;
     }
     if (feedback.trim().length < 5) {
-      toast.error('Please share at least a short feedback note.');
+      toast.error('Please share a short feedback note.');
       return;
     }
 
@@ -138,16 +138,16 @@ export default function SurveyFeedbackPage() {
         answers: answerList,
         feedback: feedback.trim(),
         contact: contact.trim(),
-        summary: assistantSummary
+        summary: assistantSummary,
       });
-      toast.success('Thanks! Your feedback has been submitted.');
+      toast.success('Feedback submitted');
       setFeedback('');
       setContact('');
 
       const updated = await api.get<{ submissions: SurveySubmission[] }>('/survey/submissions');
       setHistory(updated.data.submissions || []);
     } catch {
-      toast.error('Failed to submit feedback. Please try again.');
+      toast.error('Failed to submit feedback');
     } finally {
       setSubmitting(false);
     }
@@ -164,129 +164,161 @@ export default function SurveyFeedbackPage() {
       link.click();
       URL.revokeObjectURL(url);
     } catch {
-      toast.error('Could not export submissions right now.');
+      toast.error('Could not export submissions');
     }
   };
 
   return (
-    <div style={{ maxWidth: 1100, margin: '0 auto', display: 'grid', gap: 24 }}>
-      <div style={{ padding: 24, borderRadius: 20, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }}>
-        <h1 style={{ margin: 0, color: '#fff', fontSize: 28 }}>Survey & Feedback</h1>
-        <p style={{ color: 'rgba(255,255,255,0.6)', marginTop: 8 }}>
-        Help us improve FeraSetu while the ₹299 Starter plan is {starterBadge}.
+    <div className="mx-auto max-w-6xl space-y-6">
+      <div className="border-b border-[#E5EAF2] pb-5">
+        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-[#091124]">
+          Survey &amp; Feedback
+        </h1>
+        <p className="mt-1 text-sm text-[#526077]">
+          Share what would make FeraSetu more useful for your shop while the Starter plan is{' '}
+          <span className="font-semibold text-[#0052FF]">{starterBadge}</span>.
         </p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: 20 }}>
-        <form onSubmit={handleSubmit} style={{ padding: 20, borderRadius: 16, background: '#fff', border: '1px solid #e2e8f0' }}>
-          <h2 style={{ marginTop: 0 }}>Structured Survey</h2>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <form
+          onSubmit={handleSubmit}
+          className="lg:col-span-7 space-y-5 rounded-2xl border border-[#E5EAF2] bg-white p-6"
+        >
+          <h2 className="font-display text-lg font-semibold text-[#091124]">Structured survey</h2>
+
           {questions.map((question, index) => (
-            <div key={question.id} style={{ marginBottom: 14 }}>
-              <label style={{ display: 'block', fontWeight: 700, marginBottom: 6 }}>
+            <div key={question.id}>
+              <label
+                htmlFor={`survey-q-${question.id}`}
+                className="mb-1.5 block text-sm font-medium text-[#091124]"
+              >
                 {index + 1}. {question.question}
               </label>
               <input
+                id={`survey-q-${question.id}`}
                 value={answers[question.id] || ''}
                 onChange={(e) => setAnswers((prev) => ({ ...prev, [question.id]: e.target.value }))}
                 placeholder="Type your answer"
-                style={{ width: '100%', padding: '10px 12px', border: '1px solid #cbd5e1', borderRadius: 10 }}
+                className="h-11 w-full rounded-xl border border-[#D5DCE8] bg-white px-3.5 text-sm text-[#091124] placeholder:text-[#64748B] focus:border-[#0052FF] focus:outline-none focus:ring-2 focus:ring-[#0052FF]/15"
               />
             </div>
           ))}
 
-          <div style={{ marginBottom: 14 }}>
-            <label style={{ display: 'block', fontWeight: 700, marginBottom: 6 }}>Free-text feedback</label>
+          <div>
+            <label htmlFor="survey-feedback" className="mb-1.5 block text-sm font-medium text-[#091124]">
+              General feedback
+            </label>
             <textarea
+              id="survey-feedback"
               value={feedback}
               onChange={(e) => setFeedback(e.target.value)}
               rows={4}
-              placeholder="What should we improve first?"
-              style={{ width: '100%', padding: '10px 12px', border: '1px solid #cbd5e1', borderRadius: 10, resize: 'vertical' }}
+              placeholder="What should we fix or improve first?"
+              className="w-full resize-y rounded-xl border border-[#D5DCE8] bg-white px-3.5 py-2.5 text-sm text-[#091124] placeholder:text-[#64748B] focus:border-[#0052FF] focus:outline-none focus:ring-2 focus:ring-[#0052FF]/15"
             />
           </div>
 
-          <div style={{ marginBottom: 14 }}>
-            <label style={{ display: 'block', fontWeight: 700, marginBottom: 6 }}>Optional contact (email/phone)</label>
+          <div>
+            <label htmlFor="survey-contact" className="mb-1.5 block text-sm font-medium text-[#091124]">
+              Contact email or phone (optional)
+            </label>
             <input
+              id="survey-contact"
               value={contact}
               onChange={(e) => setContact(e.target.value)}
-              placeholder="example@shop.com or +91..."
-              style={{ width: '100%', padding: '10px 12px', border: '1px solid #cbd5e1', borderRadius: 10 }}
+              placeholder="you@example.com"
+              className="h-11 w-full rounded-xl border border-[#D5DCE8] bg-white px-3.5 text-sm text-[#091124] placeholder:text-[#64748B] focus:border-[#0052FF] focus:outline-none focus:ring-2 focus:ring-[#0052FF]/15"
             />
           </div>
 
-          <button
-            type="submit"
-            disabled={submitting}
-            style={{ border: 0, borderRadius: 10, background: '#0f172a', color: '#fff', padding: '11px 16px', fontWeight: 700, cursor: 'pointer' }}
-          >
-            {submitting ? 'Submitting...' : 'Submit Feedback'}
-          </button>
+          <Button type="submit" disabled={submitting} size="lg">
+            <span>{submitting ? 'Submitting' : 'Submit feedback'}</span>
+          </Button>
         </form>
 
-        <div style={{ padding: 20, borderRadius: 16, background: '#fff', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column' }}>
-          <h2 style={{ marginTop: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Bot size={18} /> FeraSetu AI
-          </h2>
+        <div className="lg:col-span-5 flex flex-col rounded-2xl border border-[#E5EAF2] bg-white p-6">
+          <div className="mb-4 flex items-center gap-2">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EFF5FF] text-[#0052FF]">
+              <Bot size={16} strokeWidth={1.75} />
+            </span>
+            <h2 className="font-display text-lg font-semibold text-[#091124]">Guided Q&amp;A</h2>
+          </div>
+
           <div
             role="log"
-            aria-label="FeraSetu AI conversation"
-            style={{ flex: 1, overflowY: 'auto', border: '1px solid #e2e8f0', borderRadius: 10, padding: 10, background: '#f8fafc', marginBottom: 10 }}
+            aria-label="FeraSetu AI survey conversation"
+            className="mb-4 flex-1 min-h-[260px] max-h-[420px] overflow-y-auto rounded-xl border border-[#E5EAF2] bg-[#F7F9FC] p-3.5 space-y-2.5"
           >
             {aiMessages.map((message, i) => (
-              <div key={`${message.role}-${i}`} style={{ marginBottom: 8, textAlign: message.role === 'user' ? 'right' : 'left' }}>
-                <span style={{ display: 'inline-block', padding: '8px 10px', borderRadius: 10, background: message.role === 'user' ? '#dbeafe' : '#e2e8f0' }}>
+              <div
+                key={`${message.role}-${i}`}
+                className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+              >
+                <span
+                  className={`inline-block max-w-[85%] rounded-xl px-3 py-2 text-sm leading-relaxed ${
+                    message.role === 'user'
+                      ? 'bg-[#0052FF] text-white'
+                      : 'border border-[#E5EAF2] bg-white text-[#334155]'
+                  }`}
+                >
                   {message.text}
                 </span>
               </div>
             ))}
           </div>
-          <form onSubmit={sendAssistantMessage} style={{ display: 'flex', gap: 8 }}>
+
+          <form onSubmit={sendAssistantMessage} className="flex gap-2">
             <input
               value={aiInput}
               onChange={(e) => setAiInput(e.target.value)}
               disabled={!activeQuestionId || aiLoading}
-              placeholder={activeQuestionId ? 'Type your answer for current question' : 'Assistant completed'}
-              style={{ flex: 1, padding: '10px 12px', border: '1px solid #cbd5e1', borderRadius: 10 }}
+              placeholder={activeQuestionId ? 'Type your answer' : 'Completed'}
+              className="h-11 flex-1 rounded-xl border border-[#D5DCE8] bg-white px-3 text-sm text-[#091124] placeholder:text-[#64748B] focus:border-[#0052FF] focus:outline-none disabled:bg-[#F7F9FC]"
             />
-            <button
+            <Button
               type="submit"
               aria-label="Send answer"
-              title="Send answer"
               disabled={!activeQuestionId || aiLoading}
-              style={{ border: 0, borderRadius: 10, background: '#0f172a', color: '#fff', width: 40, display: 'grid', placeItems: 'center', cursor: 'pointer' }}
+              size="icon"
+              className="h-11 w-11"
             >
-              <Send size={14} />
-            </button>
+              <Send size={15} strokeWidth={2} />
+            </Button>
           </form>
+
           {assistantSummary && (
-            <div style={{ marginTop: 12, fontSize: 13, color: '#334155', background: '#f8fafc', borderRadius: 10, padding: 10 }}>
-              <b>Assistant Summary:</b>
-              <div>Pain points: {assistantSummary.pain_points.join(', ')}</div>
-              <div>Feature requests: {assistantSummary.feature_requests.join(', ')}</div>
-              <div>Urgency: {assistantSummary.urgency}</div>
-              <div>Willingness to pay: {assistantSummary.willingness_to_pay}</div>
+            <div className="mt-4 rounded-xl border border-[#E5EAF2] bg-[#F7F9FC] p-3.5 text-xs text-[#334155] space-y-1">
+              <p className="font-semibold text-[#091124]">Summary</p>
+              <p>Pain points: {assistantSummary.pain_points.join(', ')}</p>
+              <p>Requests: {assistantSummary.feature_requests.join(', ')}</p>
+              <p>Urgency: {assistantSummary.urgency}</p>
+              <p>Willingness to pay: {assistantSummary.willingness_to_pay}</p>
             </div>
           )}
         </div>
       </div>
 
-      <div style={{ padding: 20, borderRadius: 16, background: '#fff', border: '1px solid #e2e8f0' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center' }}>
-          <h3 style={{ margin: 0 }}>Your recent submissions</h3>
-          <button onClick={exportSubmissions} style={{ border: '1px solid #cbd5e1', borderRadius: 10, padding: '8px 10px', background: '#fff', display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
-            <Download size={14} /> Export CSV
-          </button>
+      <div className="rounded-2xl border border-[#E5EAF2] bg-white p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-display text-base font-semibold text-[#091124]">Recent submissions</h2>
+          <Button type="button" variant="outline" size="sm" onClick={exportSubmissions}>
+            <Download size={14} strokeWidth={1.75} />
+            <span>Export CSV</span>
+          </Button>
         </div>
+
         {history.length === 0 ? (
-          <p style={{ color: '#64748b' }}>No submissions yet.</p>
+          <p className="mt-4 text-sm text-[#526077]">No submissions yet.</p>
         ) : (
-          <div style={{ marginTop: 12, display: 'grid', gap: 10 }}>
+          <div className="mt-4 divide-y divide-[#E5EAF2] border-t border-[#E5EAF2]">
             {history.map((item) => (
-              <div key={item.id} style={{ border: '1px solid #e2e8f0', borderRadius: 10, padding: 10 }}>
-                <div style={{ fontSize: 12, color: '#64748b' }}>{new Date(item.created_at).toLocaleString('en-IN')}</div>
-                <div style={{ marginTop: 4 }}>{item.feedback}</div>
-                {item.contact ? <div style={{ marginTop: 4, color: '#334155' }}>Contact: {item.contact}</div> : null}
+              <div key={item.id} className="py-3.5 space-y-1">
+                <p className="text-xs text-[#526077] tabular-nums">
+                  {new Date(item.created_at).toLocaleString('en-IN')}
+                </p>
+                <p className="text-sm text-[#091124]">{item.feedback}</p>
+                {item.contact && <p className="text-xs text-[#526077]">Contact: {item.contact}</p>}
               </div>
             ))}
           </div>

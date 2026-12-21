@@ -292,7 +292,7 @@ function FlagsTab({ flags, onToggle, onCreateFlag, loading }: any) {
                   className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold outline-none focus:border-orange-500 focus:bg-white transition-all uppercase"
                   required
                 />
-                <p className="text-[10px] text-slate-400 mt-1">Unique uppercase identifier used in code</p>
+                <p className="text-[11px] text-slate-400 mt-1">Unique uppercase identifier used in code</p>
               </div>
 
               <div>
@@ -311,7 +311,7 @@ function FlagsTab({ flags, onToggle, onCreateFlag, loading }: any) {
               <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
                 <div>
                   <div className="text-xs font-bold text-slate-900">Enable Immediately</div>
-                  <div className="text-[10px] text-slate-400">Activate this flag across the platform</div>
+                  <div className="text-[11px] text-slate-400">Activate this flag across the platform</div>
                 </div>
                 <button
                   type="button"
@@ -359,7 +359,7 @@ function AiTab({ usage, loading }: any) {
           <div className="overflow-x-auto">
             <table className="w-full text-left">
               <thead>
-                <tr className="text-[10px] font-black uppercase tracking-widest text-slate-400 border-b border-slate-100">
+                <tr className="text-[11px] font-black uppercase tracking-widest text-slate-400 border-b border-slate-100">
                   <th className="p-6">Partner</th>
                   <th className="p-6">Model</th>
                   <th className="p-6">Tokens</th>
@@ -386,7 +386,7 @@ function AiTab({ usage, loading }: any) {
                         <div className="font-black text-slate-900">{log.business_name || log.user_name || 'Partner'}</div>
                         <div className="text-xs text-slate-400">{log.email || '—'}</div>
                       </td>
-                      <td className="p-6"><span className="px-2.5 py-1 bg-slate-100 rounded-lg text-[10px] font-black uppercase">{log.model || 'fera-ai'}</span></td>
+                      <td className="p-6"><span className="px-2.5 py-1 bg-slate-100 rounded-lg text-[11px] font-black uppercase">{log.model || 'fera-ai'}</span></td>
                       <td className="p-6">{(log.prompt_tokens || 0) + (log.completion_tokens || 0)}</td>
                       <td className="p-6 text-emerald-600 font-black">{log.credits_used || 0}</td>
                     </tr>
@@ -421,19 +421,18 @@ function AiTab({ usage, loading }: any) {
 function StatusCard({ label, status, icon, detail }: any) {
   const isOnline = status === 'online';
   return (
-    <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm relative overflow-hidden">
-      <div className={`absolute top-0 left-0 w-2 h-full ${isOnline ? 'bg-emerald-500' : 'bg-rose-500'}`} />
-      <div className="flex items-center gap-4 mb-4">
-        <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">{icon}</div>
+    <div className="bg-white p-6 rounded-2xl border border-[#E5EAF2] flex flex-col justify-between gap-4">
+      <div className="flex items-center gap-3.5">
+        <div className="p-2.5 rounded-xl bg-[#F7F9FC] border border-[#E5EAF2]">{icon}</div>
         <div>
-          <div className="text-sm font-black text-slate-900 leading-none">{label}</div>
-          <div className="text-xs font-bold text-slate-400 mt-1 uppercase tracking-tighter">{detail}</div>
+          <div className="text-sm font-semibold text-[#091124] leading-tight">{label}</div>
+          <div className="text-xs font-medium text-[#526077] mt-0.5">{detail}</div>
         </div>
       </div>
       <div className="flex items-center gap-2">
-        <div className={`w-2.5 h-2.5 rounded-full ${isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'}`} />
-        <span className={`text-[10px] font-black uppercase tracking-widest ${isOnline ? 'text-emerald-700' : 'text-rose-700'}`}>
-          {isOnline ? 'Fully Operational' : 'Critical Failure'}
+        <span className={`h-2 w-2 rounded-full ${isOnline ? 'bg-emerald-600' : 'bg-rose-600'}`} />
+        <span className={`text-xs font-semibold ${isOnline ? 'text-emerald-700' : 'text-rose-700'}`}>
+          {isOnline ? 'Operational' : 'Issue detected'}
         </span>
       </div>
     </div>
@@ -443,7 +442,7 @@ function StatusCard({ label, status, icon, detail }: any) {
 function MetricItem({ label, value }: any) {
   return (
     <div>
-      <div className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">{label}</div>
+      <div className="text-[11px] font-black text-slate-500 uppercase tracking-widest mb-1">{label}</div>
       <div className="text-xl font-black">{value}</div>
     </div>
   );
@@ -525,7 +524,7 @@ function EmailOperationsTab({ data, loading, onRefresh }: any) {
                   <div className="font-bold text-slate-900">{s.email}</div>
                   <div className="text-[11px] text-slate-500">{s.name}</div>
                 </div>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-100 text-emerald-800">
                   ACTIVE
                 </span>
               </div>
@@ -534,7 +533,7 @@ function EmailOperationsTab({ data, loading, onRefresh }: any) {
             ['no-reply@ferasetu.com', 'support@ferasetu.com', 'billing@ferasetu.com'].map((email, idx) => (
               <div key={idx} className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-between">
                 <span className="font-bold text-slate-900">{email}</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-100 text-emerald-800">
                   ACTIVE
                 </span>
               </div>
@@ -552,7 +551,7 @@ function EmailOperationsTab({ data, loading, onRefresh }: any) {
           <div className="overflow-x-auto text-xs">
             <table className="w-full text-left">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-400 font-bold uppercase text-[10px]">
+                <tr className="border-b border-slate-200 text-slate-400 font-bold uppercase text-[11px]">
                   <th className="pb-2">Domain</th>
                   <th className="pb-2">Organization</th>
                   <th className="pb-2">SPF</th>
@@ -567,17 +566,17 @@ function EmailOperationsTab({ data, loading, onRefresh }: any) {
                     <td className="py-2.5 font-bold text-slate-900">{f.domain}</td>
                     <td className="py-2.5 text-slate-600">{f.organization_id}</td>
                     <td className="py-2.5">
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${f.spf_status === 'VERIFIED' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
+                      <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${f.spf_status === 'VERIFIED' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
                         {f.spf_status}
                       </span>
                     </td>
                     <td className="py-2.5">
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${f.dkim_status === 'VERIFIED' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
+                      <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${f.dkim_status === 'VERIFIED' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
                         {f.dkim_status}
                       </span>
                     </td>
                     <td className="py-2.5">
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${f.dmarc_status === 'VERIFIED' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'}`}>
+                      <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${f.dmarc_status === 'VERIFIED' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'}`}>
                         {f.dmarc_status}
                       </span>
                     </td>

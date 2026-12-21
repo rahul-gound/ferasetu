@@ -158,7 +158,7 @@ export default function KiranaStoreOnline() {
       />
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-blue-50/70 via-white to-slate-50 pt-12 pb-16 md:pt-20 md:pb-24 border-b border-slate-200/80">
+      <section className="relative overflow-hidden bg-[#F7F9FC] pt-12 pb-16 md:pt-20 md:pb-24 border-b border-slate-200/80">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6">
           <div className="grid lg:grid-cols-12 gap-12 items-center">
             
@@ -531,7 +531,7 @@ export default function KiranaStoreOnline() {
       </section>
 
       {/* CTA Block */}
-      <section className="py-16 bg-gradient-to-r from-blue-700 to-blue-900 text-white text-center">
+      <section className="py-16 bg-[#0052FF] text-white text-center">
         <div className="max-w-[800px] mx-auto px-4 sm:px-6">
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight mb-4">
             Aaj Hi Apni Kirana Dukaan Ko Online Le Aayein

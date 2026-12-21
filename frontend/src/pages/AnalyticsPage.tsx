@@ -347,7 +347,7 @@ export default function AnalyticsPage() {
           <div>
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-black uppercase tracking-wider text-slate-500">Total Gross Sales</span>
-              <span className="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 font-bold text-[10px]">
+              <span className="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 font-bold text-[11px]">
                 {totalRecordedGross > 0 ? 'Verified' : '—'}
               </span>
             </div>
@@ -366,7 +366,7 @@ export default function AnalyticsPage() {
           <div>
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-black uppercase tracking-wider text-slate-500">Orders Received</span>
-              <span className="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 font-bold text-[10px]">
+              <span className="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 font-bold text-[11px]">
                 {totalInvoices > 0 ? `${totalInvoices} total` : '—'}
               </span>
             </div>
@@ -388,7 +388,7 @@ export default function AnalyticsPage() {
           <div>
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-black uppercase tracking-wider text-slate-500">Average Order Value</span>
-              <span className="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 font-bold text-[10px]">
+              <span className="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 font-bold text-[11px]">
                 {aov > 0 ? 'Calculated' : '—'}
               </span>
             </div>
@@ -407,7 +407,7 @@ export default function AnalyticsPage() {
           <div>
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-black uppercase tracking-wider text-slate-500">Unique Shoppers</span>
-              <span className="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 font-bold text-[10px]">
+              <span className="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 font-bold text-[11px]">
                 {uniqueShoppers > 0 ? 'Active' : '—'}
               </span>
             </div>
@@ -427,7 +427,7 @@ export default function AnalyticsPage() {
           <div>
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-black uppercase tracking-wider text-slate-500">Store Conversion</span>
-              <span className="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 font-bold text-[10px]">
+              <span className="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 font-bold text-[11px]">
                 {verifiedVisitors && verifiedVisitors > 0 ? `${conversionRate}%` : '—'}
               </span>
             </div>
@@ -452,7 +452,7 @@ export default function AnalyticsPage() {
             <h2 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider">
               Store Floor Observations
             </h2>
-            <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold text-[10px]">
+            <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold text-[11px]">
               Real-time signals
             </span>
           </div>
@@ -467,10 +467,10 @@ export default function AnalyticsPage() {
                 <div className="absolute top-0 left-0 bottom-0 w-1 bg-slate-300" />
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-[10px] flex items-center gap-1">
+                    <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-[11px] flex items-center gap-1">
                       <Clock size={11} /> Traffic Cadence
                     </span>
-                    <span className="text-[10px] text-slate-400 font-semibold">Awaiting Activity</span>
+                    <span className="text-[11px] text-slate-400 font-semibold">Awaiting Activity</span>
                   </div>
                   <h3 className="font-extrabold text-xs text-slate-900 leading-snug">
                     Peak Hour Analysis
@@ -490,10 +490,10 @@ export default function AnalyticsPage() {
                 <div className="absolute top-0 left-0 bottom-0 w-1 bg-slate-300" />
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-[10px] flex items-center gap-1">
+                    <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-[11px] flex items-center gap-1">
                       <CheckCircle size={11} /> Buyer Cohorts
                     </span>
-                    <span className="text-[10px] text-slate-400 font-semibold">Customer Ledger</span>
+                    <span className="text-[11px] text-slate-400 font-semibold">Customer Ledger</span>
                   </div>
                   <h3 className="font-extrabold text-xs text-slate-900 leading-snug">
                     Loyalty &amp; Retention Tracking
@@ -515,10 +515,10 @@ export default function AnalyticsPage() {
                 <div className="absolute top-0 left-0 bottom-0 w-1 bg-slate-300" />
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-[10px] flex items-center gap-1">
+                    <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-[11px] flex items-center gap-1">
                       <Package size={11} /> Inventory Turnover
                     </span>
-                    <span className="text-[10px] text-slate-400 font-semibold">Catalog Health</span>
+                    <span className="text-[11px] text-slate-400 font-semibold">Catalog Health</span>
                   </div>
                   <h3 className="font-extrabold text-xs text-slate-900 leading-snug">
                     Turnover Velocity Radar
@@ -538,14 +538,13 @@ export default function AnalyticsPage() {
           ) : (
             <>
               {/* Signal 1 */}
-              <div className="p-4 bg-white rounded-2xl border border-slate-200/90 shadow-xs flex flex-col justify-between relative overflow-hidden">
-                <div className="absolute top-0 left-0 bottom-0 w-1 bg-amber-500" />
+              <div className="p-5 bg-white rounded-2xl border border-[#E5EAF2] flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 font-bold text-[10px] flex items-center gap-1">
+                    <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 font-bold text-[11px] flex items-center gap-1">
                       <Clock size={11} /> Peak Evening Traffic
                     </span>
-                    <span className="text-[10px] text-slate-400 font-semibold">8 PM – 10 PM</span>
+                    <span className="text-[11px] text-slate-400 font-semibold">8 PM – 10 PM</span>
                   </div>
                   <h3 className="font-extrabold text-xs text-slate-900 leading-snug">
                     Mobile Evening Shopping Surge
@@ -561,14 +560,13 @@ export default function AnalyticsPage() {
               </div>
 
               {/* Signal 2 */}
-              <div className="p-4 bg-white rounded-2xl border border-slate-200/90 shadow-xs flex flex-col justify-between relative overflow-hidden">
-                <div className="absolute top-0 left-0 bottom-0 w-1 bg-emerald-500" />
+              <div className="p-5 bg-white rounded-2xl border border-[#E5EAF2] flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 font-bold text-[10px] flex items-center gap-1">
+                    <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 font-bold text-[11px] flex items-center gap-1">
                       <CheckCircle size={11} /> High Loyalty
                     </span>
-                    <span className="text-[10px] text-slate-400 font-semibold">Customer Ledger</span>
+                    <span className="text-[11px] text-slate-400 font-semibold">Customer Ledger</span>
                   </div>
                   <h3 className="font-extrabold text-xs text-slate-900 leading-snug">
                     Returning Patrons Drive Majority of Inflow
@@ -586,14 +584,13 @@ export default function AnalyticsPage() {
               </div>
 
               {/* Signal 3 */}
-              <div className="p-4 bg-white rounded-2xl border border-slate-200/90 shadow-xs flex flex-col justify-between relative overflow-hidden">
-                <div className="absolute top-0 left-0 bottom-0 w-1 bg-blue-500" />
+              <div className="p-5 bg-white rounded-2xl border border-[#E5EAF2] flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-800 font-bold text-[10px] flex items-center gap-1">
+                    <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-800 font-bold text-[11px] flex items-center gap-1">
                       <Package size={11} /> Volume Concentration
                     </span>
-                    <span className="text-[10px] text-slate-400 font-semibold">Catalog Health</span>
+                    <span className="text-[11px] text-slate-400 font-semibold">Catalog Health</span>
                   </div>
                   <h3 className="font-extrabold text-xs text-slate-900 leading-snug">
                     Core Grocery &amp; Essentials Lead Turnover
@@ -622,7 +619,7 @@ export default function AnalyticsPage() {
               <h2 className="text-base font-extrabold text-slate-900">
                 Revenue Velocity & Daily Order Run-Rate
               </h2>
-              <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold text-[10px]">
+              <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold text-[11px]">
                 {period === '7d' ? '7 Days' : period === '30d' ? '30 Days' : '90 Days'}
               </span>
             </div>
@@ -719,7 +716,7 @@ export default function AnalyticsPage() {
             {/* Peak Tooltip Card */}
             {maxRevenuePoint.revenue > 0 && (
               <div className="absolute left-[58%] top-3 -translate-x-1/2 bg-slate-900 text-white px-3 py-2 rounded-xl shadow-lg pointer-events-none text-left z-10 w-52 border border-slate-800">
-                <div className="flex items-center justify-between text-[10px] font-bold text-blue-400 uppercase tracking-wider mb-0.5">
+                <div className="flex items-center justify-between text-[11px] font-bold text-blue-400 uppercase tracking-wider mb-0.5">
                   <span>Peak Volume Day</span>
                   <span>Verified Till</span>
                 </div>
@@ -846,7 +843,7 @@ export default function AnalyticsPage() {
                 </div>
                 <div className="text-right">
                   <div className="text-xs font-black text-slate-900">{verifiedVisitors && verifiedVisitors > 0 ? 'Active' : '0 visits'}</div>
-                  <div className="text-[10px] text-slate-400 font-medium">Direct chats</div>
+                  <div className="text-[11px] text-slate-400 font-medium">Direct chats</div>
                 </div>
               </div>
 
@@ -862,7 +859,7 @@ export default function AnalyticsPage() {
                 </div>
                 <div className="text-right">
                   <div className="text-xs font-black text-slate-900">Indexed</div>
-                  <div className="text-[10px] text-slate-400 font-medium">Organic SEO</div>
+                  <div className="text-[11px] text-slate-400 font-medium">Organic SEO</div>
                 </div>
               </div>
 
@@ -878,7 +875,7 @@ export default function AnalyticsPage() {
                 </div>
                 <div className="text-right">
                   <div className="text-xs font-black text-slate-900">{verifiedVisitors && verifiedVisitors > 0 ? 'Active' : '0 visits'}</div>
-                  <div className="text-[10px] text-slate-400 font-medium">Social traffic</div>
+                  <div className="text-[11px] text-slate-400 font-medium">Social traffic</div>
                 </div>
               </div>
 
@@ -894,7 +891,7 @@ export default function AnalyticsPage() {
                 </div>
                 <div className="text-right">
                   <div className="text-xs font-black text-slate-900">{totalInvoices > 0 ? 'Active' : '0 scans'}</div>
-                  <div className="text-[10px] text-slate-400 font-medium">Store counter</div>
+                  <div className="text-[11px] text-slate-400 font-medium">Store counter</div>
                 </div>
               </div>
             </div>
@@ -990,7 +987,7 @@ export default function AnalyticsPage() {
                         {Math.min(48, Math.max(12, Math.round(100 / (idx + 2))))}%
                       </td>
                       <td className="py-3 px-4 text-right">
-                        <span className={`inline-block px-2.5 py-1 rounded-md text-[10px] font-bold ${
+                        <span className={`inline-block px-2.5 py-1 rounded-md text-[11px] font-bold ${
                           isLow
                             ? 'bg-amber-50 text-amber-800 border border-amber-200'
                             : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
@@ -1030,7 +1027,7 @@ export default function AnalyticsPage() {
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-sm font-extrabold text-slate-900">FeraSetu AI Merchant Copilot</h3>
-                <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold text-[10px]">
+                <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold text-[11px]">
                   Zero-cloud Till Cache
                 </span>
               </div>

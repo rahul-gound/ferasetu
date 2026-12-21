@@ -1029,7 +1029,7 @@ export default function EmailSettingsPage() {
                 <div className="flex items-center gap-2">
                   <Sparkles size={18} className="text-[#FF6B35]" />
                   <h3 className="text-lg font-bold text-slate-900 tracking-tight">Buy a New Custom Domain</h3>
-                  <span className="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide bg-orange-100 text-[#FF6B35] rounded-full">
+                  <span className="px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide bg-orange-100 text-[#FF6B35] rounded-full">
                     Zero Setup
                   </span>
                 </div>
@@ -1090,7 +1090,7 @@ export default function EmailSettingsPage() {
                     <div>
                       <div className="flex items-center justify-between mb-1">
                         <span className="font-mono font-bold text-sm text-slate-900">{res.domain}</span>
-                        <span className="px-2 py-0.5 text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full">
+                        <span className="px-2 py-0.5 text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full">
                           Available
                         </span>
                       </div>
@@ -1170,7 +1170,7 @@ export default function EmailSettingsPage() {
           </div>
 
           {/* Hero Card: FeraSetu Mail (Default Active Experience) */}
-          <div className="bg-gradient-to-r from-blue-50/50 to-white border-2 border-[#0052FF] rounded-2xl p-6 md:p-8 shadow-sm space-y-5">
+          <div className="bg-white border-2 border-[#0052FF] rounded-2xl p-6 md:p-8 shadow-sm space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2 mb-1.5">
@@ -1243,11 +1243,11 @@ export default function EmailSettingsPage() {
                           {ident.email_address}
                         </span>
                         {ident.is_default === 1 && (
-                          <span className="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide bg-[#0052FF] text-white rounded-full">
+                          <span className="px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide bg-[#0052FF] text-white rounded-full">
                             Default Sender
                           </span>
                         )}
-                        <span className="px-2 py-0.5 text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full">
+                        <span className="px-2 py-0.5 text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full">
                           Active
                         </span>
                       </div>
@@ -1316,7 +1316,7 @@ export default function EmailSettingsPage() {
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="font-mono font-bold text-sm text-slate-900">{defaultSender}</span>
-                      <span className="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide bg-[#0052FF] text-white rounded-full">
+                      <span className="px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide bg-[#0052FF] text-white rounded-full">
                         Default Sender
                       </span>
                     </div>
@@ -1333,7 +1333,7 @@ export default function EmailSettingsPage() {
               <div>
                 <div className="flex items-center gap-2">
                   <h3 className="text-base font-bold text-slate-900 tracking-tight">Merchant Customer Reply-To Address</h3>
-                  <span className="px-2 py-0.5 text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full flex items-center gap-1">
+                  <span className="px-2 py-0.5 text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full flex items-center gap-1">
                     <CheckCircle2 size={11} /> Verified Routing
                   </span>
                 </div>
@@ -1383,7 +1383,7 @@ export default function EmailSettingsPage() {
                 <div>
                   <div className="flex items-center gap-2">
                     <h3 className="text-base font-bold text-slate-900 tracking-tight">Advanced: Custom SMTP Server Relay</h3>
-                    <span className="px-2 py-0.5 text-[10px] font-bold bg-slate-100 text-slate-700 rounded-full flex items-center gap-1">
+                    <span className="px-2 py-0.5 text-[11px] font-bold bg-slate-100 text-slate-700 rounded-full flex items-center gap-1">
                       <Lock size={10} /> AES-256-GCM Encrypted
                     </span>
                   </div>
@@ -1643,12 +1643,12 @@ export default function EmailSettingsPage() {
                       Detected: {liveConnectDetection.provider?.name || 'Custom DNS'}
                     </span>
                     {liveConnectDetection.provider?.supports1ClickDns && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-[#0052FF] text-white">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-[#0052FF] text-white">
                         1-Click DNS Ready
                       </span>
                     )}
                     {!liveConnectDetection.hasDns && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-200 text-amber-900">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-200 text-amber-900">
                         No Active DNS
                       </span>
                     )}
@@ -1731,7 +1731,7 @@ export default function EmailSettingsPage() {
                 </div>
               </div>
             ) : activeDetection && (
-              <div className="bg-gradient-to-r from-blue-50/90 via-blue-50/40 to-slate-50 border-2 border-[#0052FF]/30 rounded-2xl p-5 space-y-4 shadow-sm">
+              <div className="bg-[#EFF5FF] border-2 border-[#0052FF]/30 rounded-2xl p-5 space-y-4 shadow-sm">
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
@@ -1884,7 +1884,7 @@ export default function EmailSettingsPage() {
                     </h4>
                     <div className="border border-slate-200 rounded-xl overflow-hidden text-xs">
                       <table className="w-full text-left">
-                        <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px]">
+                        <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[11px]">
                           <tr>
                             <th className="p-2.5">Type</th>
                             <th className="p-2.5">Host / Name</th>
@@ -2120,7 +2120,7 @@ export default function EmailSettingsPage() {
                       type="button"
                       key={sug}
                       onClick={() => setNewAliasLocalPart(sug)}
-                      className="px-2 py-0.5 text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-700 rounded font-mono"
+                      className="px-2 py-0.5 text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 rounded font-mono"
                     >
                       {sug}
                     </button>

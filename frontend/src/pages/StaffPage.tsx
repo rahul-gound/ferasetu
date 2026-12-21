@@ -685,7 +685,7 @@ export default function StaffPage() {
                                 {staff.isOwner && (
                                   <span
                                     title="Primary Store Owner"
-                                    className="inline-flex items-center gap-1 text-[10px] font-semibold bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded"
+                                    className="inline-flex items-center gap-1 text-[11px] font-semibold bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded"
                                   >
                                     <ShieldCheck size={11} className="text-[#0052FF]" />
                                     Owner
@@ -1288,7 +1288,7 @@ export default function StaffPage() {
                     </span>
                   </div>
                   <h5 className="text-xs font-bold text-slate-900">Cashier / POS</h5>
-                  <p className="text-[10px] text-slate-500 mt-0.5">Counter billing &amp; receipts only</p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">Counter billing &amp; receipts only</p>
                 </div>
 
                 {/* Option 2: Manager */}
@@ -1309,7 +1309,7 @@ export default function StaffPage() {
                     </span>
                   </div>
                   <h5 className="text-xs font-bold text-slate-900">Store Manager</h5>
-                  <p className="text-[10px] text-slate-500 mt-0.5">Orders, products &amp; stock</p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">Orders, products &amp; stock</p>
                 </div>
 
                 {/* Option 3: Warehouse */}
@@ -1330,7 +1330,7 @@ export default function StaffPage() {
                     </span>
                   </div>
                   <h5 className="text-xs font-bold text-slate-900">Stock Keeper</h5>
-                  <p className="text-[10px] text-slate-500 mt-0.5">Godown intake &amp; count</p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">Godown intake &amp; count</p>
                 </div>
 
               </div>

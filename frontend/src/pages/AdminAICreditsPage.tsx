@@ -525,7 +525,7 @@ export default function AdminAICreditsPage() {
                                   <span className="font-mono text-slate-400">{shopkeeper.email}</span>
                                 </div>
                                 {shopkeeper.subdomain && (
-                                  <div className="text-[10px] text-orange-600 font-mono mt-0.5 truncate">
+                                  <div className="text-[11px] text-orange-600 font-mono mt-0.5 truncate">
                                     {shopkeeper.subdomain}.ferasetu.com
                                   </div>
                                 )}
@@ -535,7 +535,7 @@ export default function AdminAICreditsPage() {
 
                           {/* Plan */}
                           <td className="py-4 px-4">
-                            <span className={`inline-block px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-wider ${
+                            <span className={`inline-block px-2.5 py-1 rounded-md text-[11px] font-black uppercase tracking-wider ${
                               shopkeeper.plan === 'pro'
                                 ? 'bg-amber-100 text-amber-900 border border-amber-300'
                                 : shopkeeper.plan === 'business'
@@ -581,7 +581,7 @@ export default function AdminAICreditsPage() {
                             <div className="text-sm font-black text-slate-900">
                               {(shopkeeper.total_credits_used || 0).toLocaleString()}
                             </div>
-                            <div className="text-[10px] font-medium text-slate-400">
+                            <div className="text-[11px] font-medium text-slate-400">
                               {(shopkeeper.last_30d_credits_used || 0)} in 30d
                             </div>
                           </td>
@@ -694,10 +694,10 @@ export default function AdminAICreditsPage() {
                         </td>
                         <td className="py-3.5 px-4">
                           <div className="font-bold text-slate-900">{log.business_name || log.user_name || 'Store'}</div>
-                          <div className="text-[10px] text-slate-400 font-mono truncate max-w-xs">{log.email}</div>
+                          <div className="text-[11px] text-slate-400 font-mono truncate max-w-xs">{log.email}</div>
                         </td>
                         <td className="py-3.5 px-4">
-                          <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                          <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
                             log.usage_type === 'website_ai'
                               ? 'bg-orange-100 text-orange-800'
                               : log.usage_type === 'customer_assistant'
@@ -769,7 +769,7 @@ export default function AdminAICreditsPage() {
                         </td>
                         <td className="py-3.5 px-4">
                           <div className="font-bold text-slate-900">{purchase.business_name || purchase.user_name || 'Store'}</div>
-                          <div className="text-[10px] text-slate-400 font-mono">{purchase.email}</div>
+                          <div className="text-[11px] text-slate-400 font-mono">{purchase.email}</div>
                         </td>
                         <td className="py-3.5 px-4 text-center font-bold text-orange-600">
                           +{purchase.credits?.toLocaleString()} credits
@@ -781,7 +781,7 @@ export default function AdminAICreditsPage() {
                           {purchase.usage_scope || 'shared'}
                         </td>
                         <td className="py-3.5 px-6 text-right">
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
                             <CheckCircle2 size={11} />
                             Completed
                           </span>
@@ -1002,7 +1002,7 @@ function FeatureCard({ title, description, costNote, icon, bgClass, usageItem, t
           <div className="p-2 rounded-xl bg-white shadow-2xs">
             {icon}
           </div>
-          <span className="text-[10px] font-bold text-slate-600 bg-white/80 px-2.5 py-0.5 rounded-full border border-slate-200/50">
+          <span className="text-[11px] font-bold text-slate-600 bg-white/80 px-2.5 py-0.5 rounded-full border border-slate-200/50">
             {costNote}
           </span>
         </div>
@@ -1013,7 +1013,7 @@ function FeatureCard({ title, description, costNote, icon, bgClass, usageItem, t
       <div className="mt-5 pt-4 border-t border-slate-200/50 flex items-center justify-between">
         <div>
           <div className="text-lg font-black text-slate-900">{creditsUsed.toLocaleString()} <span className="text-xs font-bold text-slate-500">cr</span></div>
-          <div className="text-[10px] font-semibold text-slate-500">{calls.toLocaleString()} calls</div>
+          <div className="text-[11px] font-semibold text-slate-500">{calls.toLocaleString()} calls</div>
         </div>
         <div className="text-right">
           <span className="text-xs font-black text-slate-800 bg-white px-2.5 py-1 rounded-lg border border-slate-200/60 shadow-2xs">
@@ -1037,7 +1037,7 @@ function FilterButton({ active, onClick, label, count, badgeColor }: any) {
       }`}
     >
       <span>{label}</span>
-      <span className={`text-[10px] font-black px-1.5 py-0.2 rounded-full ${
+      <span className={`text-[11px] font-black px-1.5 py-0.2 rounded-full ${
         active
           ? 'bg-white/20 text-white'
           : badgeColor || 'bg-slate-100 text-slate-600'
