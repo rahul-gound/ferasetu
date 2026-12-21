@@ -298,42 +298,39 @@ export default function UpgradePage() {
         noindex
       />
 
-      <div style={{ padding: '24px 0', fontFamily: "'Inter', system-ui, sans-serif" }}>
+      <div className="py-6">
         {/* Navigation bar */}
-        <div style={{ padding: '0 24px', marginBottom: 28, maxWidth: 1100, margin: '0 auto 28px' }}>
-          <div className="flex items-center justify-between">
+        <div className="mx-auto mb-7 max-w-[1100px] px-5 sm:px-6">
+          <div className="flex items-center justify-between gap-4">
             <button
+              type="button"
               onClick={() => navigate(-1)}
-              style={{
-                display: 'inline-flex', alignItems: 'center', gap: 6,
-                background: 'none', border: 'none', cursor: 'pointer',
-                color: '#64748b', fontSize: 14, fontWeight: 600, padding: 0,
-              }}
+              className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-[#526077] hover:bg-[#EFF3F8] hover:text-[#091124] transition-colors"
             >
-              <ArrowLeft size={16} />
-              Back
+              <ArrowLeft size={16} strokeWidth={1.75} />
+              <span>Back</span>
             </button>
             <MarketSelector variant="pills" />
           </div>
         </div>
 
         {/* Subscription Status Banners */}
-        <div style={{ maxWidth: 1100, margin: '0 auto 24px', padding: '0 24px' }}>
+        <div className="mx-auto mb-6 max-w-[1100px] px-5 sm:px-6 space-y-3">
           {/* Active 14-day trial banner (> 3 days remaining) */}
           {market !== 'IN' && subscription.isTrialing && !subscription.isEndingSoon && (
-            <div className="rounded-2xl bg-blue-600 border border-blue-700 p-5 text-white shadow-lg">
+            <div className="rounded-2xl bg-[#0052FF] border border-[#0042D6] p-5 text-white">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
-                  <div className="flex items-center gap-2 font-black text-lg">
-                    <Sparkles size={20} className="text-orange-300" />
-                    <span>14-Day Free Trial: {subscription.trialDaysRemaining} {subscription.trialDaysRemaining === 1 ? 'day' : 'days'} remaining</span>
+                  <div className="flex items-center gap-2 font-display font-bold text-lg">
+                    <Sparkles size={18} className="text-[#FED7AA]" />
+                    <span>14-day free trial: {subscription.trialDaysRemaining} {subscription.trialDaysRemaining === 1 ? 'day' : 'days'} left</span>
                   </div>
-                  <p className="text-sm text-blue-100 mt-1">
-                    Enjoy full access to Business capabilities. Select a plan below to ensure uninterrupted service when your trial finishes.
+                  <p className="text-sm text-[#DBEAFE] mt-1">
+                    Select a plan below to keep your storefront active when your trial ends.
                   </p>
                 </div>
-                <span className="inline-flex items-center px-3 py-1 rounded-full bg-orange-500 text-xs font-extrabold uppercase tracking-wider text-white">
-                  Trial Active
+                <span className="inline-flex items-center rounded-full bg-[#EA580C] px-3 py-1 text-xs font-semibold text-white">
+                  Trial active
                 </span>
               </div>
             </div>
@@ -341,21 +338,21 @@ export default function UpgradePage() {
 
           {/* Trial Ending Soon banner (<= 3 days remaining) */}
           {market !== 'IN' && subscription.isTrialing && subscription.isEndingSoon && (
-            <div className="rounded-2xl bg-orange-50 border-2 border-orange-500 p-5 text-slate-900 shadow-sm">
+            <div className="rounded-2xl bg-[#FFF4ED] border border-[#EA580C] p-5 text-[#091124]">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="flex items-start gap-3">
-                  <AlertCircle size={24} className="text-orange-600 shrink-0 mt-0.5" />
+                  <AlertCircle size={22} className="text-[#EA580C] shrink-0 mt-0.5" />
                   <div>
-                    <h3 className="font-black text-base text-slate-900">
-                      Free Trial Ending Soon: {subscription.trialDaysRemaining} {subscription.trialDaysRemaining === 1 ? 'day' : 'days'} remaining
+                    <h3 className="font-display font-bold text-base text-[#091124]">
+                      Free trial ending soon: {subscription.trialDaysRemaining} {subscription.trialDaysRemaining === 1 ? 'day' : 'days'} left
                     </h3>
-                    <p className="text-sm text-slate-600 mt-1 leading-relaxed">
-                      Your trial will conclude soon. Select a plan below to maintain active storefront features and uninterrupted customer ordering.
+                    <p className="text-sm text-[#334155] mt-1 leading-relaxed">
+                      Pick a plan below to keep customer ordering active without interruption.
                     </p>
                   </div>
                 </div>
-                <span className="inline-flex items-center px-3 py-1 rounded-full bg-orange-600 text-xs font-extrabold uppercase tracking-wider text-white animate-pulse">
-                  Ending Soon
+                <span className="inline-flex items-center rounded-full bg-[#EA580C] px-3 py-1 text-xs font-semibold text-white">
+                  Ending soon
                 </span>
               </div>
             </div>
@@ -404,60 +401,49 @@ export default function UpgradePage() {
         </div>
 
         {/* Page header */}
-        <div style={{ textAlign: 'center', padding: '0 24px', marginBottom: 44 }}>
+        <div className="mx-auto mb-11 max-w-2xl px-5 sm:px-6 text-center">
           {user && (
-            <div style={{ marginBottom: 14 }}>
-              <span style={{ fontSize: 13, color: '#64748b', fontWeight: 600 }}>Your current plan: </span>
+            <div className="mb-3.5 flex items-center justify-center gap-2">
+              <span className="text-xs font-medium text-[#526077]">Current plan:</span>
               <PlanBadge plan={user.plan} size="md" />
             </div>
           )}
-          <h1 style={{
-            fontSize: 'clamp(28px, 5vw, 44px)', fontWeight: 900,
-            letterSpacing: '-0.04em', color: '#0f172a', margin: '0 0 14px', lineHeight: 1.1,
-          }}>
+          <h1 className="font-display text-balance text-3xl sm:text-5xl font-bold tracking-[-0.03em] leading-[1.08] text-[#091124]">
             {isFreePlan(user?.plan)
               ? 'Take your business further'
               : `Upgrade from ${currentPlan.displayName}`
             }
           </h1>
-          <p style={{ fontSize: 16, color: '#64748b', fontWeight: 500, margin: '0 0 24px', maxWidth: 560, marginLeft: 'auto', marginRight: 'auto' }}>
+          <p className="mx-auto mt-3.5 mb-6 max-w-xl text-base text-[#526077] leading-relaxed">
             {nextPlan
-              ? `${nextPlan.outcome}`
-              : 'You are on the top tier. All features and AI capabilities are unlocked.'
+              ? nextPlan.outcome
+              : 'You are on the top tier with full catalog and AI access.'
             }
           </p>
 
           {/* Billing toggle */}
           <div
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: 0,
-              background: '#f1f5f9', borderRadius: 14, padding: 4,
-            }}
-            role="group"
+            role="tablist"
             aria-label="Billing cycle"
+            className="inline-flex items-center rounded-2xl border border-[#E5EAF2] bg-[#F1F5F9] p-1"
           >
             {(['monthly', 'yearly'] as const).map(cycle => (
               <button
                 key={cycle}
+                type="button"
+                role="tab"
                 id={`billing-toggle-${cycle}`}
                 onClick={() => setBilling(cycle)}
-                aria-pressed={billing === cycle}
-                style={{
-                  padding: '10px 20px', borderRadius: 10, border: 'none',
-                  background: billing === cycle ? '#fff' : 'transparent',
-                  boxShadow: billing === cycle ? '0 2px 8px rgba(0,0,0,0.08)' : 'none',
-                  color: billing === cycle ? '#0f172a' : '#64748b',
-                  fontWeight: 800, fontSize: 14, cursor: 'pointer',
-                  transition: 'all 0.2s ease',
-                }}
+                aria-selected={billing === cycle}
+                className={`min-h-[40px] rounded-xl px-5 text-sm font-semibold transition-colors ${
+                  billing === cycle
+                    ? 'bg-white text-[#091124] border border-[#E5EAF2]'
+                    : 'text-[#526077] hover:text-[#091124] border border-transparent'
+                }`}
               >
-                {cycle === 'monthly' ? 'Monthly' : 'Annual'}
+                <span>{cycle === 'monthly' ? 'Monthly' : 'Annual'}</span>
                 {cycle === 'yearly' && (
-                  <span style={{
-                    marginLeft: 8, fontSize: 11, fontWeight: 900,
-                    color: '#10b981', background: 'rgba(16,185,129,0.1)',
-                    padding: '2px 6px', borderRadius: 6,
-                  }}>
+                  <span className="ml-2 rounded-md bg-[#ECFDF5] px-1.5 py-0.5 text-xs font-semibold text-[#047857]">
                     Save 2 months
                   </span>
                 )}
@@ -469,14 +455,9 @@ export default function UpgradePage() {
         {/* Pricing Cards */}
         <section
           aria-label="Upgrade options"
-          style={{ padding: '0 24px 64px', maxWidth: market === 'IN' ? 1100 : 800, margin: '0 auto' }}
+          className={`mx-auto px-5 sm:px-6 pb-16 ${market === 'IN' ? 'max-w-[1100px]' : 'max-w-[960px]'}`}
         >
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-            gap: 'clamp(16px, 2vw, 24px)',
-            alignItems: 'start',
-          }}>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
             {marketPlans.map(plan => (
               <PricingCard
                 key={plan.id}
@@ -575,17 +556,17 @@ export default function UpgradePage() {
         )}
 
         {/* Feature Comparison Table */}
-        <div style={{ maxWidth: 1100, margin: '0 auto 64px', padding: '0 24px' }}>
+        <div className="mx-auto mb-16 max-w-[1100px] px-5 sm:px-6">
           <FeatureComparison />
         </div>
 
         {/* Value Calculator */}
-        <div style={{ maxWidth: 1100, margin: '0 auto 64px', padding: '0 24px' }}>
+        <div className="mx-auto mb-16 max-w-[1100px] px-5 sm:px-6">
           <ValueCalculator billingCycle={billing} />
         </div>
 
         {/* FAQ Section */}
-        <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 24px' }}>
+        <div className="mx-auto max-w-[1100px] px-5 sm:px-6">
           <PricingFAQ />
         </div>
       </div>

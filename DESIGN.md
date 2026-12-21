@@ -164,6 +164,29 @@ components:
 - **Anti-Nesting Rule:** Never nest bordered cards within bordered cards. Use soft background shifts (`bg-slate-50`), whitespace, or borderless dividers.
 - **Form Controls:** Inputs and buttons share identical heights, border radii, and focus ring metrics.
 - **Error & 404 Pages:** Witty, empathetic, shopkeeper-friendly copy that values the customer, reassures data safety, and avoids dry corporate jargon.
+
+---
+
+## 4. Mode-Based Craft & Anti-Reduction Rules (`awesome-design-md` Synthesis)
+*Removing slop is only half the job — over-flattening every screen creates bland sameness. Every FeraSetu surface keeps its chrome quiet and invests visual richness into **one bright focal moment**.*
+
+### A. Surface Modes (Resolving Whitespace vs. Density)
+| Mode | Surfaces | Reference Systems | Spacing & Density | Primary Focal Moment |
+| :--- | :--- | :--- | :--- | :--- |
+| **Persuade** | `/`, `/pricing`, `/compare`, SEO pages | **Square × Coinbase × Stripe × Wise** | `80–96px` vertical section rhythm, `p-8` to `p-10` cards, generous outer margins | Real merchant photography, interactive fee math, `ferasetu.store` live previews |
+| **Operate** | `/dashboard`, `/orders`, `/products`, `/customers`, `/analytics`, `/domains` | **Linear × Ramp × Stripe × Mercury** | Compact functional density (`p-4` to `p-6`, `40–44px` ledger rows, `1px` hairlines) | Real reconciled chart, live order status queue, counter quick actions |
+| **Studio (AI)** | `/ferasetu-ai` | **Anthropic × Claude × Gemini × Perplexity × v0** | Centered unhurried composer on empty state; borderless editorial prose (`max-w-[66ch]`, `1.68` leading) | Split-pane Live Interactive Storefront Canvas (`TemplateRenderer`) |
+| **Read** | `/docs`, `/privacy`, `/terms`, `/community` | **Mintlify × OpenAI × Intercom** | Clean reading column (`65–72ch`), flat navigation rail, quiet anchors | Searchable practical guides and clear copyable code/DNS blocks |
+
+### B. Typography & Weight Restraint
+- **Display (`Bricolage Grotesque`):** Use `600–700` for headings (`800` only for the hero `<h1>` when needed). Never stack `900` weights across cards, badges, and tables.
+- **UI & Body (`Inter`):** `400` for reading, `500` for labels and nav, `600` for key emphasis. Always apply `tabular-nums` to prices, order counts, and ledger figures.
+- **Mono (`JetBrains Mono`):** Reserved strictly for store URLs (`ferasetu.store`), DNS records, order/ticket IDs, keyboard shortcuts, and JSON configs.
+- **Minimum Readable Floor:** `12px` (`text-xs`) for functional UI (`11px` absolute floor for compact table meta). Never `8–10px` text.
+
+### C. Human Copy & Anti-Slop Standard
+- Apply `taste-copywriting` + `unslop-text` before `deslop.py`: write plain, active, concrete merchant copy; zero hype or virtue words (`honest`, `calm`, `seamless`, `revolutionary`, `empower`, `unlock`); zero fake metrics, reviews, or testimonials; never scan raw JSX class names as prose.
+- **Navigation vs. Buttons:** Tactile inward press physics belong **only** on action buttons (`Button` variants). Sidebar links, top nav links, segmented controls, and tabs stay flat wayfinding elements (`nav-rule.md`).
 - **Zero Sarvam Invariant:** Never display or reference Sarvam AI anywhere. Powered exclusively by Sovereign FeraSetu AI (`https://ai.fera-search.tech/v1`).
 
 ---

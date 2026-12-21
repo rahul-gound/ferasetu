@@ -4,6 +4,7 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import type { PublicShopData } from '../types/template';
 import TemplateRenderer from '../components/shop/TemplateRenderer';
+import { ArrowLeft, Store, Wrench } from 'lucide-react';
 import SEO from '../components/SEO';
 
 const API = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '');
@@ -354,20 +355,10 @@ export default function ShopPage() {
 
   if (loading) {
     return (
-      <div style={{
-        minHeight: '100vh', display: 'flex', alignItems: 'center',
-        justifyContent: 'center', fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-        background: '#F8FAFC',
-      }}>
-        <div style={{ textAlign: 'center' }}>
-          <div style={{
-            width: 48, height: 48,
-            border: '4px solid #0052FF', borderTopColor: 'transparent',
-            borderRadius: '50%', animation: 'spin 0.8s linear infinite',
-            margin: '0 auto 16px',
-          }} />
-          <p style={{ color: '#64748B', fontSize: '16px' }}>Loading store…</p>
-          <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+      <div className="flex min-h-screen items-center justify-center bg-[#F7F9FC]">
+        <div className="text-center space-y-3">
+          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-[#0052FF] border-t-transparent" />
+          <p className="text-sm font-medium text-[#526077]">Loading store</p>
         </div>
       </div>
     );
@@ -375,29 +366,26 @@ export default function ShopPage() {
 
   if (error || !data) {
     return (
-      <div style={{
-        minHeight: '100vh', display: 'flex', alignItems: 'center',
-        justifyContent: 'center', fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-        background: '#F8FAFC',
-      }}>
-        <div style={{ textAlign: 'center', maxWidth: '400px', padding: '40px' }}>
-          <div style={{ fontSize: '64px', marginBottom: '16px' }}>🏪</div>
-          <h1 style={{ fontSize: '28px', fontWeight: 800, color: '#1E293B', marginBottom: '12px' }}>
-            Shop Not Found
+      <div className="flex min-h-screen items-center justify-center bg-[#F7F9FC] px-5">
+        <div className="w-full max-w-md rounded-3xl border border-[#E5EAF2] bg-white p-10 text-center space-y-4">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EFF5FF] text-[#0052FF]">
+            <Store size={22} strokeWidth={1.75} />
+          </div>
+          <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#091124]">
+            Shop not found
           </h1>
-          <p style={{ color: '#64748B', fontSize: '16px', marginBottom: '24px' }}>
+          <p className="text-sm leading-relaxed text-[#526077]">
             {error || 'This shop does not exist or has been removed.'}
           </p>
-          <a
-            href="/"
-            style={{
-              display: 'inline-block', background: '#0052FF', color: '#fff',
-              padding: '12px 24px', borderRadius: '14px', textDecoration: 'none',
-              fontWeight: 600, fontSize: '15px',
-            }}
-          >
-            ← Back to FeraSetu
-          </a>
+          <div className="pt-2">
+            <a
+              href="/"
+              className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#0052FF] px-6 text-sm font-semibold text-white hover:bg-[#0042D6] transition-colors"
+            >
+              <ArrowLeft size={16} strokeWidth={2} />
+              <span>Back to FeraSetu</span>
+            </a>
+          </div>
         </div>
       </div>
     );
@@ -416,18 +404,16 @@ export default function ShopPage() {
 
   if (!isPublished) {
     return (
-      <div style={{
-        minHeight: '100vh', display: 'flex', alignItems: 'center',
-        justifyContent: 'center', fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-        background: '#F8FAFC',
-      }}>
-        <div style={{ textAlign: 'center', padding: '40px' }}>
-          <div style={{ fontSize: '64px', marginBottom: '16px' }}>🚧</div>
-          <h1 style={{ fontSize: '24px', fontWeight: 700, color: '#1E293B' }}>
-            This store is coming soon
+      <div className="flex min-h-screen items-center justify-center bg-[#F7F9FC] px-5">
+        <div className="w-full max-w-md rounded-3xl border border-[#E5EAF2] bg-white p-10 text-center space-y-4">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFF4ED] text-[#EA580C]">
+            <Wrench size={22} strokeWidth={1.75} />
+          </div>
+          <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#091124]">
+            Store opening soon
           </h1>
-          <p style={{ color: '#64748B', marginTop: '8px' }}>
-            {data.shop.name} is not published yet. Check back later!
+          <p className="text-sm leading-relaxed text-[#526077]">
+            {data.shop.name} is not published yet. Check back soon.
           </p>
         </div>
       </div>

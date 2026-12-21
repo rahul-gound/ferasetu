@@ -86,7 +86,7 @@ When the user shares a screenshot or photo of the UI:
 - **Always Active:** Every agent and developer MUST strictly obey `nav-rule.md` in the repository root for all navigation, sidebar, tab bar, header, footer, and category filter implementations.
 - **Wayfinding vs. Action Buttons:** Navigation items are spatial wayfinding tools, never mechanical action buttons. They must never follow `button.md`, never receive 3D bottom shelves (`box-shadow: 0 4px 0 0 ...`), and never be forced into `9999px` oval pills.
 - **Flexbox Scroll Invariant:** All main workbench views and flex columns MUST specify `h-full min-h-0` on flex parents and `flex-1 min-h-0 overflow-y-auto` on scrollable content areas to prevent viewport clipping and guarantee vertical scrollability on pages like `/products`.
-- **Naming Invariant:** The visual builder is branded exclusively as **Website Builder** across navigation, headers, and documentation (not "Storefront Studio").
+- **Naming Invariant:** Storefront creation and visual customization now live inside **FeraSetu AI Live Canvas** (`/ferasetu-ai?canvas=1`), replacing the standalone "Website Builder" and "Themes & Design" nav items (legacy `/website-builder` and `/website-design` routes redirect to `/ferasetu-ai?canvas=1`).
 
 ## 11. Mandatory Typography Standard (typography.md)
 - **Always Active:** Every agent and developer MUST strictly follow `typography.md` in the repository root for all text styling, hierarchy, font weights, line heights, and typography tokens across FeraSetu.
