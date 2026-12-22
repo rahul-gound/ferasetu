@@ -117,14 +117,24 @@ export async function handleEmailRoutes(request, env) {
       "SELECT * FROM shop_email_quotas WHERE organization_id = ?"
     ).bind(orgId).first();
 
+    const normalized = String(quotaRow?.last_reset_date || '').slice(0, 10);
+    const todayIst = new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
     const dailyLimit = Number(quotaRow?.daily_limit || 100);
-    const sentToday = Number(quotaRow?.emails_sent_today || 0);
+    const sentToday = normalized && normalized === todayIst ? Number(quotaRow?.emails_sent_today || 0) : 0;
     const extraBalance = Number(quotaRow?.extra_quota_balance || 0);
+
+    const normalizeMerchantHost = (d) =>
+      d && d.domain_type !== 'CUSTOM' && typeof d.domain === 'string'
+        ? { ...d, domain: d.domain.replace(/\.ferasetu\.com$/i, '.ferasetu.store') }
+        : d;
+    const normalizedDefaultIdentity = defaultIdentity && typeof defaultIdentity.email_address === 'string'
+      ? { ...defaultIdentity, email_address: defaultIdentity.email_address.replace(/\.ferasetu\.com$/i, '.ferasetu.store') }
+      : defaultIdentity;
 
     return json({
       activeProvider,
-      defaultIdentity,
-      ferasetuDomain,
+      defaultIdentity: normalizedDefaultIdentity,
+      ferasetuDomain: normalizeMerchantHost(ferasetuDomain),
       customDomain,
       externalConnection: providerConn ? {
         smtp_host: providerConn.smtp_host || '',

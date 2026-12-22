@@ -277,18 +277,11 @@ export default function TransfersPage() {
               <Truck size={24} />
             </div>
             <h3 className="text-base font-bold text-slate-900 mb-1">No transfers found</h3>
-            <p className="text-xs text-slate-500 mb-4">
+            <p className="text-xs text-slate-500">
               {searchQuery
                 ? 'No transfer shipment matched your search query.'
-                : 'Create your first inventory transfer to move products between store locations.'}
+                : 'Use Create transfer above to move products between store locations.'}
             </p>
-            <button
-              type="button"
-              onClick={() => navigate('/transfers/new')}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl shadow-sm hover:bg-blue-700"
-            >
-              <Plus size={14} /> Create First Transfer
-            </button>
           </div>
         ) : (
           <div className="overflow-x-auto">

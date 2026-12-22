@@ -511,17 +511,6 @@ export default function IntegrationsPage() {
             </button>
             <button
               type="button"
-              onClick={() => {
-                setCreatedWebhookSecret(null);
-                setShowWebhookModal(true);
-              }}
-              className="min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs hover:bg-slate-50 active:translate-y-0.5 shadow-xs transition-all flex items-center gap-2 cursor-pointer"
-            >
-              <Key size={15} />
-              <span>Add Webhook</span>
-            </button>
-            <button
-              type="button"
               onClick={() => setShowRequestModal(true)}
               className="min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs hover:bg-slate-50 active:translate-y-0.5 shadow-xs transition-all cursor-pointer"
             >
@@ -681,20 +670,10 @@ export default function IntegrationsPage() {
           {isWebhooksLoading ? (
             <div className="py-8 text-center text-xs text-slate-500">Loading registered webhooks…</div>
           ) : webhooks.length === 0 ? (
-            <div className="py-8 text-center space-y-2">
+            <div className="py-6 text-center">
               <p className="text-xs text-slate-500">
-                No external webhooks registered yet. Add a webhook URL to receive live order and delivery events.
+                No external webhooks registered yet. Use Add Webhook above to receive live order and delivery events.
               </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setCreatedWebhookSecret(null);
-                  setShowWebhookModal(true);
-                }}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold cursor-pointer"
-              >
-                Register First Webhook
-              </button>
             </div>
           ) : (
             <div className="overflow-x-auto">

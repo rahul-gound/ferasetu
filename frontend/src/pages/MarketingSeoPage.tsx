@@ -128,9 +128,12 @@ export default function MarketingSeoPage() {
   }, [productsList.length]);
 
   const seoHealthScore = useMemo(() => {
-    if (productsList.length === 0) return 85;
-    const penalized = (missingDescriptionProducts.length * 5) + (missingImageAltCount * 2);
-    return Math.max(50, Math.min(98, 100 - penalized));
+    if (productsList.length === 0) return 40;
+    const total = productsList.length;
+    const describedRatio = (total - missingDescriptionProducts.length) / total;
+    const imageAltRatio = (total - missingImageAltCount) / total;
+    // 40 pts for live store setup + 40 pts product descriptions + 20 pts image alt text
+    return Math.round(40 + describedRatio * 40 + imageAltRatio * 20);
   }, [productsList.length, missingDescriptionProducts.length, missingImageAltCount]);
 
   const searchImpressions = analyticsData?.total_visits ? Math.round(analyticsData.total_visits * 4.2) : 0;
@@ -328,8 +331,8 @@ export default function MarketingSeoPage() {
         {/* SECTION 1: Growth Telemetry Ledger */}
         <section className="bg-surface-container-lowest rounded-xl border border-outline-variant/30 shadow-xs p-6 flex flex-col gap-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base sm:text-lg font-semibold text-on-surface">Store Discovery Telemetry</h2>
-            <span className="text-xs text-secondary font-medium">Past 30 Days Rolling Cycle</span>
+            <h2 className="text-base sm:text-lg font-semibold text-on-surface">Search visibility</h2>
+            <span className="text-xs text-secondary font-medium">Last 30 days</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 pt-1">
@@ -358,7 +361,7 @@ export default function MarketingSeoPage() {
                 <span className="text-sm text-on-surface-variant ml-1 font-medium">pages</span>
               </div>
               <div className="flex items-center justify-between text-xs text-on-surface-variant">
-                <span>Auto-sitemap active</span>
+                <span>Product list synced</span>
                 <a
                   href={`${canonicalStoreUrl}/sitemap.xml`}
                   target="_blank"
@@ -389,9 +392,9 @@ export default function MarketingSeoPage() {
 
             {/* Metric 4: Search Clicks */}
             <div className="flex flex-col justify-between p-4 bg-surface-container-low rounded-lg border border-outline-variant/20">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-secondary uppercase tracking-wider">Search Clicks</span>
-                <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-semibold">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap">Search Clicks</span>
+                <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-semibold shrink-0">
                   {searchClicks > 0 ? 'Active' : '—'}
                 </span>
               </div>

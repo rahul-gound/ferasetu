@@ -710,8 +710,12 @@ export default function EmailSettingsPage() {
   const syncedDomainsCount = useMemo(() => {
     const seen = new Set<string>();
     for (const d of domainsList) {
-      const name = String(d?.domain || '').trim().toLowerCase();
-      if (name) seen.add(name);
+      let name = String(d?.domain || '').trim().toLowerCase();
+      if (!name) continue;
+      if (d?.domain_type !== 'CUSTOM' && name.endsWith('.ferasetu.com')) {
+        name = name.replace(/\.ferasetu\.com$/, '.ferasetu.store');
+      }
+      seen.add(name);
     }
     const cd = String((user as any)?.custom_domain || '').trim().toLowerCase();
     if (cd) seen.add(cd);
@@ -733,7 +737,7 @@ export default function EmailSettingsPage() {
   const activeProvider = settingsData?.activeProvider || 'FERASETU';
   const ferasetuDomain = settingsData?.ferasetuDomain;
   const customDomains = domainsList.filter(d => d.domain_type === 'CUSTOM');
-  const defaultSender = settingsData?.defaultIdentity?.email_address || `orders@${ferasetuDomain?.domain || `${user?.subdomain || 'mystore'}.ferasetu.store`}`;
+  const defaultSender = (settingsData?.defaultIdentity?.email_address || `orders@${ferasetuDomain?.domain || `${user?.subdomain || 'mystore'}.ferasetu.store`}`).replace(/\.ferasetu\.com$/i, '.ferasetu.store');
   const quota = settingsData?.quota || { dailyLimit: 100, sentToday: 0, remainingDaily: 100, extraBalance: 0 };
   const storeSlug =
     ferasetuDomain?.domain?.replace('.ferasetu.store', '')?.replace('.ferasetu.com', '') ||
@@ -1188,14 +1192,11 @@ export default function EmailSettingsPage() {
 
           {/* Hero Card: FeraSetu Mail (Default Active Experience) */}
           <div className="bg-white border-2 border-[#0052FF] rounded-2xl p-6 md:p-8 shadow-sm space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex flex-col gap-4">
               <div>
                 <div className="flex items-center gap-2 mb-1.5">
                   <span className="px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-wide bg-[#0052FF] text-white rounded-full">
                     Recommended Default
-                  </span>
-                  <span className="px-2.5 py-0.5 text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full flex items-center gap-1">
-                    <CheckCircle2 size={13} /> Active &amp; Protected
                   </span>
                 </div>
                 <h2 className="text-xl md:text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
@@ -1207,11 +1208,11 @@ export default function EmailSettingsPage() {
                 </p>
               </div>
 
-              <div className="text-left sm:text-right">
-                <div className="text-xs font-semibold text-slate-500 min-w-0 sm:whitespace-nowrap">Default sender</div>
-                <div className="font-mono text-sm md:text-base font-extrabold text-[#0052FF] break-all">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-200/80 px-4 py-2.5">
+                <span className="text-xs font-semibold text-slate-500 whitespace-nowrap">Default sender</span>
+                <span className="font-mono text-xs sm:text-sm font-extrabold text-[#0052FF] whitespace-nowrap">
                   orders@{ferasetuSubdomain}
-                </div>
+                </span>
               </div>
             </div>
 
@@ -1257,7 +1258,7 @@ export default function EmailSettingsPage() {
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-mono font-bold text-sm text-slate-900">
-                          {ident.email_address}
+                          {ident.email_address.replace(/\.ferasetu\.com$/i, '.ferasetu.store')}
                         </span>
                         {ident.is_default === 1 && (
                           <span className="px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide bg-[#0052FF] text-white rounded-full">

@@ -176,7 +176,12 @@ export default function OperationsDashboard({
   const metrics = useMemo(() => {
     const valid = filteredOrders.filter((o) => String(o.status || '').toLowerCase() !== 'cancelled');
     const grossSales = valid.reduce((sum, o) => sum + getOrderTotal(o), 0);
-    const pendingOrders = orders.filter((o) => String(o.status || '').toLowerCase() === 'pending');
+    const pendingOrders = orders.filter((o) => {
+      const s = String(o.status || '').toLowerCase();
+      if (s === 'cancelled' || s === 'refunded') return false;
+      const ps = String(o.payment_status || '').toLowerCase();
+      return s === 'pending' || (ps !== 'paid' && ps !== 'captured');
+    });
     const lowStockProducts = products.filter((p) => Number(p.stock_quantity || 0) <= 5);
     const paidTotal = valid
       .filter((o) => {
@@ -398,7 +403,15 @@ export default function OperationsDashboard({
         <StatCard
           title="Pending orders"
           value={isLoading ? '...' : metrics.pendingCount}
-          subtitle={isLoading ? 'Checking queue' : metrics.pendingCount > 0 ? 'Needs confirmation' : 'All caught up'}
+          subtitle={
+            isLoading
+              ? 'Checking queue'
+              : metrics.pendingCount > 0
+              ? metrics.unpaidCount > 0
+                ? `${metrics.unpaidCount} awaiting payment`
+                : 'Needs confirmation'
+              : 'All caught up'
+          }
           icon={<ShoppingCart className="h-4 w-4" strokeWidth={2} />}
           accent="orange"
         />

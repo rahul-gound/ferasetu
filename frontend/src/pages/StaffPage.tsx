@@ -494,78 +494,76 @@ export default function StaffPage() {
         </div>
 
         {/* Tab Navigation Segmented Bar */}
-        <div role="tablist" aria-label="Staff management tabs" className="flex items-center justify-between border-b border-slate-200/80 overflow-x-auto scrollbar-none">
-          <div className="flex items-center gap-1 sm:gap-2">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'directory'}
-              onClick={() => setActiveTab('directory')}
-              className={`pb-3 px-3 text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer border-b-2 rounded-none shadow-none ${
-                activeTab === 'directory'
-                  ? 'border-[#0052FF] text-[#0052FF]'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              <Users size={16} />
-              <span>Team Directory</span>
-              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-[#0052FF]">
-                {allStaff.length}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'roles'}
-              onClick={() => setActiveTab('roles')}
-              className={`pb-3 px-3 text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer border-b-2 rounded-none shadow-none ${
-                activeTab === 'roles'
-                  ? 'border-[#0052FF] text-[#0052FF]'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              <ShieldCheck size={16} />
-              <span>Roles &amp; Permissions Guide</span>
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'stations'}
-              onClick={() => setActiveTab('stations')}
-              className={`pb-3 px-3 text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer border-b-2 rounded-none shadow-none ${
-                activeTab === 'stations'
-                  ? 'border-[#0052FF] text-[#0052FF]'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              <Store size={16} />
-              <span>Station Assignments</span>
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'audit'}
-              onClick={() => setActiveTab('audit')}
-              className={`pb-3 px-3 text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer border-b-2 rounded-none shadow-none ${
-                activeTab === 'audit'
-                  ? 'border-[#0052FF] text-[#0052FF]'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              <History size={16} />
-              <span>Access &amp; Security Log</span>
-            </button>
-          </div>
-
-          <div className="hidden md:flex items-center gap-2 pb-3 text-xs text-slate-500">
-            <span>Least-Privilege Principle:</span>
-            <span className="font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">
-              Active &amp; Enforced
+        <div role="tablist" aria-label="Staff management tabs" className="flex items-center gap-1 sm:gap-2 border-b border-slate-200/80 overflow-x-auto scrollbar-none">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'directory'}
+            onClick={() => setActiveTab('directory')}
+            className={`pb-3 px-3 text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer border-b-2 rounded-none shadow-none whitespace-nowrap shrink-0 ${
+              activeTab === 'directory'
+                ? 'border-[#0052FF] text-[#0052FF]'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <Users size={16} />
+            <span>Team Directory</span>
+            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-[#0052FF]">
+              {allStaff.length}
             </span>
-          </div>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'roles'}
+            onClick={() => setActiveTab('roles')}
+            className={`pb-3 px-3 text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer border-b-2 rounded-none shadow-none whitespace-nowrap shrink-0 ${
+              activeTab === 'roles'
+                ? 'border-[#0052FF] text-[#0052FF]'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <ShieldCheck size={16} />
+            <span>Roles &amp; Permissions</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'stations'}
+            onClick={() => setActiveTab('stations')}
+            className={`pb-3 px-3 text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer border-b-2 rounded-none shadow-none whitespace-nowrap shrink-0 ${
+              activeTab === 'stations'
+                ? 'border-[#0052FF] text-[#0052FF]'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <Store size={16} />
+            <span>Stations</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'audit'}
+            onClick={() => setActiveTab('audit')}
+            className={`pb-3 px-3 text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer border-b-2 rounded-none shadow-none whitespace-nowrap shrink-0 ${
+              activeTab === 'audit'
+                ? 'border-[#0052FF] text-[#0052FF]'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <History size={16} />
+            <span>Security Log</span>
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2 text-xs text-slate-500 -mt-4">
+          <span>Least-Privilege Principle:</span>
+          <span className="font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">
+            Active &amp; Enforced
+          </span>
         </div>
 
         {/* TAB 1: TEAM DIRECTORY */}
@@ -660,12 +658,12 @@ export default function StaffPage() {
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-slate-100 bg-slate-50/70 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                      <th className="py-3.5 px-6">Team Member</th>
-                      <th className="py-3.5 px-4">Role &amp; Responsibilities</th>
-                      <th className="py-3.5 px-4">Assigned Station</th>
-                      <th className="py-3.5 px-4">Security Scope</th>
-                      <th className="py-3.5 px-4">Status</th>
-                      <th className="py-3.5 px-6 text-right">Actions</th>
+                      <th className="py-3.5 px-4">Team Member</th>
+                      <th className="py-3.5 px-3">Role &amp; Responsibilities</th>
+                      <th className="py-3.5 px-3">Station</th>
+                      <th className="py-3.5 px-3">Security Scope</th>
+                      <th className="py-3.5 px-3">Status</th>
+                      <th className="py-3.5 px-4 text-right whitespace-nowrap">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-xs text-slate-700">
@@ -673,7 +671,7 @@ export default function StaffPage() {
                       <tr key={staff.id} className="hover:bg-slate-50/60 transition-colors">
                         
                         {/* Member Identity */}
-                        <td className="py-4 px-6">
+                        <td className="py-4 px-4">
                           <div className="flex items-center gap-3">
                             <div
                               className={`w-10 h-10 rounded-xl font-bold text-xs flex items-center justify-center shrink-0 ${
@@ -709,7 +707,7 @@ export default function StaffPage() {
                         </td>
 
                         {/* Role Details */}
-                        <td className="py-4 px-4">
+                        <td className="py-4 px-3">
                           <div className="flex flex-col gap-0.5">
                             <span
                               className={`inline-flex items-center w-fit px-2 py-0.5 rounded-md font-semibold text-xs ${
@@ -731,7 +729,7 @@ export default function StaffPage() {
                         </td>
 
                         {/* Station */}
-                        <td className="py-4 px-4">
+                        <td className="py-4 px-3">
                           <div className="flex items-center gap-1.5 text-slate-800 font-medium">
                             <MapPin size={13} className="text-slate-400 shrink-0" />
                             <span className="truncate">{staff.station}</span>
@@ -739,14 +737,14 @@ export default function StaffPage() {
                         </td>
 
                         {/* Scope */}
-                        <td className="py-4 px-4 min-w-[200px]">
+                        <td className="py-4 px-3 max-w-[200px]">
                           <span className="text-slate-600 leading-relaxed text-xs">
                             {staff.scopeSummary}
                           </span>
                         </td>
 
                         {/* Status */}
-                        <td className="py-4 px-4">
+                        <td className="py-4 px-3 whitespace-nowrap">
                           {staff.status === 'active' ? (
                             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
@@ -761,10 +759,10 @@ export default function StaffPage() {
                         </td>
 
                         {/* Actions */}
-                        <td className="py-4 px-6 text-right">
+                        <td className="py-4 px-4 text-right whitespace-nowrap">
                           {staff.isOwner ? (
-                            <span className="text-xs text-slate-400 font-medium italic">
-                              Immutable Super Admin
+                            <span className="text-xs text-slate-500 font-medium">
+                              Owner only
                             </span>
                           ) : staff.status === 'pending' ? (
                             <div className="inline-flex items-center gap-2">

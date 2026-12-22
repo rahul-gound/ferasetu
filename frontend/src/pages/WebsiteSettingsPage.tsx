@@ -202,7 +202,7 @@ export default function WebsiteSettingsPage() {
     <div className="min-h-full bg-slate-50/50 py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8 animate-fade-in">
       <SEO
         title="SEO & Settings | FeraSetu"
-        description="Configure Google & Bing search indexing, XML sitemap, meta tags, and storefront discovery controls."
+        description="Control how your store appears in Google, Bing, and local search results, and manage public access."
       />
 
       {/* Header & Quick Navigation Bar */}
@@ -216,7 +216,7 @@ export default function WebsiteSettingsPage() {
             SEO &amp; Settings
           </h1>
           <p className="text-sm text-slate-600 mt-1 max-w-2xl">
-            Control how your store appears on Google, Microsoft Bing, and local search engines. Manage SEO metadata, sitemaps, and public access.
+            Control how your store appears on Google, Bing, and local searches. Update your store title, description, and public access.
           </p>
         </div>
 
@@ -276,7 +276,7 @@ export default function WebsiteSettingsPage() {
                     Search Engine Visibility & Indexing
                   </h2>
                   <p className="text-xs text-slate-500">
-                    Choose which search engines are permitted to index and showcase your storefront
+                    Choose where your store and products can appear in search results
                   </p>
                 </div>
               </div>
@@ -430,7 +430,7 @@ export default function WebsiteSettingsPage() {
             {/* Quick Ping / Refresh CTA */}
             <div className="flex items-center justify-between pt-2">
               <div className="text-xs text-slate-500">
-                Updated your catalog recently? Request instant crawl.
+                Updated your products recently? Ask search engines to check your store.
               </div>
               <button
                 type="button"
@@ -612,7 +612,7 @@ export default function WebsiteSettingsPage() {
         {/* Right Column: Live Search Engine & Social Preview (5 cols on lg) */}
         <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-20">
           <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
                 <Eye size={18} className="text-blue-600" />
                 <h3 className="text-sm font-bold text-slate-900 whitespace-nowrap">Live preview</h3>
@@ -683,10 +683,10 @@ export default function WebsiteSettingsPage() {
                 {/* Search Engine Badges Status */}
                 <div className="pt-3 mt-3 border-t border-slate-100 flex flex-wrap gap-2 text-xs font-medium text-slate-600">
                   <span className={`px-2 py-0.5 rounded-md ${settings.show_on_google ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-500'}`}>
-                    {settings.show_on_google ? 'Google indexing enabled' : 'Google hidden'}
+                    {settings.show_on_google ? 'Shown on Google' : 'Hidden on Google'}
                   </span>
                   <span className={`px-2 py-0.5 rounded-md ${settings.show_on_bing ? 'bg-teal-50 text-teal-700' : 'bg-slate-100 text-slate-500'}`}>
-                    {settings.show_on_bing ? 'Bing indexing enabled' : 'Bing hidden'}
+                    {settings.show_on_bing ? 'Shown on Bing' : 'Hidden on Bing'}
                   </span>
                   <span className={`px-2 py-0.5 rounded-md ${settings.show_on_local_maps ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-500'}`}>
                     {settings.show_on_local_maps ? 'Maps discovery on' : 'Maps hidden'}

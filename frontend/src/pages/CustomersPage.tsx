@@ -473,30 +473,18 @@ export default function CustomersPage() {
 
       {/* Compact Customer Segments Helper */}
       {showSegmentGuide && (
-        <div className="bg-[#EFF5FF] rounded-xl border border-[#BFDBFE] px-4 py-3 text-xs text-[#091124] flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-[#EFF5FF] rounded-xl border border-[#BFDBFE] px-4 py-3 text-xs text-[#091124] flex items-center justify-between gap-3">
           <p className="text-[#334155]">
-            <strong className="text-[#091124]">Customer segments</strong> group shoppers automatically by order history.
+            <strong className="text-[#091124]">Customer segments</strong> group shoppers automatically by order history. Use Create segment above to get started.
           </p>
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                setSegmentInitialTemplate('subscribers-no-orders');
-                setIsSegmentModalOpen(true);
-              }}
-              className="px-3 py-1.5 rounded-lg bg-white border border-[#BFDBFE] text-[#0052FF] font-semibold hover:bg-[#EFF5FF] cursor-pointer"
-            >
-              Create starter segment
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowSegmentGuide(false)}
-              className="p-1 rounded-lg text-[#526077] hover:text-[#091124] cursor-pointer"
-              aria-label="Dismiss segments tip"
-            >
-              <X size={15} />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setShowSegmentGuide(false)}
+            className="p-1 rounded-lg text-[#526077] hover:text-[#091124] cursor-pointer shrink-0"
+            aria-label="Dismiss segments tip"
+          >
+            <X size={15} />
+          </button>
         </div>
       )}
 
@@ -636,14 +624,14 @@ export default function CustomersPage() {
                       </td>
 
                       {/* Account Status Badge */}
-                      <td className="py-3.5 px-4">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
                         {isRegistered ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                            <CheckCircle2 size={11} className="text-emerald-600" />
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full whitespace-nowrap">
+                            <CheckCircle2 size={11} className="text-emerald-600 shrink-0" />
                             Registered Account
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full whitespace-nowrap">
                             Guest Shopper
                           </span>
                         )}
