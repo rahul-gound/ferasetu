@@ -210,7 +210,7 @@ export default function WebsiteSettingsPage() {
         <div>
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-orange-600 mb-1">
             <Sliders size={15} />
-            <span>Storefront / SEO &amp; Settings</span>
+            <span>Online Store / SEO &amp; Settings</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
             SEO &amp; Settings
@@ -227,7 +227,7 @@ export default function WebsiteSettingsPage() {
             className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all shadow-2xs hover:border-slate-300 whitespace-nowrap shrink-0"
           >
             <Layers size={15} className="text-[#0052FF]" />
-            <span>Open AI Canvas</span>
+            <span>Edit with FeraSetu AI</span>
           </Link>
 
           {/* Live Storefront Link */}

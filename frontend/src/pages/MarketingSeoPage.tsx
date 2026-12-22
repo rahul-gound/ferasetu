@@ -237,15 +237,15 @@ export default function MarketingSeoPage() {
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-col gap-1 min-w-0">
               <div className="flex items-center gap-2 text-xs font-medium text-secondary uppercase tracking-wider">
-                <span>Growth</span>
+                <span>Online Store</span>
                 <span className="text-outline-variant">/</span>
-                <span className="text-primary font-medium">Marketing &amp; SEO</span>
+                <span className="text-primary font-medium">SEO &amp; Settings</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-bold text-on-surface tracking-tight">
-                Marketing &amp; SEO
+                SEO report
               </h1>
               <p className="text-sm text-on-surface-variant max-w-2xl">
-                Help more local customers discover {storeName} and turn online visibility into sales with zero intermediary commissions.
+                Help local shoppers find {storeName} on Google and turn search visits into direct sales.
               </p>
             </div>
 
@@ -291,7 +291,7 @@ export default function MarketingSeoPage() {
                   : 'text-secondary hover:text-on-surface hover:bg-surface-container-low'
               }`}
             >
-              SEO Workspace
+              SEO overview
             </button>
             <button
               type="button"

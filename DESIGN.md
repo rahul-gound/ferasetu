@@ -94,13 +94,20 @@ components:
 - **Audience:** The Global Independent Shopkeeper (kirana stores, bodegas, boutiques, neighborhood merchants across 48+ regions).
 - **Core Value:** 0% marketplace commission, direct bank settlements, zero technical jargon.
 
-### Color Palette
-- **Primary Sovereign Blue (`#0052FF`):** Confident institutional reliability. Primary action color.
+### Color Palette & Accent Semantic Rule
+- **Sovereign Blue (`#0052FF`) — Utility, CRUD & Navigation:** Active sidebar links, active section tab underlines, links, copy/edit/filter controls, focus rings, and informational accents.
+- **Saffron Orange (`#EA580C` / `#C2410C`) — Money, Growth & Primary Actions:** Actionable order badges, `Upgrade` / `Plan` CTAs, checkout and 0%-commission highlights, and high-priority revenue buttons.
 - **Pure White Canvas (`#FFFFFF`):** High-clarity ground providing expansive breathing room.
-- **Restrained Saffron/Orange Accent (`#EA580C` / `#C2410C`):** Warm commerce accents and energy. Never decorative clutter.
 - **Deep Slate Typography (`#0F172A` / `#475569`):** High-contrast sunlight legibility under harsh shop lights.
-- **Surface Foundations (`#FFFFFF` / `#F8FAFC`):** Generous, clean backgrounds that create trust and visual stability.
+- **Surface Foundations (`#FFFFFF` / `#F8FAFC`):** Clean backgrounds that create trust and visual stability.
 - **Zero Neon / Purple Slop Invariant:** Never introduce random purple, violet, or neon gradients. No decorative color blobs.
+
+### Dashboard Navigation & Media Policy
+- **9 Top-Level Items (Zero Desktop Sidebar Scroll):** `Home`, `Orders` (actionable badge only), `Products` (`Products` | `Transfers`), `Customers`, `Online Store` (`SEO & Settings` | `Domains`), `Offers` (`Discounts` | `Gift Cards`), `Money` (`Payments` | `Analytics`), `FeraSetu AI` (`Assistant` | `WhatsApp` | `Credits`), and bottom-pinned `Settings` (`Staff` | `Email` | `Integrations` | `Billing`) plus footer utility link `Help & Community` (`Help` | `Community`).
+- **Mobile 4+1 Bottom Nav (`< md`):** `Home`, `Orders`, `Products`, `Money`, and `More` (opens drawer with the remaining items).
+- **No Standalone Website Builder:** Storefront design lives exclusively inside **FeraSetu AI** (`/ferasetu-ai?canvas=1`). Never add a `Website Builder` item or `Builder` tab to the sidebar or `Online Store` tabs.
+- **No Compound Labels / No Static Badges:** Keep labels to 1–2 plain words (approved exceptions: `SEO & Settings`, `Help & Community`). Reserve badges strictly for actionable items (pending/unpaid orders, unread support replies).
+- **Media Policy:** Use real merchant photography, clean UI, or Lucide icons (`strokeWidth={1.75}`). No AI-generated images anywhere.
 
 ---
 
@@ -187,7 +194,7 @@ components:
 ### C. Human Copy & Anti-Slop Standard
 - Apply `taste-copywriting` + `unslop-text` before `deslop.py`: write plain, active, concrete merchant copy; zero hype or virtue words (`honest`, `calm`, `seamless`, `revolutionary`, `empower`, `unlock`); zero fake metrics, reviews, or testimonials; never scan raw JSX class names as prose.
 - **Navigation vs. Buttons:** Tactile inward press physics belong **only** on action buttons (`Button` variants). Sidebar links, top nav links, segmented controls, and tabs stay flat wayfinding elements (`nav-rule.md`).
-- **Zero Sarvam Invariant:** Never display or reference Sarvam AI anywhere. Powered exclusively by Sovereign FeraSetu AI (`https://ai.fera-search.tech/v1`).
+- **Zero Sarvam Invariant:** Never display or reference Sarvam AI anywhere. Powered exclusively by FeraSetu AI.
 
 ---
 

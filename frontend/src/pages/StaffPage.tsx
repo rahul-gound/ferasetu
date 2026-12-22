@@ -381,9 +381,9 @@ export default function StaffPage() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-2 border-b border-slate-200/80">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 text-xs font-medium text-slate-500 uppercase tracking-wider">
-              <span>Store Operations</span>
+              <span>Settings</span>
               <span className="text-slate-300">/</span>
-              <span className="text-slate-900 font-semibold">Team &amp; Access Control</span>
+              <span className="text-slate-900 font-semibold">Staff</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
               Staff &amp; Access Management
