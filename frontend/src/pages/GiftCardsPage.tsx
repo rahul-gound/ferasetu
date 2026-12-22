@@ -210,7 +210,7 @@ export default function GiftCardsPage() {
               <p className="text-xl font-bold text-amber-700 mt-0.5">
                 ₹{Number(stats.outstanding_balance_obligation || 0).toLocaleString('en-IN')}
               </p>
-              <span className="text-[10px] text-slate-400">Future store obligation</span>
+              <span className="text-xs text-slate-600">Future store obligation</span>
             </div>
 
             <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
@@ -220,7 +220,7 @@ export default function GiftCardsPage() {
               <p className="text-xl font-bold text-emerald-700 mt-0.5">
                 ₹{Number(stats.total_redeemed_value || 0).toLocaleString('en-IN')}
               </p>
-              <span className="text-[11px] text-slate-400">0% fee taken</span>
+              <span className="text-[11px] text-slate-600">0% fee taken</span>
             </div>
           </div>
           )}
@@ -293,7 +293,7 @@ export default function GiftCardsPage() {
                           className="h-full w-full object-cover"
                         />
                         <div className="absolute top-2.5 right-2.5">
-                          <Badge className="bg-emerald-600 text-white font-bold text-[10px]">
+                          <Badge className="bg-emerald-600 text-white font-medium text-xs">
                             ACTIVE IN STORE
                           </Badge>
                         </div>
@@ -304,7 +304,7 @@ export default function GiftCardsPage() {
                           {p.description}
                         </p>
                         <div className="pt-2 border-t border-slate-100">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 block mb-1.5">
                             Available Denominations
                           </span>
                           <div className="flex flex-wrap gap-1.5">
@@ -336,7 +336,7 @@ export default function GiftCardsPage() {
 
             {issuedCards.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
-                <Gift size={32} className="mx-auto text-slate-400 mb-3" />
+                <Gift size={32} className="mx-auto text-slate-600 mb-3" />
                 <h4 className="text-base font-bold text-slate-800">No individual gift cards issued yet</h4>
                 <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1 mb-4">
                   Individual codes are created automatically when orders are fulfilled, or issued directly by you.
@@ -372,7 +372,7 @@ export default function GiftCardsPage() {
                               navigator.clipboard.writeText(card.code);
                               toast.success('Gift card code copied!');
                             }}
-                            className="text-slate-400 hover:text-slate-600"
+                            className="text-slate-600 hover:text-slate-600"
                             title="Copy code"
                           >
                             <Copy size={12} />
@@ -388,11 +388,11 @@ export default function GiftCardsPage() {
                           {card.recipient_email || card.recipient_name || 'Direct issue'}
                         </td>
                         <td className="px-4 py-3.5">
-                          <Badge className="bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                          <Badge className="bg-emerald-100 text-emerald-800 text-xs font-medium">
                             {card.status || 'Active'}
                           </Badge>
                         </td>
-                        <td className="px-4 py-3.5 text-slate-400 text-[11px]">
+                        <td className="px-4 py-3.5 text-slate-600 text-[11px]">
                           {card.created_at?.slice(0, 10) || 'Today'}
                         </td>
                       </tr>
@@ -461,7 +461,7 @@ export default function GiftCardsPage() {
                   Card Value (INR ₹) <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative mt-1">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-600">
                     ₹
                   </span>
                   <Input

@@ -242,7 +242,7 @@ export default function SupportPage() {
     <div className="mx-auto max-w-5xl space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5EAF2] pb-5">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-[#091124]">
+          <h1 className="font-display text-xl leading-7 sm:text-2xl sm:leading-8 font-bold tracking-[-0.025em] text-[#091124]">
             Support
           </h1>
           <p className="mt-1 text-sm text-[#526077]">

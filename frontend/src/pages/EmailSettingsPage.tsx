@@ -766,7 +766,7 @@ export default function EmailSettingsPage() {
               Operational
             </span>
           </div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-3">
+          <h1 className="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight flex items-center gap-3">
             <Globe className="text-[#0052FF]" size={28} />
             Domains &amp; Email
           </h1>
@@ -856,10 +856,10 @@ export default function EmailSettingsPage() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-base md:text-lg font-extrabold text-slate-900">
+                    <span className="font-mono text-base md:text-lg font-bold text-slate-900">
                       {ferasetuSubdomain}
                     </span>
-                    <span className="px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide bg-blue-100 text-[#0052FF] rounded-full">
+                    <span className="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide bg-blue-100 text-[#0052FF] rounded-full">
                       Platform Default
                     </span>
                     <span className="px-2.5 py-0.5 text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full flex items-center gap-1">
@@ -922,10 +922,10 @@ export default function EmailSettingsPage() {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-base md:text-lg font-extrabold text-slate-900">
+                        <span className="font-mono text-base md:text-lg font-bold text-slate-900">
                           {domain.domain}
                         </span>
-                        <span className="px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide bg-slate-100 text-slate-700 rounded-full">
+                        <span className="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide bg-slate-100 text-slate-700 rounded-full">
                           Custom Domain
                         </span>
                         {domain.verification_status === 'VERIFIED' ? (
@@ -979,7 +979,7 @@ export default function EmailSettingsPage() {
                             deleteDomainMutation.mutate(domain.id);
                           }
                         }}
-                        className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg transition-colors"
+                        className="p-1.5 text-slate-600 hover:text-rose-600 rounded-lg transition-colors"
                         title="Remove Domain"
                       >
                         <Trash2 size={16} />
@@ -1050,7 +1050,7 @@ export default function EmailSettingsPage() {
                 <div className="flex items-center gap-2">
                   <Sparkles size={18} className="text-[#FF6B35]" />
                   <h3 className="text-lg font-bold text-slate-900 tracking-tight">Buy a New Custom Domain</h3>
-                  <span className="px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide bg-orange-100 text-[#FF6B35] rounded-full">
+                  <span className="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide bg-orange-100 text-[#FF6B35] rounded-full">
                     Zero Setup
                   </span>
                 </div>
@@ -1115,7 +1115,7 @@ export default function EmailSettingsPage() {
                           Available
                         </span>
                       </div>
-                      <div className="text-base font-extrabold text-[#0052FF]">
+                      <div className="text-base font-bold text-[#0052FF]">
                         {res.currency === 'USD' || !res.currency
                           ? `$${res.price ?? 9.98} USD`
                           : `₹${res.priceInr ?? res.price}`}
@@ -1169,7 +1169,7 @@ export default function EmailSettingsPage() {
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs font-bold">
                 <span className="text-slate-600">Sent Today:</span>
-                <span className="text-slate-900 font-mono">
+                <span className="text-slate-900 tabular-nums">
                   {quota.sentToday} / {quota.dailyLimit} emails ({quota.remainingDaily} remaining)
                 </span>
               </div>
@@ -1195,11 +1195,11 @@ export default function EmailSettingsPage() {
             <div className="flex flex-col gap-4">
               <div>
                 <div className="flex items-center gap-2 mb-1.5">
-                  <span className="px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-wide bg-[#0052FF] text-white rounded-full">
+                  <span className="px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide bg-[#0052FF] text-white rounded-full">
                     Recommended Default
                   </span>
                 </div>
-                <h2 className="text-xl md:text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+                <h2 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
                   <ShieldCheck className="text-[#0052FF]" size={24} />
                   FeraSetu Managed Mail
                 </h2>
@@ -1210,7 +1210,7 @@ export default function EmailSettingsPage() {
 
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-200/80 px-4 py-2.5">
                 <span className="text-xs font-semibold text-slate-500 whitespace-nowrap">Default sender</span>
-                <span className="font-mono text-xs sm:text-sm font-extrabold text-[#0052FF] whitespace-nowrap">
+                <span className="font-mono text-xs sm:text-sm font-bold text-[#0052FF] whitespace-nowrap">
                   orders@{ferasetuSubdomain}
                 </span>
               </div>
@@ -1261,7 +1261,7 @@ export default function EmailSettingsPage() {
                           {ident.email_address.replace(/\.ferasetu\.com$/i, '.ferasetu.store')}
                         </span>
                         {ident.is_default === 1 && (
-                          <span className="px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide bg-[#0052FF] text-white rounded-full">
+                          <span className="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide bg-[#0052FF] text-white rounded-full">
                             Default Sender
                           </span>
                         )}
@@ -1288,7 +1288,7 @@ export default function EmailSettingsPage() {
                             </button>
                             <button
                               onClick={() => setEditingIdentityId(null)}
-                              className="px-1 text-slate-400 hover:text-slate-600"
+                              className="px-1 text-slate-600 hover:text-slate-600"
                             >
                               ✕
                             </button>
@@ -1319,7 +1319,7 @@ export default function EmailSettingsPage() {
                       {ident.is_default !== 1 && (
                         <button
                           onClick={() => deleteIdentityMutation.mutate(ident.id)}
-                          className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg transition-colors"
+                          className="p-1.5 text-slate-600 hover:text-rose-600 rounded-lg transition-colors"
                           title="Delete Identity"
                         >
                           <Trash2 size={15} />
@@ -1334,7 +1334,7 @@ export default function EmailSettingsPage() {
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="font-mono font-bold text-sm text-slate-900">{defaultSender}</span>
-                      <span className="px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide bg-[#0052FF] text-white rounded-full">
+                      <span className="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide bg-[#0052FF] text-white rounded-full">
                         Default Sender
                       </span>
                     </div>
@@ -1417,7 +1417,7 @@ export default function EmailSettingsPage() {
                     Active Relay
                   </span>
                 )}
-                {smtpAccordionOpen ? <ChevronUp size={18} className="text-slate-400" /> : <ChevronDown size={18} className="text-slate-400" />}
+                {smtpAccordionOpen ? <ChevronUp size={18} className="text-slate-600" /> : <ChevronDown size={18} className="text-slate-600" />}
               </div>
             </button>
 
@@ -1497,7 +1497,7 @@ export default function EmailSettingsPage() {
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-600"
                       >
                         {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
                       </button>
@@ -1552,7 +1552,7 @@ export default function EmailSettingsPage() {
                   Audit log of recently dispatched transactional emails. Body contents are strictly protected.
                 </p>
               </div>
-              <span className="text-xs font-bold text-slate-500 font-mono">
+              <span className="text-xs font-medium text-slate-600 tabular-nums">
                 Sender: {defaultSender}
               </span>
             </div>
@@ -1561,7 +1561,7 @@ export default function EmailSettingsPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 text-slate-400 uppercase tracking-wider font-semibold">
+                    <tr className="border-b border-slate-200 text-slate-600 uppercase tracking-wider font-semibold">
                       <th className="pb-2.5">Event</th>
                       <th className="pb-2.5">Recipient</th>
                       <th className="pb-2.5">Template / Subject</th>
@@ -1598,7 +1598,7 @@ export default function EmailSettingsPage() {
                 </table>
               </div>
             ) : (
-              <div className="text-center py-8 text-slate-400 text-xs">
+              <div className="text-center py-8 text-slate-600 text-xs">
                 No outgoing emails sent yet. Place an order or click &quot;Send Test Email&quot; above to preview activity.
               </div>
             )}
@@ -1617,7 +1617,7 @@ export default function EmailSettingsPage() {
               </h3>
               <button
                 onClick={() => setShowConnectModal(false)}
-                className="text-slate-400 hover:text-slate-600 text-sm font-bold"
+                className="text-slate-600 hover:text-slate-600 text-sm font-bold"
               >
                 ✕
               </button>
@@ -1662,7 +1662,7 @@ export default function EmailSettingsPage() {
                       Detected: {liveConnectDetection.provider?.name || 'Custom DNS'}
                     </span>
                     {liveConnectDetection.provider?.supports1ClickDns && (
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-[#0052FF] text-white">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide bg-[#0052FF] text-white">
                         1-Click DNS Ready
                       </span>
                     )}
@@ -1734,7 +1734,7 @@ export default function EmailSettingsPage() {
               </div>
               <button
                 onClick={() => setShowDnsModal(false)}
-                className="text-slate-400 hover:text-slate-600 text-sm font-bold"
+                className="text-slate-600 hover:text-slate-600 text-sm font-bold"
               >
                 ✕
               </button>
@@ -1754,7 +1754,7 @@ export default function EmailSettingsPage() {
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-[#0052FF] text-white">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-[#0052FF] text-white">
                         <Zap size={13} /> {activeDetection.provider?.name || 'DNS Provider'}
                       </span>
                       {activeDetection.hasDns ? (
@@ -1767,7 +1767,7 @@ export default function EmailSettingsPage() {
                         </span>
                       )}
                       {activeDetection.provider?.supports1ClickDns && (
-                        <span className="px-2.5 py-0.5 text-[11px] font-extrabold text-blue-800 bg-blue-100 rounded-full">
+                        <span className="px-2.5 py-0.5 text-[11px] font-bold text-blue-800 bg-blue-100 rounded-full">
                           ⚡ 1-Click Connect Ready
                         </span>
                       )}
@@ -1794,7 +1794,7 @@ export default function EmailSettingsPage() {
                     <button
                       onClick={() => handle1ClickDns(activeDomainObj, activeDetection)}
                       disabled={isRadarActive || !activeDetection.hasDns}
-                      className="px-5 py-3 rounded-xl bg-[#0052FF] text-white font-extrabold text-xs hover:bg-[#0042cc] shadow-md flex items-center justify-center gap-2 cursor-pointer transition-all disabled:opacity-50 shrink-0 self-start sm:self-center"
+                      className="px-5 py-3 rounded-xl bg-[#0052FF] text-white font-bold text-xs hover:bg-[#0042cc] shadow-md flex items-center justify-center gap-2 cursor-pointer transition-all disabled:opacity-50 shrink-0 self-start sm:self-center"
                     >
                       <Zap size={15} />
                       <span>{activeDetection.provider?.actionLabel || "Add DNS Records Automatically (1-Click)"}</span>
@@ -1845,7 +1845,7 @@ export default function EmailSettingsPage() {
                     {showManualDnsTable ? 'Hide raw CNAME, TXT, and DKIM/SPF records' : 'Prefer to enter records manually? Click to view all 5 records'}
                   </p>
                 </div>
-                <div className="text-slate-400">
+                <div className="text-slate-600">
                   {showManualDnsTable ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                 </div>
               </button>
@@ -1921,7 +1921,7 @@ export default function EmailSettingsPage() {
                                 <td className="p-2.5 text-right">
                                   <button
                                     onClick={() => copyToClipboard(rec.value, `${idx}_val`)}
-                                    className="p-1 text-slate-400 hover:text-slate-700 rounded transition-colors"
+                                    className="p-1 text-slate-600 hover:text-slate-700 rounded transition-colors"
                                     title="Copy Value"
                                   >
                                     {copiedKey === `${idx}_val` ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
@@ -1931,7 +1931,7 @@ export default function EmailSettingsPage() {
                             ))
                           ) : (
                             <tr>
-                              <td colSpan={4} className="p-4 text-center text-slate-400 text-xs">
+                              <td colSpan={4} className="p-4 text-center text-slate-600 text-xs">
                                 Generating DNS records... click &quot;Check DNS&quot; below.
                               </td>
                             </tr>
@@ -2022,7 +2022,7 @@ export default function EmailSettingsPage() {
               </div>
               <button
                 onClick={() => setSpaceshipNotice(null)}
-                className="text-slate-400 hover:text-slate-600 text-sm font-bold"
+                className="text-slate-600 hover:text-slate-600 text-sm font-bold"
               >
                 ✕
               </button>
@@ -2036,7 +2036,7 @@ export default function EmailSettingsPage() {
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="font-semibold text-slate-600">Official Spaceship Price:</span>
-                  <span className="font-extrabold text-sm text-[#0052FF]">
+                  <span className="font-bold text-sm text-[#0052FF]">
                     {spaceshipNotice.currency === 'USD' ? `$${spaceshipNotice.price || 9.98} USD` : `₹${spaceshipNotice.price || 799}`} / yr
                   </span>
                 </div>
@@ -2093,7 +2093,7 @@ export default function EmailSettingsPage() {
               </h3>
               <button
                 onClick={() => setShowAddAliasModal(false)}
-                className="text-slate-400 hover:text-slate-600 text-sm font-bold"
+                className="text-slate-600 hover:text-slate-600 text-sm font-bold"
               >
                 ✕
               </button>
@@ -2129,11 +2129,11 @@ export default function EmailSettingsPage() {
                     placeholder="support"
                     className="flex-1 px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0052FF]/20 focus:border-[#0052FF] font-mono"
                   />
-                  <span className="text-slate-400 text-sm font-mono">@...</span>
+                  <span className="text-slate-600 text-sm font-mono">@...</span>
                 </div>
                 {/* Suggestions */}
                 <div className="flex items-center gap-1.5 mt-2">
-                  <span className="text-[11px] text-slate-400">Suggestions:</span>
+                  <span className="text-[11px] text-slate-600">Suggestions:</span>
                   {['support', 'billing', 'sales', 'care'].map((sug) => (
                     <button
                       type="button"
@@ -2200,7 +2200,7 @@ export default function EmailSettingsPage() {
               </h3>
               <button
                 onClick={() => setShowTestModal(false)}
-                className="text-slate-400 hover:text-slate-600 text-sm font-bold"
+                className="text-slate-600 hover:text-slate-600 text-sm font-bold"
               >
                 ✕
               </button>

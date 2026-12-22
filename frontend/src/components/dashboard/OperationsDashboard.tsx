@@ -312,7 +312,7 @@ export default function OperationsDashboard({
       {/* Header & Single Primary Action (store URL copy lives in global top bar) */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-1">
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#091124]">
+          <h1 className="font-display text-xl leading-7 sm:text-2xl sm:leading-8 font-bold tracking-tight text-[#091124]">
             {greeting()}, {displayName}
           </h1>
           <p className="text-sm text-[#526077]">
@@ -631,7 +631,7 @@ export default function OperationsDashboard({
                             )}
                           </div>
                           <div>
-                            <p className="font-mono text-xs font-semibold text-[#091124]">
+                            <p className="text-xs font-semibold text-[#0F172A] tabular-nums">
                               #{String(order.id).slice(-6).toUpperCase()}
                             </p>
                             <p className="text-xs text-[#526077] tabular-nums">
@@ -643,7 +643,7 @@ export default function OperationsDashboard({
                       <td className="px-6 py-4">
                         <p className="font-semibold text-[#091124]">{order.customer_name || 'Walk-in customer'}</p>
                         {order.customer_phone && (
-                          <p className="text-xs text-[#526077] font-mono">{order.customer_phone}</p>
+                          <p className="text-xs text-[#475569] tabular-nums">{order.customer_phone}</p>
                         )}
                       </td>
                       <td className="px-6 py-4">

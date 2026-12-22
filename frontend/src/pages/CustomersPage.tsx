@@ -293,7 +293,7 @@ export default function CustomersPage() {
             <span className="p-1.5 rounded-lg bg-blue-50 text-[#0052FF] border border-blue-100">
               <Users size={18} />
             </span>
-            <h1 className="text-xl sm:text-2xl font-black text-[#152238] tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-bold text-[#152238] tracking-tight">
               Customers & Storefront Accounts
             </h1>
           </div>
@@ -321,7 +321,7 @@ export default function CustomersPage() {
             <span className="text-xs font-semibold text-slate-600">Total Customers</span>
             <Users size={16} className="text-[#0052FF]" />
           </div>
-          <div className="text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">
+          <div className="font-display text-[28px] leading-[34px] font-bold tabular-nums tracking-tight text-slate-900">
             {stats.total_customers}
           </div>
           <p className="text-xs text-slate-500 mt-1">Across online and direct store</p>
@@ -332,7 +332,7 @@ export default function CustomersPage() {
             <span className="text-xs font-semibold text-emerald-800">Signed Up Accounts</span>
             <UserCheck size={16} className="text-emerald-600" />
           </div>
-          <div className="text-2xl sm:text-3xl font-bold text-emerald-700 tabular-nums">
+          <div className="font-display text-[28px] leading-[34px] font-bold tabular-nums tracking-tight text-emerald-700">
             {stats.registered_accounts}
           </div>
           <p className="text-xs text-slate-500 mt-1">Registered password accounts</p>
@@ -343,7 +343,7 @@ export default function CustomersPage() {
             <span className="text-xs font-semibold text-slate-600">Repeat Buyers</span>
             <ShoppingBag size={16} className="text-[#0052FF]" />
           </div>
-          <div className="text-2xl sm:text-3xl font-bold text-[#0052FF] tabular-nums">
+          <div className="font-display text-[28px] leading-[34px] font-bold tabular-nums tracking-tight text-[#0052FF]">
             {stats.repeat_buyers}
           </div>
           <p className="text-xs text-slate-500 mt-1">Placed 2+ verified orders</p>
@@ -354,7 +354,7 @@ export default function CustomersPage() {
             <span className="text-xs font-semibold text-slate-600">Lifetime Value</span>
             <IndianRupee size={16} className="text-amber-600" />
           </div>
-          <div className="text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">
+          <div className="font-display text-[28px] leading-[34px] font-bold tabular-nums tracking-tight text-slate-900">
             ₹{stats.total_revenue.toLocaleString('en-IN')}
           </div>
           <p className="text-xs text-slate-500 mt-1">Total revenue generated</p>
@@ -492,7 +492,7 @@ export default function CustomersPage() {
       <div className="bg-white rounded-2xl border border-[#E5EAF1] p-3 sm:p-4 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         {/* Search */}
         <div className="relative flex-1 max-w-md">
-          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-600" />
           <input
             type="text"
             value={searchQuery}
@@ -593,7 +593,7 @@ export default function CustomersPage() {
                             <span className="font-bold text-slate-900 group-hover:text-[#0052FF] transition-colors block truncate">
                               {cust.name}
                             </span>
-                            <span className="text-[11px] text-slate-400">
+                            <span className="text-[11px] text-slate-600">
                               Joined {new Date(cust.created_at).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })}
                             </span>
                           </div>
@@ -604,8 +604,8 @@ export default function CustomersPage() {
                       <td className="py-3.5 px-4">
                         <div className="space-y-0.5">
                           {cust.phone ? (
-                            <div className="flex items-center gap-1.5 text-slate-700 font-mono font-medium">
-                              <Phone size={11} className="text-slate-400" />
+                            <div className="flex items-center gap-1.5 text-slate-700 font-medium tabular-nums">
+                              <Phone size={11} className="text-slate-600" />
                               <span>{cust.phone}</span>
                               {(phoneCounts.get(String(cust.phone).replace(/\D/g, '')) || 0) > 1 && (
                                 <span className="font-sans text-[11px] font-medium px-1.5 py-0.5 rounded bg-[#FFF4ED] text-[#9A3412]">
@@ -616,7 +616,7 @@ export default function CustomersPage() {
                           ) : null}
                           {cust.email && !cust.email.endsWith('.local') ? (
                             <div className="flex items-center gap-1 text-slate-500 text-[11px] truncate max-w-[170px]">
-                              <Mail size={11} className="text-slate-400 shrink-0" />
+                              <Mail size={11} className="text-slate-600 shrink-0" />
                               <span className="truncate">{cust.email}</span>
                             </div>
                           ) : null}
@@ -660,7 +660,7 @@ export default function CustomersPage() {
                             Ordered {new Date(cust.last_order_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                           </span>
                         ) : (
-                          <span className="text-slate-400">Recently signed up</span>
+                          <span className="text-slate-600">Recently signed up</span>
                         )}
                       </td>
 
@@ -680,7 +680,7 @@ export default function CustomersPage() {
                           <button
                             type="button"
                             onClick={() => setSelectedCustomer(cust)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+                            className="p-1.5 rounded-lg text-slate-600 hover:text-slate-700 hover:bg-slate-100 transition-colors"
                             title="View Customer Profile"
                           >
                             <ChevronRight size={15} />
@@ -716,7 +716,7 @@ export default function CustomersPage() {
               <button
                 type="button"
                 onClick={() => setSelectedCustomer(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+                className="p-1.5 rounded-lg text-slate-600 hover:text-slate-700 hover:bg-slate-100 transition-colors"
               >
                 <X size={18} />
               </button>
@@ -727,7 +727,7 @@ export default function CustomersPage() {
               {/* Account Overview Cards */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="p-3.5 rounded-xl border border-slate-100 bg-[#F8FAFC]">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 block mb-1">
                     Account Status
                   </span>
                   <span className={`text-xs font-bold inline-block px-2 py-0.5 rounded-full ${
@@ -740,10 +740,10 @@ export default function CustomersPage() {
                 </div>
 
                 <div className="p-3.5 rounded-xl border border-slate-100 bg-[#F8FAFC]">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 block mb-1">
                     Lifetime Spend
                   </span>
-                  <span className="text-sm font-black text-slate-900 tabular-nums">
+                  <span className="text-sm font-bold text-slate-900 tabular-nums">
                     ₹{selectedCustomer.total_spent.toLocaleString('en-IN')}
                   </span>
                 </div>
@@ -755,8 +755,8 @@ export default function CustomersPage() {
                 <div className="space-y-2 text-xs">
                   {selectedCustomer.phone && (
                     <div className="flex items-center justify-between p-3 rounded-xl border border-slate-100 bg-white">
-                      <div className="flex items-center gap-2 text-slate-700 font-mono">
-                        <Phone size={14} className="text-slate-400" />
+                      <div className="flex items-center gap-2 text-slate-700 tabular-nums">
+                        <Phone size={14} className="text-slate-600" />
                         <span>{selectedCustomer.phone}</span>
                       </div>
                       <button
@@ -772,7 +772,7 @@ export default function CustomersPage() {
                   {selectedCustomer.email && (
                     <div className="flex items-center justify-between p-3 rounded-xl border border-slate-100 bg-white">
                       <div className="flex items-center gap-2 text-slate-700">
-                        <Mail size={14} className="text-slate-400" />
+                        <Mail size={14} className="text-slate-600" />
                         <span className="truncate">{selectedCustomer.email}</span>
                       </div>
                       <a
@@ -786,7 +786,7 @@ export default function CustomersPage() {
 
                   {selectedCustomer.address && (
                     <div className="p-3 rounded-xl border border-slate-100 bg-white flex items-start gap-2">
-                      <MapPin size={14} className="text-slate-400 mt-0.5 shrink-0" />
+                      <MapPin size={14} className="text-slate-600 mt-0.5 shrink-0" />
                       <span className="text-slate-700">{selectedCustomer.address}</span>
                     </div>
                   )}
@@ -798,9 +798,9 @@ export default function CustomersPage() {
                 <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">Past Orders</h4>
 
                 {isLoadingDetail ? (
-                  <div className="p-6 text-center text-xs text-slate-400">Loading order history…</div>
+                  <div className="p-6 text-center text-xs text-slate-600">Loading order history…</div>
                 ) : !customerDetail?.orders || customerDetail.orders.length === 0 ? (
-                  <p className="text-xs text-slate-400 p-4 border border-dashed rounded-xl text-center">
+                  <p className="text-xs text-slate-600 p-4 border border-dashed rounded-xl text-center">
                     No orders recorded yet.
                   </p>
                 ) : (
@@ -808,7 +808,7 @@ export default function CustomersPage() {
                     {customerDetail.orders.map((ord: any) => (
                       <div key={ord.id} className="p-3.5 rounded-xl border border-slate-200 bg-white space-y-2">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-mono font-bold text-slate-800">#{ord.id.slice(-6).toUpperCase()}</span>
+                          <span className="font-semibold text-slate-800 tabular-nums">#{ord.id.slice(-6).toUpperCase()}</span>
                           <span className="font-bold text-slate-900 tabular-nums">₹{Number(ord.total).toLocaleString('en-IN')}</span>
                         </div>
                         <div className="flex items-center justify-between text-[11px] text-slate-500">
@@ -847,7 +847,7 @@ export default function CustomersPage() {
               <button
                 type="button"
                 onClick={() => setIsAddModalOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 cursor-pointer"
+                className="p-1 rounded-lg text-slate-600 hover:text-slate-700 cursor-pointer"
               >
                 <X size={18} />
               </button>

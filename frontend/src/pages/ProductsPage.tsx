@@ -538,7 +538,7 @@ export default function ProductsPage() {
           <div className="relative flex-1">
             <Search
               size={18}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-600"
             />
             <input
               type="text"
@@ -548,7 +548,7 @@ export default function ProductsPage() {
                 setPage(1);
               }}
               placeholder="Search products by title, SKU, barcode (EAN)..."
-              className="w-full h-11 pl-10 pr-9 rounded-xl bg-white text-slate-900 placeholder:text-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#0052FF]/20 transition-all border border-slate-200"
+              className="w-full h-11 pl-10 pr-9 rounded-xl bg-white text-slate-900 placeholder:text-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-[#0052FF]/20 transition-all border border-slate-200"
             />
             {search && (
               <button
@@ -557,7 +557,7 @@ export default function ProductsPage() {
                   setSearch('');
                   setPage(1);
                 }}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-700 cursor-pointer"
               >
                 <X size={16} />
               </button>
@@ -581,7 +581,7 @@ export default function ProductsPage() {
                 <span className="font-semibold capitalize">
                   {statusFilter === 'all' ? 'All' : statusFilter}
                 </span>
-                <ChevronDown size={16} className="text-slate-400" />
+                <ChevronDown size={16} className="text-slate-600" />
               </button>
 
               {showStatusMenu && (
@@ -629,7 +629,7 @@ export default function ProductsPage() {
                     ? 'Low Stock (≤5)'
                     : 'Out of Stock (0)'}
                 </span>
-                <ChevronDown size={16} className="text-slate-400" />
+                <ChevronDown size={16} className="text-slate-600" />
               </button>
 
               {showStockMenu && (
@@ -865,7 +865,7 @@ export default function ProductsPage() {
                                 className="w-full h-full object-cover"
                               />
                             ) : (
-                              <Package size={20} className="text-slate-400" />
+                              <Package size={20} className="text-slate-600" />
                             )}
                           </div>
                           <div className="flex flex-col min-w-0">

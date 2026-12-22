@@ -498,10 +498,16 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
           className={`flex-1 min-h-0 ${
             isOnAiStudio
               ? 'overflow-hidden pb-[60px] md:pb-0'
-              : 'overflow-y-auto p-4 pb-24 sm:p-6 md:pb-6 lg:p-8'
+              : 'overflow-y-auto px-4 py-6 pb-24 sm:px-6 lg:px-8 lg:py-8 md:pb-8'
           }`}
         >
-          {children || <Outlet />}
+          {isOnAiStudio || activeSection === 'orders' ? (
+            children || <Outlet />
+          ) : (
+            <div className="mx-auto w-full max-w-[1200px]">
+              {children || <Outlet />}
+            </div>
+          )}
         </main>
       </div>
 

@@ -489,7 +489,7 @@ export default function IntegrationsPage() {
               <span>/</span>
               <span className="text-[#0052FF] font-semibold">Integrations</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+            <h1 className="font-display text-xl leading-7 sm:text-2xl sm:leading-8 font-bold tracking-tight text-slate-900">
               Integrations
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
@@ -679,7 +679,7 @@ export default function IntegrationsPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-100 text-slate-400 uppercase text-[11px] tracking-wider font-bold">
+                  <tr className="border-b border-slate-100 text-slate-600 uppercase text-[11px] tracking-wider font-bold">
                     <th className="pb-2.5">Endpoint URL</th>
                     <th className="pb-2.5">Subscribed Topics</th>
                     <th className="pb-2.5">Status</th>
@@ -759,7 +759,7 @@ export default function IntegrationsPage() {
 
           {/* Search Bar */}
           <div className="relative min-w-[260px]">
-            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-600" />
             <input
               type="text"
               value={searchQuery}
@@ -787,11 +787,11 @@ export default function IntegrationsPage() {
                         {getIntegrationLogo(service.id, 46)}
                       </div>
                       <div className="min-w-0">
-                        <h4 className="text-sm font-black text-slate-900 truncate">
+                        <h4 className="text-sm font-bold text-slate-900 truncate">
                           {service.name}
                         </h4>
                         <div className="flex items-center gap-1.5 mt-0.5">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
                             {service.category}
                           </span>
                           {service.aiUsable && (
@@ -821,7 +821,7 @@ export default function IntegrationsPage() {
 
                   {service.connectedDetails && (
                     <div className="p-3 rounded-xl bg-slate-50 text-[11px] text-slate-600 font-mono flex items-center gap-2">
-                      <CheckCircle2 size={14} className={isConnected ? "text-emerald-500 shrink-0" : "text-slate-400 shrink-0"} />
+                      <CheckCircle2 size={14} className={isConnected ? "text-emerald-500 shrink-0" : "text-slate-600 shrink-0"} />
                       <span className="truncate">{service.connectedDetails}</span>
                     </div>
                   )}
@@ -829,7 +829,7 @@ export default function IntegrationsPage() {
 
                 <div className="pt-4 border-t border-slate-100 flex flex-col gap-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                    <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
                       {isConnected ? 'Active in Store' : 'Ready to Connect'}
                     </span>
 
@@ -919,7 +919,7 @@ export default function IntegrationsPage() {
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="text-base sm:text-lg font-black text-slate-900">
+                    <h3 className="text-base sm:text-lg font-bold text-slate-900">
                       {selectedAiApp.name} &bull; FeraSetu AI tool
                     </h3>
                     <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-50 text-blue-700">
@@ -938,7 +938,7 @@ export default function IntegrationsPage() {
                   setSelectedAiApp(null);
                   setAiResult(null);
                 }}
-                className="p-2 text-slate-400 hover:text-slate-700 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer"
+                className="p-2 text-slate-600 hover:text-slate-700 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer"
               >
                 <X size={20} />
               </button>
@@ -974,7 +974,7 @@ export default function IntegrationsPage() {
                       className="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 text-xs text-slate-800 font-medium transition-all flex items-center justify-between gap-2 group cursor-pointer"
                     >
                       <span>{p}</span>
-                      <Play size={13} className="text-slate-400 group-hover:text-blue-600 shrink-0" />
+                      <Play size={13} className="text-slate-600 group-hover:text-blue-600 shrink-0" />
                     </button>
                   ))}
                 </div>
@@ -1013,7 +1013,7 @@ export default function IntegrationsPage() {
                       <CheckCircle2 size={15} />
                       <span>Action Dispatched Successfully (HTTP 200)</span>
                     </div>
-                    <span className="text-[11px] font-mono text-slate-400">
+                    <span className="text-[11px] font-mono text-slate-600">
                       ~{aiResult.telemetry?.executionTimeMs || 42}ms &bull; FeraSetu AI
                     </span>
                   </div>
@@ -1040,7 +1040,7 @@ export default function IntegrationsPage() {
 
                   {aiResult.result?.sample_row && (
                     <div className="text-xs text-slate-300">
-                      <span className="text-slate-400 font-bold block mb-1">Row Written to Google Sheets:</span>
+                      <span className="text-slate-600 font-bold block mb-1">Row Written to Google Sheets:</span>
                       <code className="text-[11px] font-mono bg-black/40 px-2 py-1 rounded block">
                         {JSON.stringify(aiResult.result.sample_row)}
                       </code>
@@ -1048,7 +1048,7 @@ export default function IntegrationsPage() {
                   )}
 
                   {/* Raw Telemetry Accordion / JSON */}
-                  <details className="text-[11px] text-slate-400">
+                  <details className="text-[11px] text-slate-600">
                     <summary className="cursor-pointer hover:text-slate-200 font-mono">
                       View Raw Execution JSON Telemetry
                     </summary>
@@ -1097,7 +1097,7 @@ export default function IntegrationsPage() {
               <button
                 type="button"
                 onClick={() => setShowWebhookModal(false)}
-                className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
+                className="p-1 text-slate-600 hover:text-slate-600 cursor-pointer"
               >
                 <X size={18} />
               </button>
@@ -1173,7 +1173,7 @@ export default function IntegrationsPage() {
               <button
                 type="button"
                 onClick={() => setShowRequestModal(false)}
-                className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
+                className="p-1 text-slate-600 hover:text-slate-600 cursor-pointer"
               >
                 <X size={18} />
               </button>

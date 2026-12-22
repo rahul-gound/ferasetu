@@ -378,7 +378,7 @@ export default function UpgradePage() {
               <div className="flex items-start gap-3">
                 <AlertCircle size={24} className="text-orange-600 shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="font-black text-base text-slate-900">
+                  <h3 className="font-bold text-base text-slate-900">
                     Your 14-Day Free Trial Has Concluded
                   </h3>
                   <p className="text-sm text-slate-600 mt-1 leading-relaxed">
@@ -394,7 +394,7 @@ export default function UpgradePage() {
             <div className="rounded-2xl bg-slate-100 border border-slate-300 p-5 text-slate-800">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
-                  <div className="font-black text-base text-slate-900">
+                  <div className="font-bold text-base text-slate-900">
                     Subscription Cancellation Scheduled
                   </div>
                   <p className="text-sm text-slate-600 mt-1">
@@ -511,7 +511,7 @@ export default function UpgradePage() {
                 <ShieldCheck size={20} />
               </div>
               <div>
-                <h4 className="text-sm font-extrabold text-slate-900 m-0">We Never Touch Your Money</h4>
+                <h4 className="text-sm font-bold text-slate-900 m-0">We Never Touch Your Money</h4>
                 <p className="text-xs text-slate-500 mt-1 leading-relaxed m-0">
                   Customer payments go directly to your Cashfree, UPI, or Stripe account. Zero platform escrow, zero payout holds, zero intermediary cuts.
                 </p>
@@ -523,7 +523,7 @@ export default function UpgradePage() {
                 <Check size={20} />
               </div>
               <div>
-                <h4 className="text-sm font-extrabold text-slate-900 m-0">100% Data Sovereignty</h4>
+                <h4 className="text-sm font-bold text-slate-900 m-0">100% Data Sovereignty</h4>
                 <p className="text-xs text-slate-500 mt-1 leading-relaxed m-0">
                   You own all your product catalogs, order history, and customer phone contacts. Export everything to CSV anytime with 1 click from your dashboard.
                 </p>
@@ -537,7 +537,7 @@ export default function UpgradePage() {
               <button
                 type="button"
                 onClick={() => setShowCancelModal(true)}
-                className="text-xs text-slate-400 hover:text-red-600 font-semibold underline transition-colors"
+                className="text-xs text-slate-600 hover:text-red-600 font-semibold underline transition-colors"
               >
                 Cancel subscription renewal
               </button>
@@ -549,7 +549,7 @@ export default function UpgradePage() {
         {showCancelModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm animate-fade-in">
             <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-slate-100">
-              <h3 className="text-lg font-black text-slate-900">Cancel Future Renewal?</h3>
+              <h3 className="text-lg font-bold text-slate-900">Cancel Future Renewal?</h3>
               <p className="mt-2 text-sm text-slate-600 leading-relaxed">
                 Cancellation stops future automatic renewals. In accordance with our Terms of Service, all subscription charges are strictly non-refundable and no partial or prorated refunds are issued. You retain full access to all features on your plan until the end of your prepaid billing period ({subscription.planExpiresAt ? subscription.planExpiresAt.toLocaleDateString() : 'current period'}). Your data and products are safely preserved.
               </p>

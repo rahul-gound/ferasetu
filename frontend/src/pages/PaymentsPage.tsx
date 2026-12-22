@@ -357,7 +357,7 @@ export default function PaymentsPage() {
         <div className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[#E5EAF2]">
           <div className="flex items-center gap-2">
             <h2 className="font-display text-base font-bold text-[#091124]">Transactions</h2>
-            <span className="text-xs font-mono text-[#526077] tabular-nums">{filteredTransactions.length}</span>
+            <span className="text-xs font-medium text-[#475569] tabular-nums">{filteredTransactions.length}</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
@@ -422,12 +422,12 @@ export default function PaymentsPage() {
               ) : (
                 filteredTransactions.map((txn) => (
                   <tr key={txn.id} className="hover:bg-[#F7F9FC]/70 transition-colors">
-                    <td className="py-3.5 px-5 font-mono text-xs font-semibold text-[#0052FF]">
+                    <td className="py-3.5 px-4 text-sm font-medium text-[#0052FF] tabular-nums">
                       {txn.order_number}
                     </td>
                     <td className="py-3.5 px-4">
                       <div className="font-medium text-[#091124]">{txn.customer_name}</div>
-                      <div className="text-xs font-mono text-[#526077]">{txn.customer_phone}</div>
+                      <div className="text-xs text-[#475569] tabular-nums">{txn.customer_phone}</div>
                     </td>
                     <td className="py-3.5 px-4 text-xs text-[#334155]">{txn.method}</td>
                     <td className="py-3.5 px-4">
@@ -494,7 +494,7 @@ export default function PaymentsPage() {
             <div className="flex items-start justify-between pb-3 border-b border-[#E5EAF2]">
               <div>
                 <h3 className="font-display text-base font-bold text-[#091124]">{selectedTxn.id}</h3>
-                <p className="text-xs font-mono text-[#526077]">{selectedTxn.order_number}</p>
+                <p className="text-xs text-[#475569] tabular-nums">{selectedTxn.order_number}</p>
               </div>
               <button
                 type="button"

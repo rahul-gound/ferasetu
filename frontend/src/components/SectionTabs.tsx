@@ -146,7 +146,7 @@ export default function SectionTabs() {
                 to={tab.to}
                 role="tab"
                 aria-selected={isActive}
-                className={`relative flex min-h-[44px] items-center px-3 text-[13.5px] whitespace-nowrap shrink-0 border-b-2 transition-colors ${
+                className={`relative flex min-h-[44px] items-center px-3 text-sm leading-5 whitespace-nowrap shrink-0 border-b-2 transition-colors ${
                   isActive
                     ? 'border-[#0052FF] text-[#0052FF] font-semibold'
                     : 'border-transparent text-[#475569] hover:text-[#0F172A] font-medium'

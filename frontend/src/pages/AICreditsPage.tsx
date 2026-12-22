@@ -387,11 +387,11 @@ export default function AICreditsPage() {
       <section className="rounded-3xl border border-orange-200/80 bg-white p-6 sm:p-8 lg:p-10 shadow-sm relative overflow-hidden">
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-100 text-orange-800 text-xs font-black uppercase tracking-wider mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-100 text-orange-800 text-xs font-bold uppercase tracking-wider mb-3">
               <Coins size={14} className="text-orange-600" />
               <span>AI Credit Management &amp; Limits</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight">
+            <h1 className="font-display text-xl leading-7 sm:text-2xl sm:leading-8 font-bold text-slate-900 tracking-tight">
               Control AI costs. Set safety limits.
             </h1>
             <p className="mt-2 text-xs sm:text-sm font-medium text-slate-600 leading-relaxed">
@@ -420,11 +420,11 @@ export default function AICreditsPage() {
 
           {/* Live Balance Card */}
           <div className="rounded-3xl bg-white p-6 sm:p-7 border border-orange-200 shadow-sm ring-4 ring-orange-500/5 text-center min-w-[280px]">
-            <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
               Available AI Balance
             </span>
             <div className="mt-1 flex items-baseline justify-center gap-1.5">
-              <span className="text-4xl sm:text-5xl font-black text-slate-900 tracking-tight">
+              <span className="text-4xl sm:text-5xl font-bold text-slate-900 tracking-tight">
                 {balance.toLocaleString()}
               </span>
               <span className="text-xs font-bold text-orange-600 uppercase">credits</span>
@@ -522,7 +522,7 @@ export default function AICreditsPage() {
           <div>
             <div className="flex items-center gap-2">
               <BarChart2 size={18} className="text-orange-500" />
-              <h2 className="text-lg sm:text-xl font-black text-slate-900">
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900">
                 Daily AI Credit Consumption Graph
               </h2>
             </div>
@@ -617,7 +617,7 @@ export default function AICreditsPage() {
 
                   {/* Date label at bottom */}
                   <span className={`text-[11px] mt-2 font-medium truncate max-w-full ${
-                    isHovered ? 'text-orange-600 font-bold' : 'text-slate-400'
+                    isHovered ? 'text-orange-600 font-bold' : 'text-slate-600'
                   }`}>
                     {idx % (graphDays === 30 ? 4 : graphDays === 14 ? 2 : 1) === 0 ? item.displayDate.split(' ')[1] : ''}
                   </span>
@@ -677,7 +677,7 @@ export default function AICreditsPage() {
               className={`px-5 py-2.5 rounded-2xl text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer ${
                 limitsDirty
                   ? 'bg-orange-600 hover:bg-orange-700 text-white'
-                  : 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                  : 'bg-slate-100 text-slate-600 cursor-not-allowed'
               }`}
             >
               {isSavingLimits ? <Loader2 size={14} className="animate-spin" /> : <SaveIcon size={14} />}
@@ -951,7 +951,7 @@ export default function AICreditsPage() {
           <div>
             <div className="flex items-center gap-2">
               <CreditCard size={18} className="text-orange-500" />
-              <h2 className="text-lg sm:text-xl font-black text-slate-900">
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900">
                 Buy Extra AI Credits
               </h2>
             </div>
@@ -994,30 +994,30 @@ export default function AICreditsPage() {
               >
                 {/* Popular or Best Value Badge */}
                 {isGrowth && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-orange-600 text-white text-[11px] font-black uppercase tracking-wider shadow-xs">
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-orange-600 text-white text-[11px] font-bold uppercase tracking-wider shadow-xs">
                     Most Popular
                   </span>
                 )}
                 {isScale && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-slate-900 text-white text-[11px] font-black uppercase tracking-wider shadow-xs">
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-slate-900 text-white text-[11px] font-bold uppercase tracking-wider shadow-xs">
                     Best Value
                   </span>
                 )}
 
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="w-10 h-10 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center font-black">
+                    <span className="w-10 h-10 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center font-bold">
                       <Sparkles size={18} />
                     </span>
-                    <span className="text-[11px] font-bold text-slate-400 font-mono">
+                    <span className="text-[11px] font-bold text-slate-600 font-mono">
                       ₹{costPerCredit}/credit
                     </span>
                   </div>
 
-                  <h3 className="text-base font-black text-slate-900">{p.label}</h3>
+                  <h3 className="text-base font-bold text-slate-900">{p.label}</h3>
                   <div className="mt-3 flex items-baseline gap-1">
-                    <span className="text-3xl font-black text-slate-900 tabular-nums">₹{p.amount}</span>
-                    <span className="text-xs font-bold text-slate-400">one-time</span>
+                    <span className="text-3xl font-bold text-slate-900 tabular-nums">₹{p.amount}</span>
+                    <span className="text-xs font-bold text-slate-600">one-time</span>
                   </div>
 
                   <ul className="mt-5 space-y-2.5 text-xs text-slate-600 font-medium">
@@ -1041,7 +1041,7 @@ export default function AICreditsPage() {
                     type="button"
                     onClick={() => buyPack(packId, false)}
                     disabled={!!buying}
-                    className={`w-full py-3 rounded-2xl text-xs font-black transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs disabled:opacity-50 ${
+                    className={`w-full py-3 rounded-2xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs disabled:opacity-50 ${
                       isGrowth
                         ? 'bg-orange-600 hover:bg-orange-700 text-white'
                         : 'bg-slate-900 hover:bg-black text-white'
@@ -1060,7 +1060,7 @@ export default function AICreditsPage() {
                     type="button"
                     onClick={() => buyPack(packId, true)}
                     disabled={!!buying}
-                    className="w-full py-1.5 text-[11px] font-bold text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-all cursor-pointer"
+                    className="w-full py-1.5 text-[11px] font-bold text-slate-600 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-all cursor-pointer"
                     title="Simulate instant payment confirmation without gateway"
                   >
                     Simulate Instant Sandbox Top-up
@@ -1117,7 +1117,7 @@ export default function AICreditsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200/80 bg-slate-100/60 text-[11px] font-black uppercase tracking-wider text-slate-500">
+                <tr className="border-b border-slate-200/80 bg-slate-100/60 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   <th className="py-3 px-6">Timestamp</th>
                   <th className="py-3 px-4">AI Feature</th>
                   <th className="py-3 px-4">Model Engine</th>
@@ -1164,10 +1164,10 @@ export default function AICreditsPage() {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={5} className="py-10 text-center text-slate-400">
+                    <td colSpan={5} className="py-10 text-center text-slate-600">
                       <Bot size={28} className="mx-auto text-slate-300 mb-2" />
                       <div className="font-bold text-xs text-slate-600">No AI usage recorded yet</div>
-                      <p className="text-[11px] text-slate-400 mt-0.5">
+                      <p className="text-[11px] text-slate-600 mt-0.5">
                         Ask FeraSetu AI or enable Customer Assistant to see real-time query logs.
                       </p>
                     </td>
@@ -1183,7 +1183,7 @@ export default function AICreditsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200/80 bg-slate-100/60 text-[11px] font-black uppercase tracking-wider text-slate-500">
+                <tr className="border-b border-slate-200/80 bg-slate-100/60 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   <th className="py-3 px-6">Date</th>
                   <th className="py-3 px-4 text-center">Credits Added</th>
                   <th className="py-3 px-4 text-center">Amount Paid</th>
@@ -1203,7 +1203,7 @@ export default function AICreditsPage() {
                       <td className="py-3.5 px-4 text-center font-bold text-orange-600">
                         +{p.credits?.toLocaleString()} credits
                       </td>
-                      <td className="py-3.5 px-4 text-center font-black text-slate-900">
+                      <td className="py-3.5 px-4 text-center font-bold text-slate-900">
                         ₹{p.amount}
                       </td>
                       <td className="py-3.5 px-4 capitalize text-slate-600 font-medium">
@@ -1219,10 +1219,10 @@ export default function AICreditsPage() {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={5} className="py-10 text-center text-slate-400">
+                    <td colSpan={5} className="py-10 text-center text-slate-600">
                       <CreditCard size={28} className="mx-auto text-slate-300 mb-2" />
                       <div className="font-bold text-xs text-slate-600">No credit packs purchased yet</div>
-                      <p className="text-[11px] text-slate-400 mt-0.5">
+                      <p className="text-[11px] text-slate-600 mt-0.5">
                         Choose a pack above to top up credits whenever needed.
                       </p>
                     </td>
@@ -1269,13 +1269,13 @@ function KpiSummaryCard({
           </span>
         </div>
 
-        <div className="text-2xl font-black text-slate-900 tracking-tight">{value}</div>
+        <div className="text-2xl font-bold text-slate-900 tracking-tight">{value}</div>
       </div>
 
       <div className="mt-3 pt-2.5 border-t border-slate-100 flex flex-col gap-0.5 text-xs text-slate-500">
         <span>{subtext}</span>
         {costNote && (
-          <span className="font-mono text-[11px] text-slate-400">{costNote}</span>
+          <span className="font-mono text-[11px] text-slate-600">{costNote}</span>
         )}
       </div>
     </div>

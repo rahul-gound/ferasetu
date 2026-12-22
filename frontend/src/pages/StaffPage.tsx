@@ -385,7 +385,7 @@ export default function StaffPage() {
               <span className="text-slate-300">/</span>
               <span className="text-slate-900 font-semibold">Staff</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+            <h1 className="font-display text-xl leading-7 sm:text-2xl sm:leading-8 font-bold text-slate-900 tracking-tight">
               Staff &amp; Access Management
             </h1>
             <p className="text-sm text-slate-600 max-w-2xl leading-relaxed">
@@ -424,7 +424,7 @@ export default function StaffPage() {
               </div>
             </div>
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold text-slate-900 tabular-nums">{totalCount}</span>
+              <span className="text-3xl font-bold text-slate-900 tabular-nums">{totalCount}</span>
               <span className="text-xs text-slate-500">
                 {totalCount === 1 ? 'member' : 'members'}
               </span>
@@ -445,7 +445,7 @@ export default function StaffPage() {
               </span>
             </div>
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold text-slate-900 tabular-nums">{activeCount}</span>
+              <span className="text-3xl font-bold text-slate-900 tabular-nums">{activeCount}</span>
               <span className="text-xs text-slate-500">
                 {activeCount === 1 ? 'terminal active' : 'terminals active'}
               </span>
@@ -465,7 +465,7 @@ export default function StaffPage() {
               </div>
             </div>
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold text-amber-700 tabular-nums">{pendingCount}</span>
+              <span className="text-3xl font-bold text-amber-700 tabular-nums">{pendingCount}</span>
               <span className="text-xs text-amber-700 font-medium">Awaiting Join</span>
             </div>
             <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
@@ -573,19 +573,19 @@ export default function StaffPage() {
             {/* Filter and Search Bar */}
             <div className="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
               <div className="relative flex-1 max-w-md">
-                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search by name, contact, or station..."
-                  className="w-full h-9 pl-9 pr-8 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0052FF] transition-all"
+                  className="w-full h-9 pl-9 pr-8 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder:text-slate-500 focus:outline-none focus:bg-white focus:border-[#0052FF] transition-all"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-600 p-0.5"
                   >
                     <X size={14} />
                   </button>
@@ -731,7 +731,7 @@ export default function StaffPage() {
                         {/* Station */}
                         <td className="py-4 px-3">
                           <div className="flex items-center gap-1.5 text-slate-800 font-medium">
-                            <MapPin size={13} className="text-slate-400 shrink-0" />
+                            <MapPin size={13} className="text-slate-600 shrink-0" />
                             <span className="truncate">{staff.station}</span>
                           </div>
                         </td>
@@ -778,7 +778,7 @@ export default function StaffPage() {
                               <button
                                 type="button"
                                 onClick={() => setMemberToRemove(staff)}
-                                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                                className="p-1.5 rounded-lg text-slate-600 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
                                 title="Revoke invitation"
                               >
                                 <Trash2 size={15} />
@@ -797,7 +797,7 @@ export default function StaffPage() {
                               <button
                                 type="button"
                                 onClick={() => setMemberToRemove(staff)}
-                                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                                className="p-1.5 rounded-lg text-slate-600 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
                                 title="Remove staff member"
                               >
                                 <Trash2 size={15} />
@@ -1011,8 +1011,8 @@ export default function StaffPage() {
                       <td className="py-3 px-4 font-semibold">Product Catalog &amp; Retail Pricing</td>
                       <td className="py-3 px-4 text-center text-emerald-700 font-bold">&check; Full</td>
                       <td className="py-3 px-4 text-center text-emerald-700 font-bold">&check; Full</td>
-                      <td className="py-3 px-4 text-center text-slate-400">View Only</td>
-                      <td className="py-3 px-4 text-center text-slate-400">View Only</td>
+                      <td className="py-3 px-4 text-center text-slate-600">View Only</td>
+                      <td className="py-3 px-4 text-center text-slate-600">View Only</td>
                     </tr>
                     <tr>
                       <td className="py-3 px-4 font-semibold">Stock Inward &amp; Godown Transfers</td>
@@ -1156,7 +1156,7 @@ export default function StaffPage() {
                     <span className="text-slate-500 text-[11px]">Primary admin sovereignty confirmed</span>
                   </div>
                 </div>
-                <span className="text-slate-400 text-xs">Active Session</span>
+                <span className="text-slate-600 text-xs">Active Session</span>
               </div>
 
               {pendingCount > 0 && (
@@ -1223,7 +1223,7 @@ export default function StaffPage() {
                 value={inviteName}
                 onChange={(e) => setInviteName(e.target.value)}
                 placeholder="e.g. Ramesh Patel"
-                className="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-xs placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0052FF] transition-all"
+                className="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-xs placeholder:text-slate-500 focus:outline-none focus:bg-white focus:border-[#0052FF] transition-all"
               />
             </div>
 
@@ -1238,9 +1238,9 @@ export default function StaffPage() {
                 value={inviteContact}
                 onChange={(e) => setInviteContact(e.target.value)}
                 placeholder="+91 98765 43210 or cashier@gmail.com"
-                className="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-xs placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#0052FF] transition-all"
+                className="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-xs placeholder:text-slate-500 focus:outline-none focus:bg-white focus:border-[#0052FF] transition-all"
               />
-              <span className="text-[11px] text-slate-400 mt-1 block">
+              <span className="text-[11px] text-slate-600 mt-1 block">
                 Enter their WhatsApp number to send the invite directly via WhatsApp.
               </span>
             </div>

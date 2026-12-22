@@ -43,17 +43,17 @@ export function StatCard({
   return (
     <div
       className={cn(
-        "relative rounded-2xl border border-[#E5EAF2] bg-white p-6 transition-colors duration-200 hover:border-[#CBD5E1]",
+        "relative rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 transition-colors duration-200 hover:border-slate-300",
         className
       )}
       {...props}
     >
-      <div className="flex items-center justify-between gap-2 mb-3">
-        <p className="text-[13px] font-medium text-[#526077] truncate">{title}</p>
+      <div className="flex items-center justify-between gap-2 mb-2.5">
+        <p className="text-xs font-medium text-[#475569] truncate">{title}</p>
         <div className="flex items-center gap-2 shrink-0">
           {badge}
           {icon && (
-            <div className={cn("flex h-9 w-9 items-center justify-center rounded-xl", iconTone)}>
+            <div className={cn("flex h-8 w-8 items-center justify-center rounded-xl", iconTone)}>
               {icon}
             </div>
           )}
@@ -62,19 +62,19 @@ export function StatCard({
 
       <div className="flex items-baseline gap-1">
         {currency && (
-          <span className="text-lg font-semibold text-[#526077] tabular-nums">{currency}</span>
+          <span className="text-base font-semibold text-[#475569] tabular-nums">{currency}</span>
         )}
-        <div className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-[#091124] tabular-nums leading-tight">
+        <div className="font-display text-[28px] leading-[34px] font-bold tracking-tight text-[#0F172A] tabular-nums">
           {value}
         </div>
       </div>
 
       {(trend || subtitle) && (
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs leading-4">
           {trend && (
             <span
               className={cn(
-                "inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold tabular-nums",
+                "inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium tabular-nums",
                 trend.isPositive === true
                   ? "bg-[#EFF5FF] text-[#0033A8]"
                   : trend.isPositive === false
@@ -93,12 +93,12 @@ export function StatCard({
               {trend.label && <span className="font-normal opacity-80 ml-0.5">{trend.label}</span>}
             </span>
           )}
-          {subtitle && <span className="text-[#526077] leading-snug">{subtitle}</span>}
+          {subtitle && <span className="text-[#475569] leading-4">{subtitle}</span>}
         </div>
       )}
 
       {footer && (
-        <div className="mt-4 pt-3 border-t border-[#E5EAF2] text-xs text-[#526077]">{footer}</div>
+        <div className="mt-4 pt-3 border-t border-slate-100 text-xs text-[#475569]">{footer}</div>
       )}
     </div>
   )

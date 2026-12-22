@@ -29,9 +29,9 @@
   --border-default: #D5DCE8;
   --border-strong: #B8C4D6;
 
-  --ink-primary: #091124;
+  --ink-primary: #0F172A;
   --ink-secondary: #334155;
-  --ink-muted: #526077;
+  --ink-muted: #475569;
 
   /* Compatibility aliases for existing modules & storefronts */
   --primary: #0052FF;
@@ -58,22 +58,24 @@
   --warning: #D97706;
   --radius: 12px;
 
-  /* Typography tokens */
-  --font-display: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
+  /* Typography tokens (Polaris/Square/Stripe/Dukaan reading comfort) */
+  --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
   --font-interface: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-  --text-display: clamp(2.5rem, 5.2vw, 4.25rem);
-  --text-h1: clamp(2rem, 3.6vw, 2.75rem);
-  --text-h2: clamp(1.5rem, 2.6vw, 2rem);
-  --text-h3: 1.375rem;
-  --text-h4: 1.125rem;
-  --text-h5: 1rem;
+  --text-display: clamp(2.25rem, 4.5vw, 3.5rem);
+  --text-h1: 1.5rem;
+  --text-h1-mobile: 1.25rem;
+  --text-h2: 1.125rem;
+  --text-kpi: 1.75rem;
+  --text-h3: 1.125rem;
+  --text-h4: 1rem;
+  --text-h5: 0.9375rem;
   --text-h6: 0.875rem;
-  --text-body-lg: 1.125rem;
-  --text-body: 1rem;
-  --text-body-sm: 0.875rem;
-  --text-caption: 0.8125rem;
+  --text-body-lg: 1rem;
+  --text-body: 0.875rem;
+  --text-body-sm: 0.8125rem;
+  --text-caption: 0.75rem;
   --text-micro: 0.75rem;
 
   /* Spacing tokens (4px foundation / 8px rhythm) */

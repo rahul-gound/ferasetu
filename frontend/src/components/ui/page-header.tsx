@@ -58,19 +58,19 @@ export function PageHeader({
   }
 
   return (
-    <div className={cn("flex flex-col gap-4 pb-6 border-b border-[#E5EAF2]", className)}>
-      {breadcrumbs && <div className="text-xs text-[#526077]">{breadcrumbs}</div>}
+    <div className={cn("flex flex-col gap-4 pb-6 border-b border-slate-200/80", className)}>
+      {breadcrumbs && <div className="text-xs font-medium text-[#475569]">{breadcrumbs}</div>}
       {renderBackControl()}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-1.5">
+        <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-[#091124]">
+            <h1 className="font-display text-xl leading-7 sm:text-2xl sm:leading-8 font-bold tracking-tight text-[#0F172A]">
               {title}
             </h1>
             {badge && <div className="inline-flex items-center">{badge}</div>}
           </div>
           {subtitle && (
-            <p className="text-[15px] text-[#526077] leading-relaxed max-w-2xl">{subtitle}</p>
+            <p className="text-sm leading-5 text-[#475569] max-w-xl">{subtitle}</p>
           )}
         </div>
         {(action || secondaryAction) && (

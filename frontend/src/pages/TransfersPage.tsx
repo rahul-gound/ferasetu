@@ -162,7 +162,7 @@ export default function TransfersPage() {
             <span className="p-1.5 rounded-lg bg-blue-50 text-blue-600 border border-blue-100">
               <Truck size={18} />
             </span>
-            <h1 className="text-xl sm:text-2xl font-black text-[#152238] tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-bold text-[#152238] tracking-tight">
               Inventory Transfers
             </h1>
             <span className="px-2 py-0.5 rounded-full bg-[#EFF5FF] text-[#0033A8] border border-[#BFDBFE] text-[11px] font-semibold uppercase tracking-wide">
@@ -190,10 +190,10 @@ export default function TransfersPage() {
       {stats.total_transfers > 0 && (
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div className="bg-white rounded-2xl border border-[#E5EAF1] p-4 sm:p-5 shadow-xs">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 block mb-1">
             Total Transfers
           </span>
-          <div className="text-2xl sm:text-3xl font-black text-slate-900">{stats.total_transfers}</div>
+          <div className="font-display text-[28px] leading-[34px] font-bold tabular-nums tracking-tight text-slate-900">{stats.total_transfers}</div>
           <p className="text-[11px] text-slate-500 mt-1">Recorded shipments</p>
         </div>
 
@@ -201,7 +201,7 @@ export default function TransfersPage() {
           <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 block mb-1">
             In Transit
           </span>
-          <div className="text-2xl sm:text-3xl font-black text-blue-600">{stats.in_transit}</div>
+          <div className="font-display text-[28px] leading-[34px] font-bold tabular-nums tracking-tight text-blue-600">{stats.in_transit}</div>
           <p className="text-[11px] text-slate-500 mt-1">{stats.total_units_in_transit} units currently moving</p>
         </div>
 
@@ -209,7 +209,7 @@ export default function TransfersPage() {
           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block mb-1">
             Drafts
           </span>
-          <div className="text-2xl sm:text-3xl font-black text-slate-700">{stats.drafts}</div>
+          <div className="font-display text-[28px] leading-[34px] font-bold tabular-nums tracking-tight text-slate-700">{stats.drafts}</div>
           <p className="text-[11px] text-slate-500 mt-1">Unconfirmed transfer orders</p>
         </div>
 
@@ -217,7 +217,7 @@ export default function TransfersPage() {
           <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 block mb-1">
             Completed / Received
           </span>
-          <div className="text-2xl sm:text-3xl font-black text-emerald-600">{stats.completed}</div>
+          <div className="font-display text-[28px] leading-[34px] font-bold tabular-nums tracking-tight text-emerald-600">{stats.completed}</div>
           <p className="text-[11px] text-slate-500 mt-1">Stock merged into destination</p>
         </div>
       </div>
@@ -227,7 +227,7 @@ export default function TransfersPage() {
       <div className="bg-white rounded-2xl border border-[#E5EAF1] p-3 sm:p-4 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         {/* Search */}
         <div className="relative flex-1 max-w-md">
-          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-600" />
           <input
             type="text"
             value={searchQuery}
@@ -311,7 +311,7 @@ export default function TransfersPage() {
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-1.5 text-slate-800 font-medium">
                         <span className="truncate max-w-[140px]">{t.origin_name}</span>
-                        <ArrowRight size={13} className="text-slate-400 shrink-0" />
+                        <ArrowRight size={13} className="text-slate-600 shrink-0" />
                         <span className="truncate max-w-[140px] font-bold text-slate-900">
                           {t.destination_name}
                         </span>

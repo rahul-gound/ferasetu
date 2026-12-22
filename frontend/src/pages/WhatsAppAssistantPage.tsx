@@ -367,7 +367,7 @@ export default function WhatsAppAssistantPage() {
             <span className="text-xs font-semibold text-slate-600 uppercase tracking-wider block mb-1">
               Messages Received
             </span>
-            <span className="text-2xl sm:text-3xl font-bold text-slate-900">
+            <span className="font-display text-[28px] leading-[34px] font-bold tabular-nums tracking-tight text-slate-900">
               {stats.messages_received}
             </span>
           </div>
@@ -375,7 +375,7 @@ export default function WhatsAppAssistantPage() {
             <span className="text-xs font-semibold text-slate-600 uppercase tracking-wider block mb-1">
               AI Replies Sent
             </span>
-            <span className="text-2xl sm:text-3xl font-bold text-[#0052FF]">
+            <span className="font-display text-[28px] leading-[34px] font-bold tabular-nums tracking-tight text-[#0052FF]">
               {stats.ai_replies_sent}
             </span>
           </div>
@@ -383,7 +383,7 @@ export default function WhatsAppAssistantPage() {
             <span className="text-xs font-semibold text-slate-600 uppercase tracking-wider block mb-1">
               Pending Orders
             </span>
-            <span className="text-2xl sm:text-3xl font-bold text-amber-600">
+            <span className="font-display text-[28px] leading-[34px] font-bold tabular-nums tracking-tight text-amber-600">
               {stats.pending_orders}
             </span>
           </div>
@@ -391,7 +391,7 @@ export default function WhatsAppAssistantPage() {
             <span className="text-xs font-semibold text-slate-600 uppercase tracking-wider block mb-1">
               Needs Attention
             </span>
-            <span className="text-2xl sm:text-3xl font-bold text-rose-600">
+            <span className="font-display text-[28px] leading-[34px] font-bold tabular-nums tracking-tight text-rose-600">
               {stats.attention_needed}
             </span>
           </div>
@@ -492,7 +492,7 @@ export default function WhatsAppAssistantPage() {
 
           {conversations.length === 0 ? (
             <div className="py-12 text-center text-slate-600">
-              <MessageSquare size={36} className="mx-auto mb-2 text-slate-400 stroke-1" />
+              <MessageSquare size={36} className="mx-auto mb-2 text-slate-600 stroke-1" />
               <p className="font-medium text-slate-700">No customer messages received yet</p>
               <p className="text-xs text-slate-600 mt-1 max-w-sm mx-auto">
                 When customers send a message to your shop's connected WhatsApp number, they will appear here and FeraSetu AI will answer automatically.
@@ -540,7 +540,7 @@ export default function WhatsAppAssistantPage() {
                     <span>
                       {conv.last_message_at ? new Date(conv.last_message_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
                     </span>
-                    <ChevronRight size={16} className="text-slate-400" />
+                    <ChevronRight size={16} className="text-slate-600" />
                   </div>
                 </div>
               ))}
@@ -561,7 +561,7 @@ export default function WhatsAppAssistantPage() {
                 </div>
                 <button
                   onClick={() => setSelectedConversation(null)}
-                  className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+                  className="p-1 rounded-lg text-slate-600 hover:text-slate-600 hover:bg-slate-100"
                 >
                   <X size={18} />
                 </button>
@@ -677,7 +677,7 @@ export default function WhatsAppAssistantPage() {
           <CheckCircle2 size={40} />
         </div>
         <div className="space-y-2">
-          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+          <h2 className="font-display text-xl leading-7 sm:text-2xl sm:leading-8 font-bold text-slate-900 tracking-tight">
             Your shop's WhatsApp is connected!
           </h2>
           <p className="text-slate-600 max-w-md mx-auto">
@@ -712,7 +712,7 @@ export default function WhatsAppAssistantPage() {
     return (
       <div className="max-w-2xl mx-auto px-4 py-10 space-y-8">
         <div className="text-center space-y-2">
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+          <h1 className="font-display text-xl leading-7 sm:text-2xl sm:leading-8 font-bold text-slate-900 tracking-tight">
             Connect your shop's WhatsApp
           </h1>
           <p className="text-slate-600 text-sm sm:text-base">
@@ -864,7 +864,7 @@ export default function WhatsAppAssistantPage() {
           </div>
 
           <div className="space-y-3">
-            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+            <h1 className="font-display text-xl leading-7 sm:text-2xl sm:leading-8 font-bold text-slate-900 tracking-tight">
               Before you connect
             </h1>
             <p className="text-slate-700 text-sm leading-relaxed">
@@ -921,7 +921,7 @@ export default function WhatsAppAssistantPage() {
               className={`w-full sm:flex-1 py-3.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition ${
                 canContinue && !connectMutation.isPending
                   ? 'bg-[#0052FF] text-white hover:bg-blue-700 shadow-sm'
-                  : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                  : 'bg-slate-200 text-slate-600 cursor-not-allowed'
               }`}
             >
               {connectMutation.isPending ? (
@@ -953,7 +953,7 @@ export default function WhatsAppAssistantPage() {
           <Sparkles size={14} />
           FeraSetu AI
         </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+        <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight leading-tight">
           Your shop can now reply automatically.
         </h1>
         <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
@@ -1030,7 +1030,7 @@ export default function WhatsAppAssistantPage() {
               <p className="text-xs text-slate-600">Sends WhatsApp message</p>
             </div>
           </div>
-          <ArrowRight size={18} className="text-slate-400 rotate-90 md:rotate-0" />
+          <ArrowRight size={18} className="text-slate-600 rotate-90 md:rotate-0" />
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold shrink-0">
               <MessageSquare size={18} />
@@ -1040,7 +1040,7 @@ export default function WhatsAppAssistantPage() {
               <p className="text-xs text-slate-600">Your dedicated shop number</p>
             </div>
           </div>
-          <ArrowRight size={18} className="text-slate-400 rotate-90 md:rotate-0" />
+          <ArrowRight size={18} className="text-slate-600 rotate-90 md:rotate-0" />
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-blue-100 text-[#0052FF] flex items-center justify-center font-bold shrink-0">
               <Bot size={18} />
@@ -1050,7 +1050,7 @@ export default function WhatsAppAssistantPage() {
               <p className="text-xs text-slate-600">Checks your real catalog</p>
             </div>
           </div>
-          <ArrowRight size={18} className="text-slate-400 rotate-90 md:rotate-0" />
+          <ArrowRight size={18} className="text-slate-600 rotate-90 md:rotate-0" />
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold shrink-0">
               ✓

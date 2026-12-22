@@ -751,7 +751,7 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
                 </span>
               )}
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+            <h1 className="font-display text-xl leading-7 sm:text-2xl sm:leading-8 font-bold text-slate-900 tracking-tight">
               {isEffectiveAdmin ? 'Community & Feature Approvals' : 'Merchant Community & Feature Exchange'}
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl leading-relaxed">
@@ -817,7 +817,7 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
                       : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
                   }`}
                 >
-                  <Hash size={13} className={isActive ? 'text-white' : 'text-slate-400'} />
+                  <Hash size={13} className={isActive ? 'text-white' : 'text-slate-600'} />
                   <span>{ch.label}</span>
                 </button>
               );
@@ -827,7 +827,7 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
           {/* Left: Discord Channels Sidebar (3 cols) — Sticky & Fixed in view */}
           <aside className="hidden lg:block lg:col-span-3 sticky top-4 self-start bg-white rounded-3xl border border-slate-200/90 shadow-xs p-4 space-y-4 max-h-[calc(100vh-6rem)] overflow-y-auto">
             <div>
-              <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-3 mb-2">
+              <div className="text-[11px] font-bold text-slate-600 uppercase tracking-wider px-3 mb-2">
                 Channels
               </div>
               <nav className="space-y-1">
@@ -843,7 +843,7 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
                           : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                       }`}
                     >
-                      <Hash size={15} className={isActive ? 'text-white' : 'text-slate-400'} />
+                      <Hash size={15} className={isActive ? 'text-white' : 'text-slate-600'} />
                       <span className="truncate">{ch.label}</span>
                     </button>
                   );
@@ -853,7 +853,7 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
 
             {/* Status Filter */}
             <div className="pt-3 border-t border-slate-100">
-              <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-3 mb-2">
+              <div className="text-[11px] font-bold text-slate-600 uppercase tracking-wider px-3 mb-2">
                 Filter By Roadmap Status
               </div>
               <div className="space-y-1 text-xs">
@@ -896,16 +896,16 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
             
             {/* Search Bar */}
             <div className="p-3.5 bg-white rounded-2xl border border-slate-200 shadow-xs flex items-center gap-3">
-              <Search size={16} className="text-slate-400 shrink-0 ml-1" />
+              <Search size={16} className="text-slate-600 shrink-0 ml-1" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search topics, approved features, thermal printers, UPI settlement..."
-                className="w-full text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                className="w-full text-xs text-slate-900 placeholder:text-slate-500 focus:outline-none"
               />
               {searchQuery && (
-                <button onClick={() => setSearchQuery('')} className="text-xs text-slate-400 hover:text-slate-600">
+                <button onClick={() => setSearchQuery('')} className="text-xs text-slate-600 hover:text-slate-600">
                   ✕
                 </button>
               )}
@@ -955,7 +955,7 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
                           )}
                         </div>
 
-                        <span className="text-[11px] text-slate-400 shrink-0">{disc.createdAt}</span>
+                        <span className="text-[11px] text-slate-600 shrink-0">{disc.createdAt}</span>
                       </div>
 
                       {/* Title */}
@@ -1093,7 +1093,7 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
                           {/* Replies List */}
                           <div className="space-y-3">
                             {(!disc.replies || disc.replies.length === 0) ? (
-                              <div className="text-xs text-slate-400 py-3 italic">
+                              <div className="text-xs text-slate-600 py-3 italic">
                                 No replies yet. Start the conversation below!
                               </div>
                             ) : (
@@ -1114,7 +1114,7 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
                                     <div className="flex items-center justify-between">
                                       <div className="flex items-center gap-2">
                                         <span className="font-bold text-slate-900">{rep.author}</span>
-                                        <span className="text-slate-400 font-normal">({rep.storeName})</span>
+                                        <span className="text-slate-600 font-normal">({rep.storeName})</span>
                                         {(rep.isAdmin || rep.author === 'FeraSetu Team' || rep.adminBadge) && (
                                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-orange-500 text-white">
                                             <ShieldCheck size={10} />
@@ -1123,7 +1123,7 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
                                         )}
                                       </div>
                                       <div className="flex items-center gap-2">
-                                        <span className="text-[11px] text-slate-400">{rep.time}</span>
+                                        <span className="text-[11px] text-slate-600">{rep.time}</span>
                                         {isEffectiveAdmin && (
                                           <button
                                             type="button"
@@ -1207,7 +1207,7 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
                 <h3 className="text-base font-bold text-slate-900">
                   {isEffectiveAdmin ? 'Post Official Topic as FeraSetu Team' : 'Suggest Feature or Ask Question'}
                 </h3>
-                <button onClick={() => setShowNewPostModal(false)} className="text-slate-400 hover:text-slate-600 text-sm font-bold">
+                <button onClick={() => setShowNewPostModal(false)} className="text-slate-600 hover:text-slate-600 text-sm font-bold">
                   ✕
                 </button>
               </div>

@@ -212,7 +212,7 @@ export default function WebsiteSettingsPage() {
             <Sliders size={15} />
             <span>Online Store / SEO &amp; Settings</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+          <h1 className="font-display text-xl leading-7 sm:text-2xl sm:leading-8 font-bold text-slate-900 tracking-tight">
             SEO &amp; Settings
           </h1>
           <p className="text-sm text-slate-600 mt-1 max-w-2xl">
@@ -468,7 +468,7 @@ export default function WebsiteSettingsPage() {
                 </label>
                 <span
                   className={`text-[11px] font-mono font-semibold ${
-                    settings.meta_title.length > 60 ? 'text-amber-600' : 'text-slate-400'
+                    settings.meta_title.length > 60 ? 'text-amber-600' : 'text-slate-600'
                   }`}
                 >
                   {settings.meta_title.length}/60 chars (Recommended: 40-60)
@@ -480,7 +480,7 @@ export default function WebsiteSettingsPage() {
                 value={settings.meta_title}
                 onChange={(e) => handleInputChange('meta_title', e.target.value)}
                 placeholder="e.g. Himmat Kirana Store | Daily Groceries & Spices"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all shadow-2xs"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all shadow-2xs"
               />
             </div>
 
@@ -492,7 +492,7 @@ export default function WebsiteSettingsPage() {
                 </label>
                 <span
                   className={`text-[11px] font-mono font-semibold ${
-                    settings.meta_description.length > 160 ? 'text-amber-600' : 'text-slate-400'
+                    settings.meta_description.length > 160 ? 'text-amber-600' : 'text-slate-600'
                   }`}
                 >
                   {settings.meta_description.length}/160 chars (Recommended: 120-155)
@@ -504,7 +504,7 @@ export default function WebsiteSettingsPage() {
                 value={settings.meta_description}
                 onChange={(e) => handleInputChange('meta_description', e.target.value)}
                 placeholder="e.g. Order fresh dry fruits, daily kirana essentials, and spices with same-day local delivery and direct WhatsApp confirmation. 0% platform markup."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all shadow-2xs resize-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all shadow-2xs resize-none"
               />
             </div>
 
@@ -519,7 +519,7 @@ export default function WebsiteSettingsPage() {
                 value={settings.keywords}
                 onChange={(e) => handleInputChange('keywords', e.target.value)}
                 placeholder="e.g. groceries, dry fruits, spices, local kirana, wheat flour, online store"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all shadow-2xs"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all shadow-2xs"
               />
               <p className="text-[11px] text-slate-500">
                 Helps search algorithms associate your store with specific regional search terms.
@@ -650,7 +650,7 @@ export default function WebsiteSettingsPage() {
               <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-2 font-sans">
                 {/* Google Result URL Breadcrumbs */}
                 <div className="flex items-center gap-2 text-xs text-slate-600 truncate">
-                  <div className="w-5 h-5 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 text-[11px] font-black text-orange-600">
+                  <div className="w-5 h-5 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 text-[11px] font-bold text-orange-600">
                     FS
                   </div>
                   <div className="flex flex-col min-w-0">
@@ -700,7 +700,7 @@ export default function WebsiteSettingsPage() {
                   How your store link looks when shared on WhatsApp:
                 </p>
                 <div className="bg-white rounded-lg overflow-hidden shadow-xs border border-slate-200/80 max-w-sm">
-                  <div className="h-32 bg-gradient-to-br from-orange-400 to-amber-600 flex items-center justify-center text-white font-black text-xl p-4 text-center">
+                  <div className="h-32 bg-gradient-to-br from-orange-400 to-amber-600 flex items-center justify-center text-white font-bold text-xl p-4 text-center">
                     {user?.logo_url ? (
                       <img src={user.logo_url} alt="Store logo" className="max-h-24 max-w-full object-contain" />
                     ) : (
@@ -714,7 +714,7 @@ export default function WebsiteSettingsPage() {
                     <p className="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">
                       {displayDesc}
                     </p>
-                    <p className="text-[11px] text-slate-400 uppercase tracking-wider font-semibold pt-1">
+                    <p className="text-[11px] text-slate-600 uppercase tracking-wider font-semibold pt-1">
                       {storeSlug}.ferasetu.store
                     </p>
                   </div>

@@ -241,7 +241,7 @@ export default function MarketingSeoPage() {
                 <span className="text-outline-variant">/</span>
                 <span className="text-primary font-medium">SEO &amp; Settings</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-on-surface tracking-tight">
+              <h1 className="font-display text-xl leading-7 sm:text-2xl sm:leading-8 font-bold text-on-surface tracking-tight">
                 SEO report
               </h1>
               <p className="text-sm text-on-surface-variant max-w-2xl">

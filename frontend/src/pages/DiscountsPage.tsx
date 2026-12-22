@@ -166,7 +166,7 @@ export default function DiscountsPage() {
               <span className="p-2 rounded-xl bg-blue-50 text-[#0052FF]">
                 <Tag size={22} strokeWidth={1.75} />
               </span>
-              <h1 className="text-2xl font-black text-slate-900 tracking-tight">Discounts</h1>
+              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Discounts</h1>
             </div>
             <p className="text-sm text-slate-600 mt-1">
               Create and manage coupon codes, automatic store discounts, and promotional pricing.
@@ -191,7 +191,7 @@ export default function DiscountsPage() {
               <span className="text-xs font-bold uppercase tracking-wider">Active Offers</span>
               <CheckCircle2 size={16} className="text-emerald-600" />
             </div>
-            <div className="text-2xl sm:text-3xl font-black text-slate-900">
+            <div className="font-display text-[28px] leading-[34px] font-bold tabular-nums tracking-tight text-slate-900">
               {analytics.activeDiscounts}
             </div>
             <div className="text-[11px] text-slate-500 mt-1">
@@ -204,7 +204,7 @@ export default function DiscountsPage() {
               <span className="text-xs font-bold uppercase tracking-wider">Redemptions</span>
               <Receipt size={16} className="text-blue-600" />
             </div>
-            <div className="text-2xl sm:text-3xl font-black text-slate-900">
+            <div className="font-display text-[28px] leading-[34px] font-bold tabular-nums tracking-tight text-slate-900">
               {analytics.totalRedemptions}
             </div>
             <div className="text-[11px] text-slate-500 mt-1">
@@ -217,7 +217,7 @@ export default function DiscountsPage() {
               <span className="text-xs font-bold uppercase tracking-wider">Discount Given</span>
               <Tag size={16} className="text-amber-600" />
             </div>
-            <div className="text-2xl sm:text-3xl font-black text-slate-900">
+            <div className="font-display text-[28px] leading-[34px] font-bold tabular-nums tracking-tight text-slate-900">
               {analytics.totalDiscountValueFormatted}
             </div>
             <div className="text-[11px] text-slate-500 mt-1">
@@ -230,7 +230,7 @@ export default function DiscountsPage() {
               <span className="text-xs font-bold uppercase tracking-wider">Discounted Sales</span>
               <TrendingUp size={16} className="text-emerald-600" />
             </div>
-            <div className="text-2xl sm:text-3xl font-black text-slate-900">
+            <div className="font-display text-[28px] leading-[34px] font-bold tabular-nums tracking-tight text-slate-900">
               {analytics.discountedOrdersRevenueFormatted}
             </div>
             <div className="text-[11px] text-slate-500 mt-1">
@@ -268,7 +268,7 @@ export default function DiscountsPage() {
 
           {/* Search */}
           <div className="relative w-full sm:w-72">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600" />
             <Input
               type="text"
               placeholder="Search by title or code…"
@@ -386,7 +386,7 @@ export default function DiscountsPage() {
                         <td className="py-4 px-4 font-medium">
                           <span className="font-bold text-slate-900">{d.times_used}</span>
                           {d.usage_limit_total && (
-                            <span className="text-slate-400"> / {d.usage_limit_total}</span>
+                            <span className="text-slate-600"> / {d.usage_limit_total}</span>
                           )}{' '}
                           used
                         </td>
@@ -394,11 +394,11 @@ export default function DiscountsPage() {
                         <td className="py-4 px-4 text-slate-500">
                           <div>Starts {new Date(d.starts_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
                           {d.expires_at ? (
-                            <div className="text-[11px] text-slate-400">
+                            <div className="text-[11px] text-slate-600">
                               Expires {new Date(d.expires_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                             </div>
                           ) : (
-                            <div className="text-[11px] text-slate-400">Ongoing</div>
+                            <div className="text-[11px] text-slate-600">Ongoing</div>
                           )}
                         </td>
 
@@ -440,7 +440,7 @@ export default function DiscountsPage() {
                                   deleteMutation.mutate(d.id);
                                 }
                               }}
-                              className="p-2 hover:bg-red-50 rounded-lg text-slate-400 hover:text-red-600 transition-colors"
+                              className="p-2 hover:bg-red-50 rounded-lg text-slate-600 hover:text-red-600 transition-colors"
                             >
                               <Trash2 size={14} />
                             </button>

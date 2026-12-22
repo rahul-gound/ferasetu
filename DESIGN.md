@@ -27,29 +27,35 @@ colors:
   danger-bg: "#FEF2F2"
 typography:
   display:
-    fontFamily: "'Bricolage Grotesque', Inter, system-ui, sans-serif"
-    fontSize: "2.75rem"
-    fontWeight: 800
-    lineHeight: 1.12
-    letterSpacing: "-0.03em"
-  title:
-    fontFamily: "'Bricolage Grotesque', Inter, system-ui, sans-serif"
+    fontFamily: "'Plus Jakarta Sans', Inter, system-ui, sans-serif"
     fontSize: "1.5rem"
     fontWeight: 700
-    lineHeight: 1.25
+    lineHeight: 1.33
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "'Plus Jakarta Sans', Inter, system-ui, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 600
+    lineHeight: 1.33
+    letterSpacing: "-0.015em"
+  kpi:
+    fontFamily: "'Plus Jakarta Sans', Inter, system-ui, sans-serif"
+    fontSize: "1.75rem"
+    fontWeight: 700
+    lineHeight: 1.21
     letterSpacing: "-0.02em"
   body:
     fontFamily: "Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif"
-    fontSize: "0.9375rem"
+    fontSize: "0.875rem"
     fontWeight: 400
-    lineHeight: 1.6
+    lineHeight: 1.43
     letterSpacing: "0em"
   caption:
     fontFamily: "Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif"
-    fontSize: "0.8125rem"
+    fontSize: "0.75rem"
     fontWeight: 500
-    lineHeight: 1.4
-    letterSpacing: "0.01em"
+    lineHeight: 1.33
+    letterSpacing: "0em"
   mono:
     fontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, monospace"
     fontSize: "0.8125rem"
@@ -185,11 +191,25 @@ components:
 | **Studio (AI)** | `/ferasetu-ai` | **Anthropic × Claude × Gemini × Perplexity × v0** | Centered unhurried composer on empty state; borderless editorial prose (`max-w-[66ch]`, `1.68` leading) | Split-pane Live Interactive Storefront Canvas (`TemplateRenderer`) |
 | **Read** | `/docs`, `/privacy`, `/terms`, `/community` | **Mintlify × OpenAI × Intercom** | Clean reading column (`65–72ch`), flat navigation rail, quiet anchors | Searchable practical guides and clear copyable code/DNS blocks |
 
-### B. Typography & Weight Restraint
-- **Display (`Bricolage Grotesque`):** Use `600–700` for headings (`800` only for the hero `<h1>` when needed). Never stack `900` weights across cards, badges, and tables.
-- **UI & Body (`Inter`):** `400` for reading, `500` for labels and nav, `600` for key emphasis. Always apply `tabular-nums` to prices, order counts, and ledger figures.
-- **Mono (`JetBrains Mono`):** Reserved strictly for store URLs (`ferasetu.store`), DNS records, order/ticket IDs, keyboard shortcuts, and JSON configs.
-- **Minimum Readable Floor:** `12px` (`text-xs`) for functional UI (`11px` absolute floor for compact table meta). Never `8–10px` text.
+### B. Typography & Weight Restraint (Polaris × Square × Stripe × Dukaan)
+- **Headings & KPIs (`Plus Jakarta Sans`):** Weights `600–700` max. No `font-black` / `800–900` weights on headings, badges, or buttons.
+- **UI, Tables, Forms, Nav & Buttons (`Inter`):** Weights `400`, `500`, `600` with `tabular-nums` on all prices, quantities, percentages, and dates.
+- **Technical Strings Only (`JetBrains Mono`):** Reserved strictly for DNS records, webhook URLs, API keys, and JSON configs — never everyday rupee amounts, phone numbers, or shopkeeper order IDs.
+- **Dashboard Type Scale:**
+  - Page Title (`H1`): `24px / 32px` desktop (`20px / 28px` mobile), `font-bold tracking-tight` — no subtitle prose inside `<h1>`.
+  - Section Title (`H2`): `18px / 24px`, `font-semibold`.
+  - KPI Number: `28px / 34px`, `font-bold tabular-nums tracking-tight`.
+  - Body / Table Cells: `14px / 20px` (never smaller than `13px` for readable merchant text).
+  - Secondary / Helper Text: `12px / 16px` minimum, `#475569` / `text-slate-600` (`>= 4.5:1` contrast).
+  - Buttons / Tabs: `14px / 20px`, `font-medium` or `font-semibold`, `whitespace-nowrap`, `min-h-[38px]` (`>= 44px` on mobile).
+- **Dashboard Anti-Suffocation Layout:**
+  - Main content wrapper: `max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8`.
+  - Vertical rhythm between major sections: `space-y-6` or `space-y-8`.
+  - Card padding: `p-5 sm:p-6`, `border-slate-200/80`, white surface on `#F7F8FA`.
+  - Avoid nested card-inside-card boxes: separate internal groups with spacing and `border-t border-slate-100`.
+  - Cap prose/empty-state/helper paragraphs at `max-w-xl`.
+  - Table rows: `py-3.5 px-4`, quiet status badges (`rounded-full px-2.5 py-0.5 text-xs font-medium`), 5–6 essential columns max.
+  - KPI cards: max 3–4 per row (`grid-cols-2 lg:grid-cols-4 gap-4`), 1 label + 1 big number + 1 short line.
 
 ### C. Human Copy & Anti-Slop Standard
 - Apply `taste-copywriting` + `unslop-text` before `deslop.py`: write plain, active, concrete merchant copy; zero hype or virtue words (`honest`, `calm`, `seamless`, `revolutionary`, `empower`, `unlock`); zero fake metrics, reviews, or testimonials; never scan raw JSX class names as prose.
