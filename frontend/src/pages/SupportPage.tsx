@@ -140,7 +140,7 @@ export default function SupportPage() {
               </h1>
               <p className="mt-0.5 text-xs text-[#526077] tabular-nums">
                 Ticket #{String(selectedTicket.id).slice(0, 8)} · Created{' '}
-                {new Date(selectedTicket.created_at).toLocaleDateString()}
+                {new Date(selectedTicket.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
               </p>
             </div>
             <Badge className={`border ${status.className}`}>{status.label}</Badge>
@@ -297,7 +297,7 @@ export default function SupportPage() {
                   <div className="flex flex-wrap items-center gap-2.5">
                     <Badge className={`border ${status.className}`}>{status.label}</Badge>
                     <span className="text-xs text-[#526077] tabular-nums">
-                      {new Date(ticket.created_at).toLocaleDateString()}
+                      {new Date(ticket.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </span>
                   </div>
                   <h2 className="font-display text-base font-semibold text-[#091124] truncate capitalize">

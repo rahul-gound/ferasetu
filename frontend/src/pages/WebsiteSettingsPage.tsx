@@ -171,7 +171,7 @@ export default function WebsiteSettingsPage() {
     setIsPinging(true);
     try {
       await new Promise((resolve) => setTimeout(resolve, 600));
-      toast.success('Googlebot and Bing crawlers notified to refresh your sitemap and index!', {
+      toast.success('Search engines notified to refresh your store listing', {
         icon: '🚀',
         duration: 4000,
       });
@@ -198,7 +198,7 @@ export default function WebsiteSettingsPage() {
   return (
     <div className="min-h-full bg-slate-50/50 py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8 animate-fade-in">
       <SEO
-        title="Website Settings — Search Visibility & SEO | FeraSetu"
+        title="SEO & Settings | FeraSetu"
         description="Configure Google & Bing search indexing, XML sitemap, meta tags, and storefront discovery controls."
       />
 
@@ -210,7 +210,7 @@ export default function WebsiteSettingsPage() {
             <span>FeraSetu AI / Settings</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-            Website Settings
+            SEO &amp; Settings
           </h1>
           <p className="text-sm text-slate-600 mt-1 max-w-2xl">
             Control how your store appears on Google, Microsoft Bing, and local search engines. Manage SEO metadata, sitemaps, and public access.
@@ -278,9 +278,9 @@ export default function WebsiteSettingsPage() {
                 </div>
               </div>
 
-              <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap shrink-0">
                 <CheckCircle2 size={13} />
-                <span>SEO Optimized</span>
+                <span>Ready for search</span>
               </span>
             </div>
 
@@ -289,12 +289,9 @@ export default function WebsiteSettingsPage() {
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-bold text-slate-900">Show store on Google</span>
-                  <span className="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-blue-100 text-blue-800">
-                    Googlebot
-                  </span>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Allows Google Search and Google Assistant to crawl your shop catalog, products, and prices for organic search footfall.
+                  Allows Google Search to list your shop, products, and prices so local buyers can find you.
                 </p>
               </div>
 
@@ -319,13 +316,10 @@ export default function WebsiteSettingsPage() {
             <div className="flex items-start justify-between gap-4 p-4 rounded-xl bg-slate-50/70 border border-slate-100 hover:border-slate-200 transition-colors">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold text-slate-900">Show on Microsoft Bing & Yahoo</span>
-                  <span className="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-teal-100 text-teal-800">
-                    Bingbot
-                  </span>
+                  <span className="text-sm font-bold text-slate-900">Show on Bing &amp; Yahoo</span>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Lists your store across Microsoft Bing, Windows Search, Copilot web results, and Yahoo search networks.
+                  Lists your store across Bing, Windows Search, and Yahoo search results.
                 </p>
               </div>
 
@@ -346,17 +340,14 @@ export default function WebsiteSettingsPage() {
               </button>
             </div>
 
-            {/* Toggle 3: Global robots.txt Search Indexing */}
+            {/* Toggle 3: Global Search Indexing */}
             <div className="flex items-start justify-between gap-4 p-4 rounded-xl bg-slate-50/70 border border-slate-100 hover:border-slate-200 transition-colors">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold text-slate-900">Search Engine Indexing Directive</span>
-                  <span className="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-slate-200 text-slate-700">
-                    robots.txt
-                  </span>
+                  <span className="text-sm font-bold text-slate-900">Allow search engines to list pages</span>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Controls the <code className="text-slate-800 bg-slate-200/70 px-1 py-0.5 rounded">index, follow</code> tag on your storefront HTML headers. Turning this off tells search engines not to index your pages.
+                  Turn this off if you want to keep your store private and hidden from search results.
                 </p>
               </div>
 
@@ -381,13 +372,10 @@ export default function WebsiteSettingsPage() {
             <div className="flex items-start justify-between gap-4 p-4 rounded-xl bg-slate-50/70 border border-slate-100 hover:border-slate-200 transition-colors">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold text-slate-900">Auto XML Sitemap Submission</span>
-                  <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800">
-                    sitemap.xml
-                  </span>
+                  <span className="text-sm font-bold text-slate-900">Auto-update product directory for search</span>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Generates an XML sitemap of all your active products and categories at <code className="text-slate-800 bg-slate-200/70 px-1 py-0.5 rounded">/sitemap.xml</code> for search bots.
+                  Keeps an updated list of your products and categories ready for search engines whenever you add items.
                 </p>
               </div>
 
@@ -412,13 +400,10 @@ export default function WebsiteSettingsPage() {
             <div className="flex items-start justify-between gap-4 p-4 rounded-xl bg-slate-50/70 border border-slate-100 hover:border-slate-200 transition-colors">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold text-slate-900">Local Maps & Neighborhood Search</span>
-                  <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-100 text-blue-800">
-                    Nearby Kirana
-                  </span>
+                  <span className="text-sm font-bold text-slate-900">Show in nearby local searches</span>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Embeds Schema.org LocalBusiness structured data so customers searching "groceries near me" or in your pincode can discover your shop.
+                  Helps shoppers searching near your neighborhood or pincode find your shop details.
                 </p>
               </div>
 
@@ -448,10 +433,10 @@ export default function WebsiteSettingsPage() {
                 type="button"
                 onClick={handlePingSearchEngines}
                 disabled={isPinging}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition-all cursor-pointer shadow-2xs disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-all cursor-pointer shadow-2xs disabled:opacity-50 whitespace-nowrap"
               >
                 <RefreshCw size={13} className={isPinging ? 'animate-spin text-blue-600' : 'text-slate-500'} />
-                <span>{isPinging ? 'Pinging Search Bots…' : 'Ping Google & Bing'}</span>
+                <span>{isPinging ? 'Refreshing...' : 'Refresh search listing'}</span>
               </button>
             </div>
           </div>
@@ -627,7 +612,7 @@ export default function WebsiteSettingsPage() {
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
                 <Eye size={18} className="text-blue-600" />
-                <h3 className="text-sm font-bold text-slate-900">Live Preview</h3>
+                <h3 className="text-sm font-bold text-slate-900 whitespace-nowrap">Live preview</h3>
               </div>
 
               {/* Segmented Switcher: Google vs WhatsApp */}
@@ -733,27 +718,6 @@ export default function WebsiteSettingsPage() {
                 </div>
               </div>
             )}
-
-            {/* Storefront URL Sharing Box */}
-            <div className="pt-2 space-y-2">
-              <label className="text-xs font-bold text-slate-700">Official Storefront Link</label>
-              <div className="flex items-center gap-2">
-                <input
-                  type="text"
-                  readOnly
-                  value={liveStoreUrl || `https://${storeSlug}.ferasetu.store`}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-700 focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={handleCopyStoreUrl}
-                  className="p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 transition-colors cursor-pointer shrink-0 shadow-2xs"
-                  title="Copy storefront link"
-                >
-                  {copiedUrl ? <Check size={16} className="text-emerald-600" /> : <Copy size={16} />}
-                </button>
-              </div>
-            </div>
 
             {/* Quick Tips */}
             <div className="bg-blue-50/70 border border-blue-100 rounded-xl p-3.5 flex items-start gap-2.5">

@@ -834,7 +834,7 @@ export default function ProductsPage() {
 
                   // Price decimal formatting
                   const priceVal = p.sale_price || p.price || 0;
-                  const [intPart, decPart] = priceVal.toFixed(2).split('.');
+                  const [intPart, decPart] = Math.round(priceVal).toString().split('.');
 
                   return (
                     <tr

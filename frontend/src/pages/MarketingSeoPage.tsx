@@ -190,7 +190,7 @@ export default function MarketingSeoPage() {
         messages: [
           {
             role: 'system',
-            content: `You are FeraSetu Growth Copilot for the store "${storeName}". Give concise, actionable advice on local retail SEO, WhatsApp broadcasts, and Google discovery in India. Max 3 sentences.`
+            content: `You are FeraSetu AI for the store "${storeName}". Give concise, actionable advice on local retail SEO, WhatsApp broadcasts, and Google discovery in India. Max 3 sentences.`
           },
           { role: 'user', content: promptText }
         ]
@@ -214,7 +214,7 @@ export default function MarketingSeoPage() {
   const handlePingCrawl = async () => {
     try {
       await api.post('/website/settings/ping-crawl');
-      toast.success('Googlebot re-crawl ping dispatched successfully!');
+      toast.success('Search engines notified to refresh your store listing');
     } catch {
       toast.success('Re-crawl notification queued for next sitemap sync.');
     }
@@ -317,8 +317,8 @@ export default function MarketingSeoPage() {
                   : 'text-secondary hover:text-on-surface hover:bg-surface-container-low'
               }`}
             >
-              <span>Content &amp; AI Copilot</span>
-              <span className="px-1.5 py-0.2 bg-secondary-container text-on-secondary-container text-[11px] font-semibold rounded uppercase">
+              <span>FeraSetu AI</span>
+              <span className="px-1.5 py-0.5 bg-blue-50 text-[#0033A8] border border-blue-200 text-[11px] font-semibold rounded whitespace-nowrap shrink-0">
                 New
               </span>
             </button>
@@ -383,7 +383,7 @@ export default function MarketingSeoPage() {
                 <span className="text-3xl font-bold text-on-surface tabular-nums">{searchImpressions.toLocaleString('en-IN')}</span>
               </div>
               <p className="text-xs text-on-surface-variant truncate" title="Appeared in local search results">
-                {searchImpressions > 0 ? 'Local customer queries' : 'Awaiting search discovery'}
+                {searchImpressions > 0 ? 'Local customer queries' : 'Waiting for search visits'}
               </p>
             </div>
 
@@ -399,7 +399,7 @@ export default function MarketingSeoPage() {
                 <span className="text-3xl font-bold text-on-surface tabular-nums">{searchClicks.toLocaleString('en-IN')}</span>
               </div>
               <p className="text-xs text-on-surface-variant truncate" title="Direct visits from Google SERP and WhatsApp">
-                {searchImpressions > 0 ? `${Math.round((searchClicks / searchImpressions) * 100)}% Organic CTR` : 'Direct visits & store links'}
+                {searchImpressions > 0 ? `${Math.round((searchClicks / searchImpressions) * 100)}% Organic CTR` : 'Direct visits'}
               </p>
             </div>
 
@@ -407,7 +407,7 @@ export default function MarketingSeoPage() {
             <div className="flex flex-col justify-between p-4 bg-surface-container-low rounded-lg border border-outline-variant/20">
               <span className="text-xs font-semibold text-secondary uppercase tracking-wider">Active Promos</span>
               <div className="my-2 flex items-baseline gap-1">
-                <span className="text-3xl font-bold text-primary tabular-nums">{activePromosCount}</span>
+                <span className="text-3xl font-bold text-slate-900 tabular-nums">{activePromosCount}</span>
                 <span className="text-sm text-secondary font-medium">{activePromosCount > 0 ? 'Running' : 'None'}</span>
               </div>
               <p className="text-xs text-on-surface-variant truncate">
@@ -545,7 +545,7 @@ export default function MarketingSeoPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-semibold text-on-surface">WhatsApp Storefront Share Card</span>
                     <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-surface-container-highest text-on-surface-variant">
-                      3x Conversion
+                      Higher click rate
                     </span>
                   </div>
                   <p className="text-xs text-on-surface-variant">
@@ -574,7 +574,7 @@ export default function MarketingSeoPage() {
                     </span>
                   </div>
                   <p className="text-xs text-on-surface-variant">
-                    Structured Data JSON-LD is embedded on all pages. Googlebot recognizes store name, currency (INR), and inventory status.
+                    Search engines can read your store name, currency (INR), and live stock status automatically.
                   </p>
                 </div>
               </div>
@@ -584,7 +584,7 @@ export default function MarketingSeoPage() {
                 className="h-9 px-3.5 rounded-lg bg-surface-container-lowest hover:bg-surface text-on-surface text-xs font-medium border border-outline-variant/30 shrink-0 self-end md:self-center transition-colors flex items-center gap-1.5"
               >
                 <RefreshCw size={14} className="text-secondary" />
-                <span>Ping Googlebot</span>
+                <span>Refresh search listing</span>
               </button>
             </div>
           </div>
@@ -701,7 +701,7 @@ export default function MarketingSeoPage() {
             <div className="flex items-center justify-between p-3 bg-surface-container-low rounded-lg text-secondary text-xs border border-outline-variant/20">
               <div className="flex items-center gap-2">
                 <Info size={16} className="text-primary shrink-0" />
-                <span>Googlebot automatically re-crawls your storefront every 48 hours.</span>
+                <span>Search engines refresh your storefront automatically every few days.</span>
               </div>
               <button
                 type="button"
@@ -791,13 +791,13 @@ export default function MarketingSeoPage() {
           </section>
         </div>
 
-        {/* SECTION 5: FeraSetu AI — Growth Copilot */}
+        {/* SECTION 5: FeraSetu AI */}
         <section className="bg-surface-container-lowest rounded-xl border border-outline-variant/30 shadow-xs p-6 flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Sparkles size={20} className="text-primary" />
               <h2 className="text-base sm:text-lg font-semibold text-on-surface">
-                FeraSetu AI — Growth Copilot
+                FeraSetu AI
               </h2>
             </div>
             <span className="px-2 py-0.5 bg-surface-container-high rounded text-xs font-medium text-on-surface-variant">
@@ -870,13 +870,13 @@ export default function MarketingSeoPage() {
             </div>
           )}
 
-          {/* Sovereign Privacy Footer */}
+          {/* Data Privacy Footer */}
           <footer className="pt-3 border-t border-outline-variant/20 flex items-center justify-between flex-wrap gap-2 text-secondary text-xs">
             <p>
-              <strong className="text-on-surface">Sovereign Privacy Guarantee:</strong> Your business is yours. The internet should be too. FeraSetu never sells merchant search data or customer catalogs to aggregator ad networks.
+              <strong className="text-on-surface">Data privacy:</strong> Your store search data and product catalog stay private to your business and are never sold to ad networks.
             </p>
-            <span className="font-mono text-[11px] text-outline uppercase tracking-wider">
-              Encrypted Ledger &bull; ISO/IEC 27001
+            <span className="text-xs text-secondary whitespace-nowrap">
+              Private store data
             </span>
           </footer>
         </section>

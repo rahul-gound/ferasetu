@@ -23,6 +23,14 @@ import { useAuth } from '../contexts/AuthContext';
 import { Button } from '../components/ui/button';
 import { PageHeader } from '../components/ui/page-header';
 
+const getOrderTotal = (o: any): number =>
+  Number(
+    o?.total ??
+      o?.total_amount ??
+      (o?.total_amount_minor != null ? o.total_amount_minor / 100 : undefined) ??
+      (o?.total_minor != null ? o.total_minor / 100 : 0)
+  );
+
 const fmtInr = (val: number) => `₹${Math.round(Number.isFinite(val) ? val : 0).toLocaleString('en-IN')}`;
 const fmtDate = (d: Date) =>
   d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
@@ -124,7 +132,7 @@ export default function AnalyticsPage() {
   }, [orders, periodDays]);
 
   const totalGross = useMemo(
-    () => activePeriodOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0),
+    () => activePeriodOrders.reduce((sum, o) => sum + (Number.isFinite(getOrderTotal(o)) ? getOrderTotal(o) : 0), 0),
     [activePeriodOrders]
   );
 
@@ -314,8 +322,8 @@ export default function AnalyticsPage() {
             <p className="mt-2 font-display text-2xl font-bold text-[#091124] tabular-nums">
               {ordersLoading ? '—' : fmtInr(aov)}
             </p>
-            <p className="mt-1 text-xs text-[#526077] tabular-nums">
-              {fmtInr(directUpiRevenue)} UPI / paid
+            <p className="mt-1 text-xs text-[#526077]">
+              Per active order
             </p>
           </div>
           <div className="p-5">
@@ -323,8 +331,8 @@ export default function AnalyticsPage() {
             <p className="mt-2 font-display text-2xl font-bold text-[#091124] tabular-nums">
               {ordersLoading ? '—' : uniqueBuyers}
             </p>
-            <p className="mt-1 text-xs text-[#526077] tabular-nums">
-              {fmtInr(cashRevenue)} unpaid / cash
+            <p className="mt-1 text-xs text-[#526077]">
+              {uniqueBuyers === 1 ? '1 customer' : `${uniqueBuyers} customers`}
             </p>
           </div>
           <div className="p-5">
@@ -336,6 +344,18 @@ export default function AnalyticsPage() {
               {verifiedVisitors ? `${verifiedVisitors} visits` : 'Visitor tracking off'}
             </p>
           </div>
+        </div>
+      </div>
+
+      {/* Payment Split Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="rounded-2xl border border-[#E5EAF2] bg-white px-5 py-4 flex items-center justify-between">
+          <span className="text-xs font-medium text-[#526077]">UPI and paid orders</span>
+          <span className="font-display text-base font-bold text-emerald-800 tabular-nums">{fmtInr(directUpiRevenue)}</span>
+        </div>
+        <div className="rounded-2xl border border-[#E5EAF2] bg-white px-5 py-4 flex items-center justify-between">
+          <span className="text-xs font-medium text-[#526077]">Unpaid and cash on delivery</span>
+          <span className="font-display text-base font-bold text-[#091124] tabular-nums">{fmtInr(cashRevenue)}</span>
         </div>
       </div>
 
@@ -440,6 +460,23 @@ export default function AnalyticsPage() {
                     </td>
                   </tr>
                 ))}
+                {(() => {
+                  const itemizedSum = topProducts.reduce((sum, p) => sum + p.revenue, 0);
+                  const diff = Math.round(totalGross - itemizedSum);
+                  if (diff <= 0) return null;
+                  return (
+                    <tr className="bg-[#F7F9FC]/60">
+                      <td className="py-3 px-6 text-xs text-[#526077]">
+                        Delivery fees, un-itemized orders, or custom bills
+                      </td>
+                      <td className="py-3 px-4 text-right text-xs text-[#526077]">—</td>
+                      <td className="py-3 px-4 text-right tabular-nums text-xs font-semibold text-[#334155]">
+                        {fmtInr(diff)}
+                      </td>
+                      <td className="py-3 px-6 text-right text-xs text-[#526077]">Reconciled</td>
+                    </tr>
+                  );
+                })()}
               </tbody>
             </table>
           </div>

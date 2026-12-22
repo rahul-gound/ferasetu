@@ -51,15 +51,15 @@ export async function handleIntegrationsRoutes(path, method, request, env, { jso
     // A. Check Cashfree configuration
     const hasCashfreeEnv = Boolean(env.CASHFREE_APP_ID && env.CASHFREE_SECRET_KEY);
     const cashfreeCustom = customMap.get('cashfree-pg') || customMap.get('cashfree');
-    let cashfreeStatus = cashfreeCustom ? cashfreeCustom.status : (hasCashfreeEnv ? 'connected' : 'ready');
+    let cashfreeStatus = cashfreeCustom ? cashfreeCustom.status : 'ready';
     let cashfreeDetails = cashfreeCustom
-      ? (cashfreeCustom.credentials_masked || 'Direct Cashfree credentials active')
-      : (hasCashfreeEnv ? 'Direct UPI, cards & netbanking active (0% platform cut)' : 'Direct gateway ready to connect');
+      ? (cashfreeCustom.credentials_masked || 'Cashfree credentials configured')
+      : 'Not configured yet';
 
     // B. Check Razorpay configuration
     const hasRazorpayEnv = Boolean(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET);
     const razorpayCustom = customMap.get('razorpay-pg') || customMap.get('razorpay');
-    let razorpayStatus = razorpayCustom ? razorpayCustom.status : (hasRazorpayEnv ? 'connected' : 'ready');
+    let razorpayStatus = razorpayCustom ? razorpayCustom.status : 'ready';
     let razorpayDetails = razorpayCustom
       ? (razorpayCustom.credentials_masked || 'Custom Razorpay API keys active')
       : (hasRazorpayEnv ? 'Card and UPI smart routing enabled' : 'Fallback payment route ready');

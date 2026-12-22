@@ -197,7 +197,7 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
       items: [
         { path: '/website-settings', label: 'SEO & Settings', icon: <Globe size={18} strokeWidth={1.75} /> },
         { path: '/domains', label: 'Domains', icon: <ShieldCheck size={18} strokeWidth={1.75} /> },
-        { path: '/dashboard/discounts', label: 'Discounts', icon: <Tag size={18} strokeWidth={1.75} /> },
+        { path: '/discounts', label: 'Discounts', icon: <Tag size={18} strokeWidth={1.75} /> },
         { path: '/gift-cards', label: 'Gift Cards', icon: <Gift size={18} strokeWidth={1.75} /> },
       ],
     },
@@ -217,7 +217,7 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
         { path: '/payments', label: 'Payments', icon: <CreditCard size={18} strokeWidth={1.75} /> },
         { path: '/integrations', label: 'Integrations', icon: <Zap size={18} strokeWidth={1.75} /> },
         { path: '/staff', label: 'Staff', icon: <Users size={18} strokeWidth={1.75} /> },
-        { path: '/settings/email', label: 'Email', icon: <Mail size={18} strokeWidth={1.75} /> },
+        { path: '/email', label: 'Email', icon: <Mail size={18} strokeWidth={1.75} /> },
         { path: '/community', label: 'Community', icon: <MessageSquare size={18} strokeWidth={1.75} /> },
         { path: '/support', label: 'Support', icon: <LifeBuoy size={18} strokeWidth={1.75} /> },
         ...(hasPlatformAccess

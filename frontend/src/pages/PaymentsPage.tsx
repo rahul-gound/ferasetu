@@ -220,7 +220,7 @@ export default function PaymentsPage() {
       />
 
       {/* Flat Navigation Tabs */}
-      <div className="border-b border-[#E5EAF2] overflow-x-auto scrollbar-none">
+      <div className="border-b border-[#E5EAF2] overflow-x-auto overflow-y-hidden scrollbar-none">
         <div role="tablist" aria-label="Payment sections" className="flex items-center gap-1 min-w-max">
           {[
             { id: 'overview', label: 'Overview' },
@@ -345,12 +345,9 @@ export default function PaymentsPage() {
                 <ShieldCheck size={18} className="text-[#0052FF]" />
               </div>
               <p className="text-xs text-[#526077]">
-                Connect Razorpay or Cashfree in Integrations or payment setup to accept cards and netbanking.
+                Connect Razorpay or Cashfree using Configure gateways above to accept cards and netbanking.
               </p>
             </div>
-            <Button type="button" variant="outline" size="sm" onClick={() => setShowSetupModal(true)}>
-              Configure gateways
-            </Button>
           </div>
         </section>
       )}

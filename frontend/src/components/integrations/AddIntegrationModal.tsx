@@ -241,7 +241,7 @@ export const INTEGRATION_CATALOG: CatalogIntegration[] = [
     id: 'wa-baileys',
     name: 'WhatsApp Business Assistant',
     category: 'messaging',
-    developer: 'FeraSetu Baileys Socket',
+    developer: 'FeraSetu WhatsApp Connector',
     description: 'Automated catalog order receipts, live order status updates, and interactive customer AI assistant.',
     badge: 'Native Socket',
     popular: true,
@@ -484,10 +484,10 @@ export const INTEGRATION_CATALOG: CatalogIntegration[] = [
   },
   {
     id: 'fera-ai',
-    name: 'Fera AI Store Brain & Sidekick',
+    name: 'FeraSetu AI',
     category: 'ai',
     developer: 'FeraSetu Core AI Cluster',
-    description: 'Autonomous AI agent powered by our sovereign OpenAI-compatible cluster (ai.fera-search.tech). Operates orders, reports, and storefronts.',
+    description: 'Built-in store assistant that helps manage orders, reports, and your storefront.',
     badge: 'Native AI Brain',
     popular: true,
     fields: [

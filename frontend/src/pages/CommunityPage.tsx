@@ -544,7 +544,7 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
     if (!replyText.trim()) return;
 
     const userAuthor = isEffectiveAdmin ? 'FeraSetu Team' : (user?.name || 'Shopkeeper');
-    const userStore = isEffectiveAdmin ? 'FeraSetu Team' : (user?.business_name || 'My Local Store');
+    const userStore = isEffectiveAdmin ? '' : (user?.business_name || 'My Local Store');
     const text = replyText.trim();
     const repLang = detectScriptLanguage(text, language);
 
@@ -608,7 +608,7 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
     const postLang = detectScriptLanguage(title + ' ' + body, language);
 
     const authorName = isEffectiveAdmin ? 'FeraSetu Team' : (user?.name || 'Local Retailer');
-    const storeName = isEffectiveAdmin ? 'FeraSetu Team' : (user?.business_name || 'My Store');
+    const storeName = isEffectiveAdmin ? '' : (user?.business_name || 'My Store');
     const locality = isEffectiveAdmin ? 'FeraSetu HQ' : (user?.city || 'Local Area');
     const isPinnedPost = Boolean(isEffectiveAdmin && newChannel === 'announcements');
 
@@ -858,10 +858,10 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
               <div className="space-y-1 text-xs">
                 {[
                   { id: 'all', label: 'All Discussions' },
-                  { id: 'approved', label: 'Approved Features ✅' },
-                  { id: 'planned', label: 'Planned 🚀' },
-                  { id: 'in_progress', label: 'In Progress ⚙️' },
-                  { id: 'implemented', label: 'Shipped 🎉' },
+                  { id: 'approved', label: 'Approved' },
+                  { id: 'planned', label: 'Planned' },
+                  { id: 'in_progress', label: 'In progress' },
+                  { id: 'implemented', label: 'Shipped' },
                 ].map((st) => (
                   <button
                     key={st.id}
@@ -1230,9 +1230,9 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
                     )}
                     <option value="feature-requests">#feature-requests (Request new tools)</option>
                     <option value="questions-and-help">#questions-and-help (Setup and troubleshooting)</option>
-                    <option value="payments">💳 #payments (UPI & Soundbox)</option>
-                    <option value="domains">🌐 #domains (Custom URLs & DNS)</option>
-                    <option value="general">💬 #general (General retailer discussion)</option>
+                    <option value="payments">#payments (UPI and Soundbox)</option>
+                    <option value="domains">#domains (Custom URLs and DNS)</option>
+                    <option value="general">#general (General retailer discussion)</option>
                   </select>
                 </div>
 

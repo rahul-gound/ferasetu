@@ -373,7 +373,7 @@ export default function OperationsDashboard({
             isLoading
               ? 'Counting buyers'
               : metrics.uniqueCustomers === 0
-              ? 'No buyers in period'
+              ? 'From active orders'
               : `${metrics.uniqueCustomers} unique ${metrics.uniqueCustomers === 1 ? 'customer' : 'customers'}`
           }
           icon={<Users className="h-4 w-4" strokeWidth={2} />}

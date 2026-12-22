@@ -166,7 +166,7 @@ export default function StaffPage() {
         roleLabel: 'Store Owner',
         roleDescription: 'Full Store Control & Bank Payouts',
         station: 'All Store Locations',
-        scopeSummary: 'Banking, UPI Payouts, Catalog, Staff & Settings',
+        scopeSummary: 'Banking, UPI, catalog, staff, settings',
         status: 'active',
         isOwner: true,
         lastActive: 'Active Now'
@@ -446,7 +446,9 @@ export default function StaffPage() {
             </div>
             <div className="mt-3 flex items-baseline gap-2">
               <span className="text-3xl font-extrabold text-slate-900 tabular-nums">{activeCount}</span>
-              <span className="text-xs text-slate-500">Terminals active</span>
+              <span className="text-xs text-slate-500">
+                {activeCount === 1 ? 'terminal active' : 'terminals active'}
+              </span>
             </div>
             <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
               <span>Counter POS &amp; Register</span>
@@ -810,33 +812,6 @@ export default function StaffPage() {
                   </tbody>
                 </table>
               </div>
-
-              {/* Zero State if only Owner */}
-              {allStaff.length === 1 && (
-                <div className="p-8 sm:p-10 border-t border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
-                  <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
-                    <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#0052FF] flex items-center justify-center shrink-0">
-                      <Users size={24} />
-                    </div>
-                    <div className="space-y-1">
-                      <h4 className="text-sm font-bold text-slate-900">
-                        Ready to add your counter boys, billing cashiers, or godown staff?
-                      </h4>
-                      <p className="text-xs text-slate-500 max-w-xl leading-relaxed">
-                        Delegating store tasks takes 30 seconds. They sign in from their own phone or tablet to scan barcodes and create bills — without seeing your bank account, payout logs, or profit margins.
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setIsInviteModalOpen(true)}
-                    className="h-10 px-5 rounded-xl bg-[#0052FF] hover:bg-[#0040CC] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all shadow-sm shrink-0 cursor-pointer"
-                  >
-                    <UserPlus size={16} />
-                    <span>+ Invite First Staff Member</span>
-                  </button>
-                </div>
-              )}
             </div>
           </div>
         )}

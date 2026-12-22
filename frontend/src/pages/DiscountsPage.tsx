@@ -183,7 +183,8 @@ export default function DiscountsPage() {
           </Button>
         </div>
 
-        {/* Real Database-Backed Overview Metrics */}
+        {/* Real Database-Backed Overview Metrics — hidden when empty */}
+        {discounts.length > 0 && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
           <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs">
             <div className="flex items-center justify-between text-slate-500 mb-2">
@@ -237,6 +238,7 @@ export default function DiscountsPage() {
             </div>
           </div>
         </div>
+        )}
 
         {/* Tab Navigation & Search Bar */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-2">
@@ -392,10 +394,10 @@ export default function DiscountsPage() {
                         </td>
 
                         <td className="py-4 px-4 text-slate-500">
-                          <div>Starts {new Date(d.starts_at).toLocaleDateString()}</div>
+                          <div>Starts {new Date(d.starts_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
                           {d.expires_at ? (
                             <div className="text-[11px] text-slate-400">
-                              Expires {new Date(d.expires_at).toLocaleDateString()}
+                              Expires {new Date(d.expires_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                             </div>
                           ) : (
                             <div className="text-[11px] text-slate-400">Ongoing</div>

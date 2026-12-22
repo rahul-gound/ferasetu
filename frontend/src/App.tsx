@@ -249,8 +249,8 @@ function AppRoutes() {
           <Route path="/transfers/new" element={<CreateTransferPage />} />
           <Route path="/products/transfers/new" element={<CreateTransferPage />} />
           <Route path="/orders" element={<OrdersPage />} />
-          <Route path="/dashboard/discounts" element={<DiscountsPage />} />
-          <Route path="/discounts" element={<Navigate to="/dashboard/discounts" replace />} />
+          <Route path="/discounts" element={<DiscountsPage />} />
+          <Route path="/dashboard/discounts" element={<Navigate to="/discounts" replace />} />
           <Route path="/customers" element={<CustomersPage />} />
           <Route path="/analytics" element={<AnalyticsPage />} />
           <Route path="/ferasetu-ai" element={<FeraSetuAIPage />} />
@@ -290,7 +290,8 @@ function AppRoutes() {
           <Route path="/whatsapp-assistant" element={<WhatsAppAssistantPage />} />
           <Route path="/dashboard/whatsapp-assistant" element={<Navigate to="/whatsapp-assistant" replace />} />
           <Route path="/survey-feedback" element={<SurveyFeedbackPage />} />
-          <Route path="/settings/email" element={<EmailSettingsPage />} />
+          <Route path="/email" element={<EmailSettingsPage />} />
+          <Route path="/settings/email" element={<Navigate to="/email" replace />} />
           <Route path="/refer-earn" element={<ReferEarnPage />} />
           <Route path="/upgrade" element={<UpgradePage />} />
           <Route path="/support" element={<SupportPage />} />

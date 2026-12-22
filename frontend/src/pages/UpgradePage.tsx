@@ -429,10 +429,15 @@ export default function UpgradePage() {
             }
           </h1>
           <p className="mx-auto mt-3.5 mb-6 max-w-xl text-base text-[#526077] leading-relaxed">
-            {nextPlan
+            {market === 'IN'
+              ? isFreePlan(user?.plan)
+                ? 'Start on Free (up to 25 products) or upgrade to Pro (up to 500 products, custom domain, and analytics).'
+                : nextPlan
+                ? nextPlan.outcome
+                : 'You are on the top tier with full catalog and FeraSetu AI access.'
+              : nextPlan
               ? nextPlan.outcome
-              : 'You are on the top tier with full catalog and AI access.'
-            }
+              : 'You are on the top tier with full catalog and FeraSetu AI access.'}
           </p>
 
           {/* Billing toggle */}

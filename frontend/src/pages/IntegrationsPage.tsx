@@ -360,9 +360,9 @@ export default function IntegrationsPage() {
       } else if (catApp.id === 'wa-baileys') {
         actionUrl = '/whatsapp-assistant';
       } else if (catApp.id === 'email-smtp') {
-        actionUrl = '/settings/email';
+        actionUrl = '/email';
       } else if (catApp.id === 'fera-ai') {
-        actionUrl = '/ai-assistant';
+        actionUrl = '/ferasetu-ai';
       } else if (catApp.id === 'tally-erp') {
         actionUrl = '/orders';
       }
@@ -373,7 +373,7 @@ export default function IntegrationsPage() {
         description: catApp.description,
         category: catApp.category,
         status: isConnected ? 'connected' : 'ready',
-        badge: isConnected ? 'Connected & Live' : catApp.badge || 'Ready to Connect',
+        badge: isConnected ? 'Connected' : catApp.badge || 'Ready to connect',
         connectedDetails: serverMatch?.connectedDetails,
         actionUrl,
         docsUrl: catApp.docsUrl,
@@ -465,7 +465,7 @@ export default function IntegrationsPage() {
         },
       });
       setAiResult(res.data);
-      toast.success(`Fera AI executed '${service.aiInfo.toolName}' successfully!`);
+      toast.success(`FeraSetu AI ran '${service.aiInfo.toolName}'`);
     } catch (err: any) {
       toast.error(err.response?.data?.error || 'AI execution request failed');
     } finally {
@@ -477,23 +477,23 @@ export default function IntegrationsPage() {
     <>
       <SEO
         title="Integrations & Connected Services Hub — FeraSetu"
-        description="Connect your payment gateways, couriers, accounting ERP, and countertop POS hardware. Operate them with Fera AI."
+        description="Connect your payment gateways, couriers, accounting ERP, and countertop POS hardware. Operate them with FeraSetu AI."
       />
 
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8 select-none font-sans">
         {/* ── HEADER SECTION ─────────────────────────────────────────────── */}
         <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-slate-200">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-slate-500">
-              <span>Settings &amp; Ecosystem</span>
+            <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+              <span>Operations</span>
               <span>/</span>
-              <span className="text-[#0052FF] font-bold">Integrations</span>
+              <span className="text-[#0052FF] font-semibold">Integrations</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
-              Integrations &amp; Operations Hub
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+              Integrations
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
-              Connect verified services and operate them directly with <strong>Fera AI</strong>. Manage payment routes, couriers, thermal printers, soundbox audio, and live webhooks with zero commission overhead.
+              Connect services and operate them directly with <strong>FeraSetu AI</strong>. Manage payment gateways, couriers, thermal printers, and webhooks.
             </p>
           </div>
 
@@ -507,7 +507,7 @@ export default function IntegrationsPage() {
               className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#0052FF] hover:bg-blue-700 active:translate-y-0.5 text-white font-bold text-xs shadow-md shadow-blue-600/20 transition-all flex items-center gap-2 cursor-pointer"
             >
               <Plus size={16} />
-              <span>Add Integration ({INTEGRATION_CATALOG.length}+)</span>
+              <span>Add integration ({INTEGRATION_CATALOG.length})</span>
             </button>
             <button
               type="button"
@@ -584,12 +584,12 @@ export default function IntegrationsPage() {
               </span>
 
               {[
-                { label: '📊 Sync Google Sheets', serviceId: 'google-sheets' },
-                { label: '🔔 Post Slack Alert', serviceId: 'slack' },
-                { label: '🖨️ Print Thermal Receipt', serviceId: 'thermal-printer' },
-                { label: '🔊 Speak ₹500 Soundbox', serviceId: 'soundbox' },
-                { label: '🚚 Quote Shiprocket Courier', serviceId: 'shiprocket-logistics' },
-                { label: '📑 Export Tally XML', serviceId: 'tally-erp' },
+                { label: 'Sync Google Sheets', serviceId: 'google-sheets' },
+                { label: 'Post Slack Alert', serviceId: 'slack' },
+                { label: 'Print Thermal Receipt', serviceId: 'thermal-printer' },
+                { label: 'Speak Soundbox Test', serviceId: 'soundbox' },
+                { label: 'Quote Shiprocket Courier', serviceId: 'shiprocket-logistics' },
+                { label: 'Export Tally XML', serviceId: 'tally-erp' },
               ].map((chip) => {
                 const targetService = services.find((s) => s.id === chip.serviceId);
                 return (
@@ -609,93 +609,6 @@ export default function IntegrationsPage() {
                   </button>
                 );
               })}
-            </div>
-          </div>
-        </section>
-
-        {/* ── ECOSYSTEM ANCHORS STRIP ─────────────────────────────────────── */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                Ecosystem Anchors
-              </span>
-              <h2 className="text-base font-bold text-slate-900">
-                Core FeraSetu Operational Workspaces
-              </h2>
-            </div>
-            <span className="text-xs text-slate-500 hidden sm:inline">
-              Authoritative Native Operations
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {/* Payments Hub Card */}
-            <div className="p-6 rounded-2xl border border-slate-200 bg-white flex flex-col justify-between hover:border-slate-300 transition-all shadow-xs">
-              <div className="space-y-3">
-                <div className="flex items-start justify-between">
-                  <div className="w-11 h-11 rounded-xl bg-blue-50 text-[#0052FF] flex items-center justify-center">
-                    <CreditCard size={22} />
-                  </div>
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200/60">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    Active &amp; Verified
-                  </span>
-                </div>
-                <div>
-                  <h3 className="text-sm font-black text-slate-900">
-                    Payments &amp; Settlement Hub
-                  </h3>
-                  <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                    Direct UPI &amp; Gateway Inflow. Cashfree, Razorpay, direct merchant QR, and zero-fee settlement schedules.
-                  </p>
-                </div>
-              </div>
-
-              <div className="pt-4 mt-5 border-t border-slate-100 flex items-center justify-between text-xs">
-                <span className="text-slate-500 font-medium">Direct Settlement Active</span>
-                <Link
-                  to="/payments"
-                  className="min-h-[40px] px-3 py-1.5 text-[#0052FF] font-bold hover:underline inline-flex items-center gap-1"
-                >
-                  <span>Open Payments</span>
-                  <ArrowRight size={14} />
-                </Link>
-              </div>
-            </div>
-
-            {/* Staff & Access Card */}
-            <div className="p-6 rounded-2xl border border-slate-200 bg-white flex flex-col justify-between hover:border-slate-300 transition-all shadow-xs">
-              <div className="space-y-3">
-                <div className="flex items-start justify-between">
-                  <div className="w-11 h-11 rounded-xl bg-blue-50 text-[#0052FF] flex items-center justify-center">
-                    <Users size={22} />
-                  </div>
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200/60">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                    RBAC Enforced
-                  </span>
-                </div>
-                <div>
-                  <h3 className="text-sm font-black text-slate-900">
-                    Staff &amp; Access Studio
-                  </h3>
-                  <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                    Granular shift permissions for cashiers, godown managers, and accountants with full security audit trails.
-                  </p>
-                </div>
-              </div>
-
-              <div className="pt-4 mt-5 border-t border-slate-100 flex items-center justify-between text-xs">
-                <span className="text-slate-500 font-medium">Least-Privilege Active</span>
-                <Link
-                  to="/staff"
-                  className="min-h-[40px] px-3 py-1.5 text-[#0052FF] font-bold hover:underline inline-flex items-center gap-1"
-                >
-                  <span>Manage Staff</span>
-                  <ArrowRight size={14} />
-                </Link>
-              </div>
             </div>
           </div>
         </section>
@@ -1005,7 +918,7 @@ export default function IntegrationsPage() {
                       className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:translate-y-0.5 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
                     >
                       <Bot size={14} className="text-blue-400" />
-                      <span>Use with Fera AI</span>
+                      <span>Use with FeraSetu AI</span>
                     </button>
                   )}
                 </div>
@@ -1028,7 +941,7 @@ export default function IntegrationsPage() {
                 <div>
                   <div className="flex items-center gap-2">
                     <h3 className="text-base sm:text-lg font-black text-slate-900">
-                      {selectedAiApp.name} &bull; Fera AI Tool
+                      {selectedAiApp.name} &bull; FeraSetu AI tool
                     </h3>
                     <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-50 text-blue-700">
                       Autonomous Tool
@@ -1058,7 +971,7 @@ export default function IntegrationsPage() {
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
                 <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
                   <Sparkles size={14} className="text-blue-600" />
-                  <span>How Fera AI Uses This Integration</span>
+                  <span>How FeraSetu AI uses this integration</span>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">
                   {selectedAiApp.aiInfo.description}
@@ -1091,14 +1004,14 @@ export default function IntegrationsPage() {
               {/* Custom Prompt Input */}
               <div className="space-y-2">
                 <label className="block text-xs font-bold text-slate-800">
-                  Or Run Custom Action with Fera AI:
+                  Or run a custom action with FeraSetu AI:
                 </label>
                 <div className="flex gap-2">
                   <input
                     type="text"
                     value={aiActivePrompt}
                     onChange={(e) => setAiActivePrompt(e.target.value)}
-                    placeholder="Enter command for Fera AI..."
+                    placeholder="Enter command for FeraSetu AI..."
                     className="flex-1 px-3.5 py-2.5 rounded-xl text-xs border border-slate-200 text-slate-900 outline-none focus:border-[#0052FF] focus:ring-2 focus:ring-blue-100"
                   />
                   <button
@@ -1108,7 +1021,7 @@ export default function IntegrationsPage() {
                     className="min-h-[42px] px-5 rounded-xl bg-[#0052FF] hover:bg-blue-700 active:translate-y-0.5 text-white font-bold text-xs shadow-md shadow-blue-600/20 flex items-center gap-1.5 transition-all disabled:opacity-50 cursor-pointer"
                   >
                     <Zap size={14} />
-                    <span>{aiExecuting ? 'Executing...' : 'Run with Fera AI'}</span>
+                    <span>{aiExecuting ? 'Executing...' : 'Run with FeraSetu AI'}</span>
                   </button>
                 </div>
               </div>
@@ -1122,7 +1035,7 @@ export default function IntegrationsPage() {
                       <span>Action Dispatched Successfully (HTTP 200)</span>
                     </div>
                     <span className="text-[11px] font-mono text-slate-400">
-                      ~{aiResult.telemetry?.executionTimeMs || 42}ms &bull; Fera AI Cluster
+                      ~{aiResult.telemetry?.executionTimeMs || 42}ms &bull; FeraSetu AI
                     </span>
                   </div>
 
@@ -1174,7 +1087,7 @@ export default function IntegrationsPage() {
                 to="/ai-assistant"
                 className="text-xs font-bold text-[#0052FF] hover:underline flex items-center gap-1"
               >
-                <span>Ask Fera AI in Chat Assistant</span>
+                <span>Ask FeraSetu AI in chat</span>
                 <ArrowRight size={13} />
               </Link>
 

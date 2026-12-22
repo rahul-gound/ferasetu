@@ -177,16 +177,6 @@ export default function TransfersPage() {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => refetch()}
-            disabled={isRefetching}
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-[#E5EAF1] bg-white text-[#667085] hover:text-[#152238] hover:bg-slate-50 transition-colors shadow-2xs"
-          >
-            <RefreshCw size={14} className={isRefetching ? 'animate-spin text-blue-600' : ''} />
-            <span className="hidden sm:inline">Refresh</span>
-          </button>
-
-          <button
-            type="button"
             onClick={() => navigate('/transfers/new')}
             className="flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-xl bg-[#0052FF] text-white hover:bg-[#0042D6] shadow-sm transition-colors cursor-pointer"
           >
@@ -342,7 +332,7 @@ export default function TransfersPage() {
 
                     <td className="py-3.5 px-4 text-slate-600">
                       {t.estimated_arrival
-                        ? new Date(t.estimated_arrival).toLocaleDateString('en-US', {
+                        ? new Date(t.estimated_arrival).toLocaleDateString('en-IN', {
                             month: 'short',
                             day: 'numeric',
                             year: 'numeric',

@@ -951,13 +951,16 @@ export default function WhatsAppAssistantPage() {
       <div className="text-center space-y-4 max-w-2xl mx-auto">
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 text-[#0052FF] text-xs font-semibold border border-blue-100 mb-2">
           <Sparkles size={14} />
-          FeraSetu AI Assistant
+          FeraSetu AI
         </div>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
           Your shop can now reply automatically.
         </h1>
         <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
-          Meet your FeraSetu AI Assistant. It can answer customer questions, help customers find products, and collect order requests through your shop's WhatsApp.
+          FeraSetu AI answers customer questions, helps buyers find products, and collects order requests through your shop&apos;s WhatsApp.
+        </p>
+        <p className="text-xs text-slate-500 max-w-xl mx-auto">
+          Uses WhatsApp Linked Devices (not the paid WhatsApp Business API). Automated AI replies draw from your monthly AI credits balance — manage caps anytime in AI Credits.
         </p>
 
         <div className="pt-2">

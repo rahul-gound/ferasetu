@@ -152,7 +152,8 @@ export default function CustomersPage() {
       return isSub === Boolean(rule.value);
     }
     if (rule.field === 'account_type') {
-      return rule.value === 'registered' ? c.has_password : !c.has_password;
+      const isReg = c.account_type === 'registered' || Boolean(c.has_password);
+      return rule.value === 'registered' ? isReg : !isReg;
     }
     if (rule.field === 'days_since_last_order') {
       if (!c.last_order_at) return rule.operator === 'greater_than' || rule.operator === 'greater_than_or_equal';
@@ -182,11 +183,21 @@ export default function CustomersPage() {
   });
 
   const customersList = data?.customers || [];
-  const stats = data?.stats || {
+  const phoneCounts = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const c of customersList) {
+      const p = String(c.phone || '').replace(/\D/g, '');
+      if (p) map.set(p, (map.get(p) || 0) + 1);
+    }
+    return map;
+  }, [customersList]);
+  const isCustomerRegistered = (c: CustomerRecord) => c.account_type === 'registered' || Boolean(c.has_password);
+  const derivedRegistered = customersList.filter(isCustomerRegistered).length;
+  const stats = {
     total_customers: customersList.length,
-    registered_accounts: customersList.filter((c) => c.has_password).length,
-    repeat_buyers: customersList.filter((c) => c.total_orders > 1).length,
-    total_revenue: customersList.reduce((sum, c) => sum + (c.total_spent || 0), 0),
+    registered_accounts: derivedRegistered,
+    repeat_buyers: data?.stats?.repeat_buyers ?? customersList.filter((c) => c.total_orders > 1).length,
+    total_revenue: data?.stats?.total_revenue ?? customersList.reduce((sum, c) => sum + (c.total_spent || 0), 0),
   };
 
   // Filtered & Searched Customers with dynamic Segment matching
@@ -200,8 +211,8 @@ export default function CustomersPage() {
         if (!passedSegment) return false;
       } else if (selectedSegmentId === 'all') {
         // Standard Tab Filter
-        if (filterType === 'registered' && !c.has_password) return false;
-        if (filterType === 'guest' && c.has_password) return false;
+        if (filterType === 'registered' && !isCustomerRegistered(c)) return false;
+        if (filterType === 'guest' && isCustomerRegistered(c)) return false;
       }
 
       // 2. Text Search
@@ -572,7 +583,7 @@ export default function CustomersPage() {
               <tbody className="divide-y divide-[#E5EAF1]">
                 {filteredCustomers.map((cust) => {
                   const avatarInitial = (cust.name || cust.email || 'C').charAt(0).toUpperCase();
-                  const isRegistered = cust.has_password;
+                  const isRegistered = isCustomerRegistered(cust);
 
                   return (
                     <tr
@@ -605,9 +616,14 @@ export default function CustomersPage() {
                       <td className="py-3.5 px-4">
                         <div className="space-y-0.5">
                           {cust.phone ? (
-                            <div className="flex items-center gap-1 text-slate-700 font-mono font-medium">
+                            <div className="flex items-center gap-1.5 text-slate-700 font-mono font-medium">
                               <Phone size={11} className="text-slate-400" />
                               <span>{cust.phone}</span>
+                              {(phoneCounts.get(String(cust.phone).replace(/\D/g, '')) || 0) > 1 && (
+                                <span className="font-sans text-[11px] font-medium px-1.5 py-0.5 rounded bg-[#FFF4ED] text-[#9A3412]">
+                                  Duplicate
+                                </span>
+                              )}
                             </div>
                           ) : null}
                           {cust.email && !cust.email.endsWith('.local') ? (
@@ -649,11 +665,11 @@ export default function CustomersPage() {
                       <td className="py-3.5 px-4 text-slate-500 text-[11px]">
                         {cust.last_login_at ? (
                           <span className="text-blue-600 font-medium">
-                            Logged in {new Date(cust.last_login_at).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}
+                            Logged in {new Date(cust.last_login_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                           </span>
                         ) : cust.last_order_at ? (
                           <span>
-                            Ordered {new Date(cust.last_order_at).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}
+                            Ordered {new Date(cust.last_order_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                           </span>
                         ) : (
                           <span className="text-slate-400">Recently signed up</span>
@@ -700,7 +716,7 @@ export default function CustomersPage() {
             <div className="p-5 border-b border-[#E5EAF1] flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm ${
-                  selectedCustomer.has_password ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'
+                  isCustomerRegistered(selectedCustomer) ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'
                 }`}>
                   {selectedCustomer.name.charAt(0).toUpperCase()}
                 </div>
@@ -727,11 +743,11 @@ export default function CustomersPage() {
                     Account Status
                   </span>
                   <span className={`text-xs font-bold inline-block px-2 py-0.5 rounded-full ${
-                    selectedCustomer.has_password
+                    isCustomerRegistered(selectedCustomer)
                       ? 'bg-emerald-100 text-emerald-800'
                       : 'bg-slate-200 text-slate-700'
                   }`}>
-                    {selectedCustomer.has_password ? 'Registered Account' : 'Guest Shopper'}
+                    {isCustomerRegistered(selectedCustomer) ? 'Registered Account' : 'Guest Shopper'}
                   </span>
                 </div>
 

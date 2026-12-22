@@ -719,6 +719,19 @@ export default function EmailSettingsPage() {
   const activeProvider = settingsData?.activeProvider || 'FERASETU';
   const ferasetuDomain = settingsData?.ferasetuDomain;
   const customDomains = domainsList.filter(d => d.domain_type === 'CUSTOM');
+  // Unified domain count matching /domains (unique API domains + custom + starter)
+  const syncedDomainsCount = useMemo(() => {
+    const seen = new Set<string>();
+    for (const d of domainsList) {
+      const name = String(d?.domain || '').trim().toLowerCase();
+      if (name) seen.add(name);
+    }
+    const cd = String((user as any)?.custom_domain || '').trim().toLowerCase();
+    if (cd) seen.add(cd);
+    const sub = String(user?.subdomain || user?.organization?.store_slug || '').trim().toLowerCase();
+    if (sub) seen.add(`${sub}.ferasetu.store`);
+    return seen.size || 1;
+  }, [domainsList, user]);
   const defaultSender = settingsData?.defaultIdentity?.email_address || `orders@${ferasetuDomain?.domain || 'store.ferasetu.store'}`;
   const quota = settingsData?.quota || { dailyLimit: 100, sentToday: 0, remainingDaily: 100, extraBalance: 0 };
   const storeSlug =
@@ -759,10 +772,10 @@ export default function EmailSettingsPage() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setShowTestModal(true)}
-            className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-[#0052FF] bg-[#0052FF]/10 hover:bg-[#0052FF]/15 border border-[#0052FF]/20 rounded-xl transition-all shadow-sm"
+            className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-[#0052FF] bg-[#0052FF]/10 hover:bg-[#0052FF]/15 border border-[#0052FF]/20 rounded-xl transition-all shadow-sm whitespace-nowrap shrink-0"
           >
-            <Send size={15} />
-            Send Test Email
+            <Send size={15} className="shrink-0" />
+            <span>Send test email</span>
           </button>
         </div>
       </div>
@@ -782,7 +795,7 @@ export default function EmailSettingsPage() {
           <span className={`px-2 py-0.5 text-xs rounded-full font-bold ${
             currentTab === 'domains' ? 'bg-[#0052FF] text-white' : 'bg-slate-200 text-slate-700'
           }`}>
-            {1 + customDomains.length}
+            {syncedDomainsCount}
           </span>
         </button>
 
@@ -1194,7 +1207,7 @@ export default function EmailSettingsPage() {
               </div>
 
               <div className="text-left sm:text-right">
-                <div className="text-xs font-bold uppercase tracking-wider text-slate-500">Default Sender</div>
+                <div className="text-xs font-semibold text-slate-500 min-w-0 sm:whitespace-nowrap">Default sender</div>
                 <div className="font-mono text-sm md:text-base font-extrabold text-[#0052FF] break-all">
                   orders@{ferasetuSubdomain}
                 </div>
@@ -1573,8 +1586,9 @@ export default function EmailSettingsPage() {
                             {ev.provider || 'FERASETU'}
                           </span>
                         </td>
-                        <td className="py-2.5 text-slate-500 text-right">
-                          {new Date(ev.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        <td className="py-2.5 text-slate-500 text-right whitespace-nowrap tabular-nums">
+                          {new Date(ev.timestamp).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })},{' '}
+                          {new Date(ev.timestamp).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
                         </td>
                       </tr>
                     ))}

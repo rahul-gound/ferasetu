@@ -395,7 +395,7 @@ export default function AICreditsPage() {
               Control AI costs. Set safety limits.
             </h1>
             <p className="mt-2 text-xs sm:text-sm font-medium text-slate-600 leading-relaxed">
-              Buy credits for your dukaan, set monthly spend limits for FeraSetu Copilot and Storefront AI, and monitor real-time usage graphs with 0% hidden fees.
+              Buy credits for your dukaan, set monthly spend limits for FeraSetu AI, and monitor real-time usage graphs with 0% hidden fees.
             </p>
 
             <div className="mt-5 flex flex-wrap items-center gap-2.5">
@@ -527,7 +527,7 @@ export default function AICreditsPage() {
               </h2>
             </div>
             <p className="text-xs font-medium text-slate-500 mt-1">
-              Visual telemetry of credits used across FeraSetu Copilot, Website Builder, and Storefront AI
+              Credits used across FeraSetu AI, storefront builder, and shopper chat
             </p>
           </div>
 
@@ -1168,7 +1168,7 @@ export default function AICreditsPage() {
                       <Bot size={28} className="mx-auto text-slate-300 mb-2" />
                       <div className="font-bold text-xs text-slate-600">No AI usage recorded yet</div>
                       <p className="text-[11px] text-slate-400 mt-0.5">
-                        Ask FeraSetu Copilot or enable Customer Assistant to see real-time query logs.
+                        Ask FeraSetu AI or enable Customer Assistant to see real-time query logs.
                       </p>
                     </td>
                   </tr>
