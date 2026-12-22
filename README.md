@@ -1,5 +1,8 @@
 # FeraSetu 
 
+<img width="1326" height="601" alt="image" src="https://github.com/user-attachments/assets/61eb9a1b-1f87-488a-9701-a9f0845ee801" />
+
+
 > **AI-Powered E-Commerce shopify alternative **
 
 FeraSetu bridge the shopkeeper store to internet by making website . it is very simple , transparent nd easy for begginer not like shopify or other which is good but hard and complex . our vision is to make simplicity .
