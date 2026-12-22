@@ -96,7 +96,9 @@ export default function WebsiteSettingsPage() {
       const incoming = data.settings;
       const defaultTitle = incoming.meta_title || user?.business_name || user?.name || 'My Online Store';
       const defaultDesc = incoming.meta_description || `Shop fresh essentials and retail collections directly from ${defaultTitle}. 0% commission, guaranteed authentic products, and fast local dispatch.`;
-      const storeSlug = user?.subdomain || (user?.hostname ? user.hostname.split('.')[0] : 'store');
+      const rawSlug = (user?.subdomain || user?.organization?.store_slug || (user?.hostname ? user.hostname.split('.')[0] : '')).trim();
+      const fallbackUrl = liveStoreUrl || (rawSlug ? `https://${rawSlug}.ferasetu.store` : '');
+      const isPlaceholderCanonical = incoming.canonical_url === 'https://store.ferasetu.store';
 
       setSettings({
         show_on_google: incoming.show_on_google ?? true,
@@ -109,7 +111,7 @@ export default function WebsiteSettingsPage() {
         meta_description: defaultDesc,
         keywords: incoming.keywords || 'online store, shopping, local retail, whatsapp orders',
         social_share_image: incoming.social_share_image || user?.logo_url || '',
-        canonical_url: incoming.canonical_url || `https://${storeSlug}.ferasetu.store`,
+        canonical_url: (!isPlaceholderCanonical && incoming.canonical_url) || fallbackUrl,
         maintenance_mode: incoming.maintenance_mode ?? false,
         require_customer_login: incoming.require_customer_login ?? false,
         google_analytics_id: incoming.google_analytics_id || '',
@@ -117,15 +119,16 @@ export default function WebsiteSettingsPage() {
       });
     } else if (user) {
       const defaultTitle = user.business_name || user.name || 'My Online Store';
-      const storeSlug = user.subdomain || (user.hostname ? user.hostname.split('.')[0] : 'store');
+      const rawSlug = (user.subdomain || user?.organization?.store_slug || (user.hostname ? user.hostname.split('.')[0] : '')).trim();
+      const fallbackUrl = liveStoreUrl || (rawSlug ? `https://${rawSlug}.ferasetu.store` : '');
       setSettings((prev) => ({
         ...prev,
         meta_title: prev.meta_title || defaultTitle,
         meta_description: prev.meta_description || `Welcome to ${defaultTitle}. Browse our products, enjoy 0% markup, and order directly on WhatsApp.`,
-        canonical_url: prev.canonical_url || `https://${storeSlug}.ferasetu.store`,
+        canonical_url: (prev.canonical_url && prev.canonical_url !== 'https://store.ferasetu.store' ? prev.canonical_url : '') || fallbackUrl,
       }));
     }
-  }, [data, user]);
+  }, [data, user, liveStoreUrl]);
 
   // Mutation to save settings
   const saveMutation = useMutation({
@@ -207,7 +210,7 @@ export default function WebsiteSettingsPage() {
         <div>
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-orange-600 mb-1">
             <Sliders size={15} />
-            <span>FeraSetu AI / Settings</span>
+            <span>Storefront / SEO &amp; Settings</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
             SEO &amp; Settings
@@ -221,7 +224,7 @@ export default function WebsiteSettingsPage() {
           {/* Quick link to FeraSetu AI Live Canvas */}
           <Link
             to="/ferasetu-ai?canvas=1"
-            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all shadow-2xs hover:border-slate-300"
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all shadow-2xs hover:border-slate-300 whitespace-nowrap shrink-0"
           >
             <Layers size={15} className="text-[#0052FF]" />
             <span>Open AI Canvas</span>
@@ -233,7 +236,7 @@ export default function WebsiteSettingsPage() {
               href={liveStoreUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-all"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-all whitespace-nowrap shrink-0"
             >
               <ExternalLink size={14} />
               <span>View Live Store</span>
@@ -245,7 +248,7 @@ export default function WebsiteSettingsPage() {
             type="button"
             onClick={handleSave}
             disabled={saveMutation.isPending}
-            className={`inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white transition-all shadow-sm cursor-pointer active:scale-98 ${
+            className={`inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white transition-all shadow-sm cursor-pointer active:scale-98 whitespace-nowrap shrink-0 ${
               hasChanges
                 ? 'bg-blue-600 hover:bg-blue-700 ring-2 ring-blue-500/30'
                 : 'bg-slate-900 hover:bg-slate-800'
@@ -616,11 +619,11 @@ export default function WebsiteSettingsPage() {
               </div>
 
               {/* Segmented Switcher: Google vs WhatsApp */}
-              <div className="flex items-center bg-slate-100 p-1 rounded-xl">
+              <div className="flex items-center bg-slate-100 p-1 rounded-xl shrink-0">
                 <button
                   type="button"
                   onClick={() => setPreviewTab('google')}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
+                  className={`px-3 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
                     previewTab === 'google'
                       ? 'bg-white text-slate-900 shadow-2xs'
                       : 'text-slate-500 hover:text-slate-800'
@@ -631,7 +634,7 @@ export default function WebsiteSettingsPage() {
                 <button
                   type="button"
                   onClick={() => setPreviewTab('whatsapp')}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
+                  className={`px-3 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
                     previewTab === 'whatsapp'
                       ? 'bg-white text-slate-900 shadow-2xs'
                       : 'text-slate-500 hover:text-slate-800'
@@ -655,7 +658,7 @@ export default function WebsiteSettingsPage() {
                       {displayTitle}
                     </span>
                     <span className="text-[11px] text-slate-500 truncate leading-tight">
-                      {settings.canonical_url || `https://${storeSlug}.ferasetu.store`}
+                      {liveStoreUrl || (settings.canonical_url && settings.canonical_url !== 'https://store.ferasetu.store' ? settings.canonical_url : '') || `https://${storeSlug}.ferasetu.store`}
                     </span>
                   </div>
                 </div>

@@ -81,7 +81,7 @@ export default function PaymentsPage() {
         status = 'refunded';
       } else if (payStatus === 'failed') {
         status = 'failed';
-      } else if (payStatus === 'paid' || payStatus === 'captured' || orderStatus === 'delivered') {
+      } else if (payStatus === 'paid' || payStatus === 'captured') {
         status = 'captured';
       } else {
         status = 'pending';

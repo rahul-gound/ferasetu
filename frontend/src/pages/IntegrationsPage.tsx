@@ -507,7 +507,7 @@ export default function IntegrationsPage() {
               className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#0052FF] hover:bg-blue-700 active:translate-y-0.5 text-white font-bold text-xs shadow-md shadow-blue-600/20 transition-all flex items-center gap-2 cursor-pointer"
             >
               <Plus size={16} />
-              <span>Add integration ({INTEGRATION_CATALOG.length})</span>
+              <span>Add integration ({services.length})</span>
             </button>
             <button
               type="button"
@@ -748,12 +748,12 @@ export default function IntegrationsPage() {
         </section>
 
         {/* ── SEARCH & CATEGORY SELECTOR ─────────────────────────────────── */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
           {/* Category Tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-xs font-bold">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold">
             {[
               { id: 'all', label: `All Services (${services.length})` },
-              { id: 'ai', label: 'AI & MCP Tools' },
+              { id: 'ai', label: 'AI & Automation' },
               { id: 'payments', label: 'Payments & UPI' },
               { id: 'logistics', label: 'Couriers & Logistics' },
               { id: 'messaging', label: 'Messaging & WhatsApp' },

@@ -233,7 +233,7 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
       to={item.path}
       end={item.path === '/dashboard'}
       className={({ isActive }) =>
-        `flex min-h-[40px] items-center justify-between gap-2.5 rounded-xl px-3 text-[13.5px] font-medium transition-colors ${
+        `flex min-h-[36px] items-center justify-between gap-2.5 rounded-xl px-3 text-[13.5px] font-medium transition-colors ${
           isActive
             ? 'bg-[#EFF5FF] text-[#0052FF] font-semibold'
             : 'text-[#334155] hover:bg-[#F7F9FC] hover:text-[#091124]'
@@ -312,7 +312,7 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
         </div>
 
         {/* Nav Scroll Region */}
-        <nav aria-label="Merchant workspace" className="flex-1 min-h-0 overflow-y-auto px-3 py-3 pb-6 space-y-4">
+        <nav aria-label="Merchant workspace" className="flex-1 min-h-0 overflow-y-auto px-3 py-2.5 pb-4 space-y-3">
           <div className="space-y-0.5">{primaryItems.map(renderNavLink)}</div>
 
           {groups.map((group) => (

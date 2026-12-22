@@ -110,14 +110,31 @@ export default function AnalyticsPage() {
     return `${fmtDate(start)} – ${fmtDate(end)}`;
   }, [periodDays]);
 
+const parseOrderDate = (raw: any): Date | null => {
+  if (!raw) return null;
+  if (raw instanceof Date) return Number.isNaN(raw.getTime()) ? null : raw;
+  const s = String(raw).trim();
+  if (!s) return null;
+  // SQLite CURRENT_TIMESTAMP produces "YYYY-MM-DD HH:MM:SS" in UTC without Z
+  const normalized = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(s) ? `${s.replace(' ', 'T')}Z` : s;
+  const d = new Date(normalized);
+  return Number.isNaN(d.getTime()) ? null : d;
+};
+
+const toLocalDateKey = (d: Date): string => {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+};
+
   // Always exclude cancelled orders from gross sales, counts, and chart
   const activePeriodOrders = useMemo(() => {
     const cutoff = Date.now() - periodDays * 24 * 60 * 60 * 1000;
     return orders.filter((o) => {
       if (String(o?.status || '').toLowerCase() === 'cancelled') return false;
-      if (!o?.created_at) return false;
-      const t = new Date(o.created_at).getTime();
-      return !Number.isNaN(t) && t >= cutoff;
+      const d = parseOrderDate(o?.created_at);
+      return d !== null && d.getTime() >= cutoff;
     });
   }, [orders, periodDays]);
 
@@ -125,9 +142,8 @@ export default function AnalyticsPage() {
     const cutoff = Date.now() - periodDays * 24 * 60 * 60 * 1000;
     return orders.filter((o) => {
       if (String(o?.status || '').toLowerCase() !== 'cancelled') return false;
-      if (!o?.created_at) return false;
-      const t = new Date(o.created_at).getTime();
-      return !Number.isNaN(t) && t >= cutoff;
+      const d = parseOrderDate(o?.created_at);
+      return d !== null && d.getTime() >= cutoff;
     }).length;
   }, [orders, periodDays]);
 
@@ -159,8 +175,11 @@ export default function AnalyticsPage() {
   const directUpiRevenue = useMemo(
     () =>
       activePeriodOrders
-        .filter((o) => String(o.payment_method || '').toLowerCase().includes('upi') || String(o.payment_status || '').toLowerCase() === 'paid')
-        .reduce((sum, o) => sum + (Number(o.total) || 0), 0),
+        .filter((o) => {
+          const ps = String(o.payment_status || '').toLowerCase();
+          return ps === 'paid' || ps === 'captured';
+        })
+        .reduce((sum, o) => sum + (Number.isFinite(getOrderTotal(o)) ? getOrderTotal(o) : 0), 0),
     [activePeriodOrders]
   );
 
@@ -170,9 +189,9 @@ export default function AnalyticsPage() {
     const buckets: { key: string; label: string; sales: number; orders: number }[] = [];
     const now = new Date();
     for (let i = periodDays - 1; i >= 0; i--) {
-      const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
       buckets.push({
-        key: d.toISOString().slice(0, 10),
+        key: toLocalDateKey(d),
         label: d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }),
         sales: 0,
         orders: 0,
@@ -180,10 +199,12 @@ export default function AnalyticsPage() {
     }
     const idxMap = new Map(buckets.map((b, i) => [b.key, i]));
     activePeriodOrders.forEach((o) => {
-      const k = new Date(o.created_at).toISOString().slice(0, 10);
-      const idx = idxMap.get(k);
+      const d = parseOrderDate(o.created_at);
+      if (!d) return;
+      const idx = idxMap.get(toLocalDateKey(d));
       if (idx !== undefined) {
-        buckets[idx].sales += Number(o.total) || 0;
+        const val = getOrderTotal(o);
+        buckets[idx].sales += Number.isFinite(val) ? val : 0;
         buckets[idx].orders += 1;
       }
     });
@@ -389,7 +410,7 @@ export default function AnalyticsPage() {
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E5EAF2" vertical={false} />
-                <XAxis dataKey="label" tick={{ fill: '#526077', fontSize: 12 }} axisLine={false} tickLine={false} minTickGap={24} />
+                <XAxis dataKey="label" tick={{ fill: '#526077', fontSize: 12 }} axisLine={false} tickLine={false} minTickGap={32} />
                 <YAxis
                   domain={[0, chartMaxY]}
                   tickFormatter={(v) => `₹${v}`}
@@ -402,7 +423,7 @@ export default function AnalyticsPage() {
                   contentStyle={{ backgroundColor: '#091124', border: 'none', borderRadius: 12, color: '#FFFFFF', fontSize: 12 }}
                   formatter={(value: any) => [fmtInr(Number(value)), 'Sales']}
                 />
-                <Area type="monotone" dataKey="sales" stroke="#0052FF" strokeWidth={2.5} fill="url(#analyticsSalesFill)" />
+                <Area type="linear" dataKey="sales" stroke="#0052FF" strokeWidth={2} fill="url(#analyticsSalesFill)" dot={false} activeDot={{ r: 4, fill: '#0052FF' }} />
               </AreaChart>
             </ResponsiveContainer>
           </div>

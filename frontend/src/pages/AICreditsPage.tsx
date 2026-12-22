@@ -584,7 +584,7 @@ export default function AICreditsPage() {
                       </div>
                       {item.copilot > 0 && (
                         <div className="flex justify-between text-blue-300 text-[11px]">
-                          <span>Copilot:</span>
+                          <span>FeraSetu AI:</span>
                           <span>{item.copilot} cr</span>
                         </div>
                       )}
@@ -631,7 +631,7 @@ export default function AICreditsPage() {
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-1.5">
                 <span className="w-3 h-3 rounded-md bg-blue-500" />
-                <span>Shopkeeper Copilot (1 cr)</span>
+                <span>FeraSetu AI (1 cr)</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="w-3 h-3 rounded-md bg-orange-500" />
@@ -698,7 +698,7 @@ export default function AICreditsPage() {
                   </div>
                   <div>
                     <h3 className="text-sm sm:text-base font-bold text-slate-900">FeraSetu AI Assistant</h3>
-                    <p className="text-[11px] text-slate-500">Merchant copilot, inventory &amp; voice tools</p>
+                    <p className="text-[11px] text-slate-500">FeraSetu AI, inventory &amp; voice tools</p>
                   </div>
                 </div>
 
@@ -795,7 +795,7 @@ export default function AICreditsPage() {
             {/* Current Month Usage Bar */}
             <div className="mt-6 pt-4 border-t border-blue-200/60">
               <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600 mb-1">
-                <span>Month's Copilot Usage</span>
+                <span>Month&apos;s FeraSetu AI Usage</span>
                 <span>
                   {copilotUsage} cr {ferasetuAiLimit ? `/ ${ferasetuAiLimit} cap` : ''}
                 </span>
@@ -1027,7 +1027,7 @@ export default function AICreditsPage() {
                     </li>
                     <li className="flex items-center gap-2">
                       <CheckCircle2 size={14} className="text-emerald-500 shrink-0" />
-                      <span>Covers Copilot &amp; Storefront queries</span>
+                      <span>Covers FeraSetu AI &amp; storefront queries</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <CheckCircle2 size={14} className="text-emerald-500 shrink-0" />
@@ -1146,7 +1146,7 @@ export default function AICreditsPage() {
                             ? 'Website Builder'
                             : log.usage_type === 'customer_assistant'
                             ? 'Customer Assistant'
-                            : 'Kirana Copilot'}
+                            : 'FeraSetu AI'}
                         </span>
                       </td>
                       <td className="py-3.5 px-4 font-mono text-slate-600">

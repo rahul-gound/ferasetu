@@ -33,13 +33,13 @@ export const SEED_DISCUSSIONS = [
     channel: 'announcements',
     category: 'Announcements',
     title: 'FeraSetu 0% Commission Direct Settlement Engine & Multi-Store Inventory Launch',
-    body: 'We have deployed the new T+0 direct UPI bank sweep mechanism. All merchant sales now route directly into your linked ICICI/HDFC bank account with zero platform toll or holding periods.',
+    body: 'We have deployed the new T+1 direct UPI settlement flow. Merchant sales route directly to your linked bank account with zero FeraSetu platform commission.',
     author: 'FeraSetu Team',
-    storeName: 'FeraSetu Team',
+    storeName: '',
     locality: 'Bengaluru / Mumbai',
     sourceLang: 'en',
     status: 'implemented',
-    adminNote: 'Deployed globally across all 48 regions. Zero fees verified.',
+    adminNote: 'Zero FeraSetu platform commission.',
     createdAt: '2 days ago',
     upvotes: 84,
     replyCount: 16,
@@ -139,7 +139,7 @@ export const SEED_DISCUSSIONS = [
       {
         id: 'rep-4-1',
         author: 'FeraSetu Team',
-        storeName: 'FeraSetu Team',
+        storeName: '',
         text: 'This feature has been approved! We are wiring it directly into the Bluetooth thermal printer & soundbox pipeline in the next release to make it better and zero-latency.',
         sourceLang: 'en',
         time: '18 hours ago',
@@ -476,7 +476,7 @@ export async function handleCreateCommunityDiscussion(request, env) {
 
   const isOfficialTeam = Boolean(isAdmin || author === 'FeraSetu Team' || author === 'FeraSetu Admin');
   const postAuthor = isOfficialTeam ? 'FeraSetu Team' : author;
-  const postStoreName = isOfficialTeam ? 'FeraSetu Team' : storeName;
+  const postStoreName = isOfficialTeam ? '' : storeName;
   const postLocality = isOfficialTeam ? 'FeraSetu HQ' : locality;
   const postPinned = Boolean(isPinned || (isOfficialTeam && channel === 'announcements'));
   const postStatus = isOfficialTeam && (channel === 'announcements' || isPinned) ? 'implemented' : (status || 'open');
@@ -574,7 +574,7 @@ export async function handleAddCommunityReply(request, env, discussionId) {
 
   const isOfficialTeam = Boolean(isAdmin || author === 'FeraSetu Team' || author === 'FeraSetu Admin' || author === 'FeraSetu Core Team');
   const replyAuthor = isOfficialTeam ? 'FeraSetu Team' : author;
-  const replyStore = isOfficialTeam ? 'FeraSetu Team' : storeName;
+  const replyStore = isOfficialTeam ? '' : storeName;
   const replyBadge = isOfficialTeam ? (adminBadge || 'FeraSetu Team') : undefined;
 
   const replyId = `rep-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;

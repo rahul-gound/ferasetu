@@ -79,6 +79,7 @@ const CHANNELS = [
   { id: 'questions-and-help', name: 'questions-and-help', label: 'questions-and-help', icon: Hash, desc: 'Shopkeeper Q&A and setup help' },
   { id: 'payments', name: 'payments-and-upi', label: 'payments-and-upi', icon: Hash, desc: 'UPI settlement, soundbox & 0% fee tips' },
   { id: 'domains', name: 'domains-and-dns', label: 'domains-and-dns', icon: Hash, desc: 'Custom storefront URLs & DNS routing' },
+  { id: 'hardware', name: 'hardware', label: 'hardware', icon: Hash, desc: 'Thermal printers, scanners & POS devices' },
   { id: 'general', name: 'general-chat', label: 'general-chat', icon: Hash, desc: 'Open discussion with fellow merchants' },
 ];
 
@@ -937,7 +938,7 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
                       <div className="flex items-center justify-between gap-3 mb-3">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-[11px] font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-md">
-                            #{disc.channel || 'general'}
+                            #{CHANNELS.find((c) => c.id === disc.channel)?.name || disc.channel || 'general'}
                           </span>
                           {getStatusBadge(disc.status)}
                           {disc.isPinned && (
@@ -1169,7 +1170,7 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
                               placeholder={
                                 isEffectiveAdmin
                                   ? `Post official comment as FeraSetu Team...`
-                                  : `Reply to #${disc.channel || 'discussion'} in ${language.toUpperCase()}...`
+                                  : `Reply to #${CHANNELS.find((c) => c.id === disc.channel)?.name || disc.channel || 'discussion'} in ${language.toUpperCase()}...`
                               }
                               className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
                               onKeyDown={(e) => {

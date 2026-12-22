@@ -204,7 +204,7 @@ export default function MarketingSeoPage() {
       } else if (promptText.includes('WhatsApp') || promptText.includes('broadcast') || promptText.includes('discount')) {
         setCopilotAnswer(`✨ Special Offer at ${storeName}: Enjoy fresh grocery delivery & seasonal discounts! Order directly with 0% platform commission: ${canonicalStoreUrl}`);
       } else {
-        setCopilotAnswer(`FeraSetu AI analyzed ${storeName}'s discovery metrics. Your catalog schema conforms to local Kirana standards. Adding 1-sentence product descriptions can yield ~24% more local search traffic.`);
+        setCopilotAnswer(`FeraSetu AI analyzed ${storeName}'s discovery metrics. Adding clear 1-sentence product descriptions helps shoppers find your catalog in search.`);
       }
     } finally {
       setCopilotLoading(false);
@@ -383,7 +383,7 @@ export default function MarketingSeoPage() {
                 <span className="text-3xl font-bold text-on-surface tabular-nums">{searchImpressions.toLocaleString('en-IN')}</span>
               </div>
               <p className="text-xs text-on-surface-variant truncate" title="Appeared in local search results">
-                {searchImpressions > 0 ? 'Local customer queries' : 'Waiting for search visits'}
+                {searchImpressions > 0 ? 'Local customer queries' : 'No impressions yet'}
               </p>
             </div>
 
@@ -469,7 +469,7 @@ export default function MarketingSeoPage() {
             <div>
               <h2 className="text-base sm:text-lg font-semibold text-on-surface">Your Next Growth Opportunities</h2>
               <p className="text-xs sm:text-sm text-secondary">
-                High-leverage optimizations directly tied to local Kirana &amp; storefront discovery rankings.
+                Practical improvements for local store search discovery.
               </p>
             </div>
             <span className="px-2.5 py-1 bg-surface-container-high rounded text-on-surface text-xs font-medium">
@@ -602,11 +602,11 @@ export default function MarketingSeoPage() {
               </div>
 
               {/* Preview Switcher */}
-              <div className="flex p-0.5 bg-surface-container-low rounded-lg border border-outline-variant/30">
+              <div className="flex p-0.5 bg-surface-container-low rounded-lg border border-outline-variant/30 shrink-0">
                 <button
                   type="button"
                   onClick={() => setPreviewMode('google')}
-                  className={`px-3 py-1.5 text-xs font-medium rounded transition-all ${
+                  className={`px-3 py-1.5 text-xs font-medium rounded whitespace-nowrap transition-all ${
                     previewMode === 'google'
                       ? 'bg-surface-container-lowest text-on-surface shadow-xs font-semibold'
                       : 'text-secondary hover:text-on-surface'
@@ -617,7 +617,7 @@ export default function MarketingSeoPage() {
                 <button
                   type="button"
                   onClick={() => setPreviewMode('whatsapp')}
-                  className={`px-3 py-1.5 text-xs font-medium rounded transition-all ${
+                  className={`px-3 py-1.5 text-xs font-medium rounded whitespace-nowrap transition-all ${
                     previewMode === 'whatsapp'
                       ? 'bg-surface-container-lowest text-on-surface shadow-xs font-semibold'
                       : 'text-secondary hover:text-on-surface'

@@ -294,11 +294,9 @@ export default function DiscountsPage() {
               title={searchQuery ? 'No matching discounts' : 'No promotions yet'}
               description={
                 searchQuery
-                  ? `No discounts matched "${searchQuery}". Clear your search or create a new code.`
-                  : 'Offer promotional coupons or automatic savings to boost customer conversions and repeat purchases.'
+                  ? `No discounts matched "${searchQuery}". Clear your search or use Create discount above.`
+                  : 'Use Create discount above to offer coupons or automatic savings.'
               }
-              actionLabel="Create discount"
-              onAction={() => setIsWizardOpen(true)}
             />
           </div>
         ) : (

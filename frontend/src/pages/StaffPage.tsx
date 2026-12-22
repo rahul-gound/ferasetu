@@ -739,8 +739,8 @@ export default function StaffPage() {
                         </td>
 
                         {/* Scope */}
-                        <td className="py-4 px-4 max-w-xs">
-                          <span className="text-slate-600 line-clamp-2 leading-relaxed text-[11px]">
+                        <td className="py-4 px-4 min-w-[200px]">
+                          <span className="text-slate-600 leading-relaxed text-xs">
                             {staff.scopeSummary}
                           </span>
                         </td>

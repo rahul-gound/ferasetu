@@ -96,6 +96,33 @@ export interface OperationsDashboardProps {
 
 type PeriodKey = 'today' | '7d' | '30d';
 
+const parseOrderDate = (raw: any): Date | null => {
+  if (!raw) return null;
+  if (raw instanceof Date) return Number.isNaN(raw.getTime()) ? null : raw;
+  const s = String(raw).trim();
+  if (!s) return null;
+  const normalized = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(s) ? `${s.replace(' ', 'T')}Z` : s;
+  const d = new Date(normalized);
+  return Number.isNaN(d.getTime()) ? null : d;
+};
+
+const toLocalDateKey = (d: Date): string => {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+};
+
+const getOrderTotal = (o: any): number => {
+  const raw =
+    o?.total ??
+    o?.total_amount ??
+    (o?.total_amount_minor != null ? o.total_amount_minor / 100 : undefined) ??
+    (o?.total_minor != null ? o.total_minor / 100 : 0);
+  const num = Number(raw);
+  return Number.isFinite(num) ? num : 0;
+};
+
 const currencyFmt = (val: number, symbol = '₹') => {
   const num = Number.isFinite(val) ? val : 0;
   return `${symbol}${num.toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
@@ -141,19 +168,26 @@ export default function OperationsDashboard({
       ? new Date().setHours(0, 0, 0, 0)
       : now - periodDays * 24 * 60 * 60 * 1000;
     return orders.filter((o) => {
-      const ts = new Date(o.created_at).getTime();
-      return !Number.isNaN(ts) && ts >= cutoff;
+      const d = parseOrderDate(o.created_at);
+      return d !== null && d.getTime() >= cutoff;
     });
   }, [orders, period, periodDays]);
 
   const metrics = useMemo(() => {
     const valid = filteredOrders.filter((o) => String(o.status || '').toLowerCase() !== 'cancelled');
-    const grossSales = valid.reduce((sum, o) => sum + Number(o.total || 0), 0);
+    const grossSales = valid.reduce((sum, o) => sum + getOrderTotal(o), 0);
     const pendingOrders = orders.filter((o) => String(o.status || '').toLowerCase() === 'pending');
     const lowStockProducts = products.filter((p) => Number(p.stock_quantity || 0) <= 5);
     const paidTotal = valid
-      .filter((o) => String(o.payment_status || '').toLowerCase() === 'paid')
-      .reduce((sum, o) => sum + Number(o.total || 0), 0);
+      .filter((o) => {
+        const ps = String(o.payment_status || '').toLowerCase();
+        return ps === 'paid' || ps === 'captured';
+      })
+      .reduce((sum, o) => sum + getOrderTotal(o), 0);
+    const unpaidCount = valid.filter((o) => {
+      const ps = String(o.payment_status || '').toLowerCase();
+      return ps !== 'paid' && ps !== 'captured';
+    }).length;
     const uniqueCustomers = new Set(
       valid.map((o) => (o.customer_phone || o.customer_name || '').trim().toLowerCase()).filter(Boolean)
     ).size;
@@ -166,6 +200,7 @@ export default function OperationsDashboard({
       pendingOrders,
       lowStockProducts,
       paidTotal,
+      unpaidCount,
       uniqueCustomers,
       avgOrderValue,
     };
@@ -183,10 +218,12 @@ export default function OperationsDashboard({
       }
       filteredOrders.forEach((o) => {
         if (String(o.status).toLowerCase() === 'cancelled') return;
-        const hr = new Date(o.created_at).getHours();
+        const d = parseOrderDate(o.created_at);
+        if (!d) return;
+        const hr = d.getHours();
         const bucketIdx = Math.min(buckets.length - 1, Math.floor(hr / 3));
         if (buckets[bucketIdx]) {
-          buckets[bucketIdx].sales += Number(o.total || 0);
+          buckets[bucketIdx].sales += getOrderTotal(o);
           buckets[bucketIdx].orders += 1;
         }
       });
@@ -194,25 +231,31 @@ export default function OperationsDashboard({
     }
 
     for (let i = periodDays - 1; i >= 0; i--) {
-      const d = new Date(now);
-      d.setDate(now.getDate() - i);
-      const key = d.toISOString().slice(0, 10);
-      const label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      const key = toLocalDateKey(d);
+      const label = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
       buckets.push({ label, key, sales: 0, orders: 0 });
     }
 
     const indexMap = new Map(buckets.map((b, i) => [b.key, i]));
     filteredOrders.forEach((o) => {
       if (String(o.status).toLowerCase() === 'cancelled') return;
-      const key = new Date(o.created_at).toISOString().slice(0, 10);
-      const idx = indexMap.get(key);
+      const d = parseOrderDate(o.created_at);
+      if (!d) return;
+      const idx = indexMap.get(toLocalDateKey(d));
       if (idx !== undefined) {
-        buckets[idx].sales += Number(o.total || 0);
+        buckets[idx].sales += getOrderTotal(o);
         buckets[idx].orders += 1;
       }
     });
     return buckets;
   }, [filteredOrders, period, periodDays]);
+
+  const chartMaxY = useMemo(() => {
+    const peak = Math.max(...chartData.map((d) => d.sales), 0);
+    if (peak <= 0) return 100;
+    return Math.ceil((peak * 1.2) / 50) * 50;
+  }, [chartData]);
 
   const recentOrders = useMemo(
     () =>
@@ -362,7 +405,13 @@ export default function OperationsDashboard({
         <StatCard
           title="Average order value"
           value={isLoading ? '...' : currencyFmt(metrics.avgOrderValue, symbol)}
-          subtitle={isLoading ? 'Calculating' : `${currencyFmt(metrics.paidTotal, symbol)} paid`}
+          subtitle={
+            isLoading
+              ? 'Calculating'
+              : metrics.unpaidCount > 0
+              ? `${currencyFmt(metrics.paidTotal, symbol)} paid · ${metrics.unpaidCount} unpaid`
+              : `${currencyFmt(metrics.paidTotal, symbol)} paid`
+          }
           icon={<Wallet className="h-4 w-4" strokeWidth={2} />}
           accent="navy"
         />
@@ -426,8 +475,8 @@ export default function OperationsDashboard({
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="#E5EAF2" vertical={false} />
-                  <XAxis dataKey="label" tick={{ fill: '#526077', fontSize: 12 }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fill: '#526077', fontSize: 12 }} axisLine={false} tickLine={false} width={54} />
+                  <XAxis dataKey="label" tick={{ fill: '#526077', fontSize: 12 }} axisLine={false} tickLine={false} minTickGap={24} />
+                  <YAxis domain={[0, chartMaxY]} tickFormatter={(v) => `${symbol}${v}`} tick={{ fill: '#526077', fontSize: 12 }} axisLine={false} tickLine={false} width={54} />
                   <Tooltip
                     contentStyle={{
                       backgroundColor: '#091124',
@@ -439,10 +488,12 @@ export default function OperationsDashboard({
                     formatter={(value: any) => [currencyFmt(Number(value), symbol), 'Sales']}
                   />
                   <Area
-                    type="monotone"
+                    type="linear"
                     dataKey="sales"
                     stroke="#0052FF"
-                    strokeWidth={2.5}
+                    strokeWidth={2}
+                    dot={false}
+                    activeDot={{ r: 4, fill: '#0052FF' }}
                     fillOpacity={1}
                     fill="url(#feraSalesFill)"
                   />

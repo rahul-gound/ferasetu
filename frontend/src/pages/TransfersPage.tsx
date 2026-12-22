@@ -186,7 +186,8 @@ export default function TransfersPage() {
         </div>
       </div>
 
-      {/* Metric Cards */}
+      {/* Metric Cards — hidden when empty */}
+      {stats.total_transfers > 0 && (
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div className="bg-white rounded-2xl border border-[#E5EAF1] p-4 sm:p-5 shadow-xs">
           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
@@ -220,6 +221,7 @@ export default function TransfersPage() {
           <p className="text-[11px] text-slate-500 mt-1">Stock merged into destination</p>
         </div>
       </div>
+      )}
 
       {/* Tabs & Search Controls */}
       <div className="bg-white rounded-2xl border border-[#E5EAF1] p-3 sm:p-4 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">

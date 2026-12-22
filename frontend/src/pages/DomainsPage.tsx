@@ -69,10 +69,15 @@ export default function DomainsPage() {
     const seen = new Set<string>();
 
     for (const d of apiDomains) {
-      const name = String(d?.domain || '').trim().toLowerCase();
-      if (!name || seen.has(name)) continue;
-      seen.add(name);
+      let name = String(d?.domain || '').trim().toLowerCase();
+      if (!name) continue;
       const isCustom = d.domain_type === 'CUSTOM';
+      // Normalize legacy starter subdomains to canonical .ferasetu.store TLD
+      if (!isCustom && name.endsWith('.ferasetu.com')) {
+        name = name.replace(/\.ferasetu\.com$/, '.ferasetu.store');
+      }
+      if (seen.has(name)) continue;
+      seen.add(name);
       rows.push({
         id: d.id,
         name,
@@ -222,6 +227,7 @@ export default function DomainsPage() {
             type="button"
             variant="outline"
             size="default"
+            className="whitespace-nowrap"
             onClick={() => {
               setConnectDetection(null);
               setConnectModalOpen(true);
@@ -232,7 +238,7 @@ export default function DomainsPage() {
           </Button>
         }
         action={
-          <Button asChild variant="brand" size="default">
+          <Button asChild variant="brand" size="default" className="whitespace-nowrap">
             <Link to="/domains/buy-or-renew">
               <Search size={16} strokeWidth={1.75} />
               <span>Buy or renew domain</span>

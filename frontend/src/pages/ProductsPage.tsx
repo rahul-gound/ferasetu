@@ -674,7 +674,7 @@ export default function ProductsPage() {
         </div>
 
         {/* Category Filter Tabs (nav-rule.md compliant flat indicators) */}
-        <div role="tablist" aria-label="Product categories" className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80 overflow-x-auto scrollbar-none max-w-full">
+        <div role="tablist" aria-label="Product categories" className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-slate-100 border border-slate-200/80 max-w-full">
           <button
             type="button"
             role="tab"
@@ -815,13 +815,13 @@ export default function ProductsPage() {
                       className="rounded w-4 h-4 text-[#0052FF] focus:ring-0 cursor-pointer accent-[#0052FF]"
                     />
                   </th>
-                  <th className="py-3.5 px-3 min-w-[280px]">Product &amp; SKU</th>
-                  <th className="py-3.5 px-3 min-w-[140px]">Category</th>
-                  <th className="py-3.5 px-3 text-right min-w-[100px]">Price</th>
-                  <th className="py-3.5 px-3 text-left min-w-[140px]">Inventory</th>
-                  <th className="py-3.5 px-3 min-w-[130px]">Channels</th>
-                  <th className="py-3.5 px-3 text-center min-w-[100px]">Storefront</th>
-                  <th className="py-3.5 pr-4 pl-2 text-right w-12"></th>
+                  <th className="py-3.5 px-3 min-w-[220px]">Product &amp; SKU</th>
+                  <th className="py-3.5 px-3 min-w-[115px]">Category</th>
+                  <th className="py-3.5 px-3 text-right min-w-[80px]">Price</th>
+                  <th className="py-3.5 px-3 text-left min-w-[105px]">Inventory</th>
+                  <th className="py-3.5 px-3 min-w-[84px]">Channels</th>
+                  <th className="py-3.5 px-3 text-center min-w-[86px]">Storefront</th>
+                  <th className="py-3.5 pr-4 pl-2 text-right w-11"></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-sm text-slate-900">
@@ -832,9 +832,9 @@ export default function ProductsPage() {
                   const isLow = (p.stock_quantity ?? 0) > 0 && (p.stock_quantity ?? 0) <= 5;
                   const isOut = (p.stock_quantity ?? 0) <= 0;
 
-                  // Price decimal formatting
+                  // Whole-rupee formatting (avoid trailing dot when rounded)
                   const priceVal = p.sale_price || p.price || 0;
-                  const [intPart, decPart] = Math.round(priceVal).toString().split('.');
+                  const formattedPrice = Math.round(Number(priceVal) || 0).toLocaleString('en-IN');
 
                   return (
                     <tr
@@ -897,16 +897,15 @@ export default function ProductsPage() {
 
                       {/* Category */}
                       <td className="py-3.5 px-3">
-                        <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium inline-block truncate max-w-[130px] border border-slate-200/60">
+                        <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium inline-block leading-snug border border-slate-200/60 whitespace-nowrap">
                           {p.category || 'General'}
                         </span>
                       </td>
 
                       {/* Price */}
-                      <td className="py-3.5 px-3 text-right">
+                      <td className="py-3.5 px-3 text-right whitespace-nowrap">
                         <span className="font-bold text-base tabular-nums text-slate-900">
-                          ₹{intPart}
-                          <span className="text-slate-400 text-xs font-medium">.{decPart}</span>
+                          ₹{formattedPrice}
                         </span>
                       </td>
 
@@ -939,7 +938,7 @@ export default function ProductsPage() {
                         <div className="flex items-center gap-1.5 text-xs text-[#585e6f]">
                           <span title="Online Storefront" className="inline-flex"><Globe size={16} className="text-[#003ec7]" /></span>
                           <span title="POS Counter" className="inline-flex"><Store size={16} className="text-[#585e6f]" /></span>
-                          <span className="text-[#737688] hidden sm:inline">Online &amp; Counter</span>
+                          <span className="text-[#737688] hidden 2xl:inline">Online &amp; Counter</span>
                         </div>
                       </td>
 

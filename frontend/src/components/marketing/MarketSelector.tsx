@@ -98,7 +98,7 @@ export default function MarketSelector({ variant = 'light', className = '' }: Ma
             : 'px-3.5 py-1.5 text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 shadow-sm'
         }`}
       >
-        <span className="text-sm" aria-hidden="true">🌍</span>
+        <Globe size={14} strokeWidth={1.75} className={isDark ? 'text-slate-300' : 'text-slate-500'} aria-hidden="true" />
         <span className="font-semibold text-slate-800">
           {current.label} · {current.currency} {current.symbol}
         </span>

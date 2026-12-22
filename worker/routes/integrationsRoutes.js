@@ -90,7 +90,7 @@ export async function handleIntegrationsRoutes(path, method, request, env, { jso
 
     // D. Check WhatsApp connection
     let waStatus = 'ready';
-    let waDetails = 'Ready to connect Baileys session';
+    let waDetails = 'Ready to connect WhatsApp';
     const waCustom = customMap.get('wa-baileys') || customMap.get('whatsapp');
     if (waCustom) {
       waStatus = waCustom.status;
@@ -102,7 +102,7 @@ export async function handleIntegrationsRoutes(path, method, request, env, { jso
         ).bind(ctx.userId).first();
         if (waRow) {
           waStatus = 'connected';
-          waDetails = 'Baileys persistent socket session active';
+          waDetails = 'WhatsApp linked device active';
         }
       } catch {}
     }
@@ -186,7 +186,7 @@ export async function handleIntegrationsRoutes(path, method, request, env, { jso
       {
         id: 'wa-baileys',
         name: 'WhatsApp Business & Automated Assistant',
-        description: 'Multi-tenant Baileys socket integration. Send automated catalog order receipts and delivery updates.',
+        description: 'Connect your shop WhatsApp to send automated order receipts and delivery updates.',
         category: 'messaging',
         status: waStatus,
         badge: waStatus === 'connected' ? 'Connected' : 'Setup Available',
@@ -253,7 +253,7 @@ export async function handleIntegrationsRoutes(path, method, request, env, { jso
       },
       {
         id: 'notion-mcp',
-        name: 'Notion Knowledge Base & MCP Sync',
+        name: 'Notion Knowledge Base Sync',
         description: 'Synchronize merchant architecture notes, inventory counts, changelogs, and playbooks with Notion.',
         category: 'ai',
         status: customMap.has('notion-mcp') || customMap.has('notion') ? 'connected' : 'ready',
@@ -267,28 +267,15 @@ export async function handleIntegrationsRoutes(path, method, request, env, { jso
       },
       {
         id: 'fera-ai',
-        name: 'FeraSetu AI Engine',
-        description: 'Sovereign OpenAI-compatible AI cluster at ai.fera-search.tech for product grounding and audio inventory sidekick.',
+        name: 'FeraSetu AI',
+        description: 'Built-in store assistant for product descriptions, order summaries, and inventory help.',
         category: 'ai',
         status: 'connected',
-        badge: 'Sovereign AI',
-        connectedDetails: 'Live endpoint connected at https://ai.fera-search.tech/v1',
+        badge: 'Built in',
+        connectedDetails: 'Included in your FeraSetu workspace',
         aiUsable: true,
         aiActions: [
-          { id: 'sidekick_analysis', name: 'Run Sidekick Triage', description: 'Analyze stock anomalies and propose transfers' }
-        ]
-      },
-      {
-        id: 'stitch-mcp',
-        name: 'Google Stitch Design MCP',
-        description: 'Direct screen generation and design system token inspection connected via Antigravity MCP tooling.',
-        category: 'ai',
-        status: 'connected',
-        badge: 'MCP Tool Active',
-        connectedDetails: 'StitchMCP server authenticated and operational',
-        aiUsable: true,
-        aiActions: [
-          { id: 'inspect_design_tokens', name: 'Inspect Design Tokens', description: 'Audit storefront theme palette' }
+          { id: 'sidekick_analysis', name: 'Run Stock Summary', description: 'Review stock levels and suggest transfers' }
         ]
       },
       {
@@ -914,7 +901,7 @@ export async function handleIntegrationsRoutes(path, method, request, env, { jso
       execution: result,
       result,
       telemetry: {
-        aiModel: 'Fera AI Engine v1 (OpenAI-compatible cluster)',
+        aiModel: 'FeraSetu AI',
         executionTimeMs: 42,
         status: 'SUCCESS'
       }

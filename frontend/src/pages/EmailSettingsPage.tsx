@@ -706,6 +706,20 @@ export default function EmailSettingsPage() {
     }
   };
 
+  // Unified domain count matching /domains (called unconditionally ABOVE early returns to satisfy Rules of Hooks)
+  const syncedDomainsCount = useMemo(() => {
+    const seen = new Set<string>();
+    for (const d of domainsList) {
+      const name = String(d?.domain || '').trim().toLowerCase();
+      if (name) seen.add(name);
+    }
+    const cd = String((user as any)?.custom_domain || '').trim().toLowerCase();
+    if (cd) seen.add(cd);
+    const sub = String(user?.subdomain || user?.organization?.store_slug || '').trim().toLowerCase();
+    if (sub) seen.add(`${sub}.ferasetu.store`);
+    return seen.size || 1;
+  }, [domainsList, user]);
+
   if (isLoadingSettings) {
     return (
       <div className="max-w-5xl mx-auto p-6 space-y-6">
@@ -719,20 +733,7 @@ export default function EmailSettingsPage() {
   const activeProvider = settingsData?.activeProvider || 'FERASETU';
   const ferasetuDomain = settingsData?.ferasetuDomain;
   const customDomains = domainsList.filter(d => d.domain_type === 'CUSTOM');
-  // Unified domain count matching /domains (unique API domains + custom + starter)
-  const syncedDomainsCount = useMemo(() => {
-    const seen = new Set<string>();
-    for (const d of domainsList) {
-      const name = String(d?.domain || '').trim().toLowerCase();
-      if (name) seen.add(name);
-    }
-    const cd = String((user as any)?.custom_domain || '').trim().toLowerCase();
-    if (cd) seen.add(cd);
-    const sub = String(user?.subdomain || user?.organization?.store_slug || '').trim().toLowerCase();
-    if (sub) seen.add(`${sub}.ferasetu.store`);
-    return seen.size || 1;
-  }, [domainsList, user]);
-  const defaultSender = settingsData?.defaultIdentity?.email_address || `orders@${ferasetuDomain?.domain || 'store.ferasetu.store'}`;
+  const defaultSender = settingsData?.defaultIdentity?.email_address || `orders@${ferasetuDomain?.domain || `${user?.subdomain || 'mystore'}.ferasetu.store`}`;
   const quota = settingsData?.quota || { dailyLimit: 100, sentToday: 0, remainingDaily: 100, extraBalance: 0 };
   const storeSlug =
     ferasetuDomain?.domain?.replace('.ferasetu.store', '')?.replace('.ferasetu.com', '') ||

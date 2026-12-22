@@ -182,7 +182,8 @@ export default function GiftCardsPage() {
             </div>
           </div>
 
-          {/* Quick Metrics Bar */}
+          {/* Quick Metrics Bar — hidden when empty */}
+          {(stats.total_products > 0 || stats.total_issued_cards > 0) && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-6 pt-6 border-t border-slate-100">
             <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
               <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
@@ -219,9 +220,10 @@ export default function GiftCardsPage() {
               <p className="text-xl font-bold text-emerald-700 mt-0.5">
                 ₹{Number(stats.total_redeemed_value || 0).toLocaleString('en-IN')}
               </p>
-              <span className="text-[10px] text-slate-400">0% fee taken</span>
+              <span className="text-[11px] text-slate-400">0% fee taken</span>
             </div>
           </div>
+          )}
         </div>
       </div>
 
@@ -272,11 +274,7 @@ export default function GiftCardsPage() {
               <ActionableEmptyState
                 icon={<Gift size={28} />}
                 title="No gift card products yet"
-                description="Create a digital gift card product so customers can purchase shopping value for their friends and redeem it at your checkout."
-                actionLabel="Create gift card product"
-                onAction={() => navigate('/gift-cards/new')}
-                secondaryActionLabel="Read how it works"
-                onSecondaryAction={() => setActiveTab('guide')}
+                description="Use Create gift card product above so customers can buy store value and redeem it at checkout."
               />
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
