@@ -250,18 +250,18 @@ export default function MarketingSeoPage() {
               <button
                 type="button"
                 onClick={() => setActiveSubTab('kit')}
-                className="h-10 px-4 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface text-sm font-medium flex items-center gap-2 transition-colors border border-outline-variant/30"
+                className="h-10 px-4 rounded-xl bg-white hover:bg-[#F7F9FC] text-[#091124] text-sm font-semibold flex items-center gap-2 transition-colors border border-[#D5DCE8] cursor-pointer"
               >
-                <Share2 size={18} className="text-secondary" />
-                <span>Promote My Store</span>
+                <Share2 size={16} className="text-[#526077]" />
+                <span>Promote store</span>
               </button>
               <button
                 type="button"
                 onClick={() => setShowMetadataEditor(true)}
-                className="h-10 px-4 rounded-lg bg-primary-container hover:bg-primary text-on-primary text-sm font-medium flex items-center gap-2 shadow-xs transition-colors"
+                className="h-10 px-4 rounded-xl bg-[#0052FF] hover:bg-[#0042D6] text-white text-sm font-semibold flex items-center gap-2 shadow-sm transition-colors cursor-pointer"
               >
-                <Sparkles size={18} />
-                <span>Improve My SEO</span>
+                <Sparkles size={16} />
+                <span>Improve SEO</span>
               </button>
             </div>
           </div>
@@ -343,7 +343,9 @@ export default function MarketingSeoPage() {
               <div className="flex items-center gap-1.5 text-xs text-on-surface-variant">
                 <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0 inline-block" />
                 <span>
-                  {Math.max(1, productsList.length - missingDescriptionProducts.length)} of {productsList.length || 1} products optimized
+                  {productsList.length === 0
+                    ? 'No products added yet'
+                    : `${Math.max(0, productsList.length - missingDescriptionProducts.length)} of ${productsList.length} products have descriptions`}
                 </span>
               </div>
             </div>
@@ -428,11 +430,14 @@ export default function MarketingSeoPage() {
                     Action Recommended
                   </span>
                   <h3 className="text-sm sm:text-base font-semibold text-amber-950">
-                    Priority SEO Triage: {missingDescriptionProducts.length} Product{missingDescriptionProducts.length > 1 ? 's' : ''} Missing Meta Descriptions
+                    {missingDescriptionProducts.length} {missingDescriptionProducts.length === 1 ? 'product needs a' : 'products need'} meta description
                   </h3>
                 </div>
                 <p className="text-xs sm:text-sm text-amber-900 leading-relaxed">
-                  {missingDescriptionProducts[0]?.name || 'Catalog items'} lack clear search-engine summaries. Google produces truncated automatic snippets, lowering customer click-through rates.
+                  {missingDescriptionProducts.length === 1
+                    ? `${missingDescriptionProducts[0]?.name || '1 item'} is missing a clear search summary.`
+                    : `${missingDescriptionProducts.length} catalog items are missing clear search summaries.`}{' '}
+                  Add short descriptions so Google displays helpful previews for shoppers.
                 </p>
               </div>
             </div>

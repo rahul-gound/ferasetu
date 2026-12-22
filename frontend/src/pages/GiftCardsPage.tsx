@@ -153,7 +153,7 @@ export default function GiftCardsPage() {
                 <h1 className="text-2xl font-bold tracking-tight text-slate-900">
                   Digital Gift Cards
                 </h1>
-                <Badge variant="outline" className="border-amber-300 bg-amber-50 text-amber-700 font-bold text-[10px] uppercase">
+                <Badge variant="outline" className="border-[#BFDBFE] bg-[#EFF5FF] text-[#0033A8] font-semibold text-[11px] uppercase tracking-wide">
                   BETA
                 </Badge>
               </div>

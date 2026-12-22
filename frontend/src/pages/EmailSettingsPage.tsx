@@ -104,8 +104,8 @@ export default function EmailSettingsPage() {
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Tab State: 'domains' | 'email' (defaults to 'domains' or respects query param)
-  const currentTab = searchParams.get('tab') === 'email' ? 'email' : 'domains';
+  // Tab State: defaults to 'email' on /settings/email (switches to 'domains' only when ?tab=domains)
+  const currentTab = searchParams.get('tab') === 'domains' ? 'domains' : 'email';
   const setActiveTab = (tab: 'domains' | 'email') => {
     setSearchParams({ tab });
   };
@@ -721,8 +721,11 @@ export default function EmailSettingsPage() {
   const customDomains = domainsList.filter(d => d.domain_type === 'CUSTOM');
   const defaultSender = settingsData?.defaultIdentity?.email_address || `orders@${ferasetuDomain?.domain || 'store.ferasetu.store'}`;
   const quota = settingsData?.quota || { dailyLimit: 100, sentToday: 0, remainingDaily: 100, extraBalance: 0 };
-  const storeSlug = ferasetuDomain?.domain?.replace('.ferasetu.store', '')?.replace('.ferasetu.com', '') || user?.subdomain || 'mystore';
-  const ferasetuSubdomain = ferasetuDomain?.domain || `${storeSlug}.ferasetu.store`;
+  const storeSlug =
+    ferasetuDomain?.domain?.replace('.ferasetu.store', '')?.replace('.ferasetu.com', '') ||
+    user?.subdomain ||
+    'mystore';
+  const ferasetuSubdomain = (ferasetuDomain?.domain || `${storeSlug}.ferasetu.store`).replace(/\.ferasetu\.com$/i, '.ferasetu.store');
   const quotaPercent = Math.min(100, Math.round((quota.sentToday / Math.max(1, quota.dailyLimit)) * 100));
 
   // Eligible domains for adding new aliases (verified or platform)

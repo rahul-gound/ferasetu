@@ -55,11 +55,25 @@ function loadRazorpayScript(): Promise<boolean> {
 export default function UpgradePage() {
   const navigate = useNavigate();
   const { user, updateUser } = useAuth();
-  const { market, config, subscription, refreshSubscription } = useMarket();
+  const { market, setMarket, isMarketOverridden, config, subscription, refreshSubscription } = useMarket();
   const [billing, setBilling] = useState<'monthly' | 'yearly'>('monthly');
   const [upgrading, setUpgrading] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
   const [showCancelModal, setShowCancelModal] = useState(false);
+
+  // Default currency toggle to India (INR) for Indian merchant accounts unless user manually switched
+  useEffect(() => {
+    if (isMarketOverridden) return;
+    const isIndianUser =
+      (user as any)?.market === 'IN' ||
+      (user as any)?.currency === 'INR' ||
+      String(user?.phone || '').startsWith('+91') ||
+      String(user?.subdomain || '').includes('vasai') ||
+      (typeof Intl !== 'undefined' && Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Kolkata');
+    if (isIndianUser && market !== 'IN') {
+      setMarket('IN');
+    }
+  }, [user, market, setMarket, isMarketOverridden]);
 
   const currentPlanId = normalizePlanId(user?.plan);
   const currentPlan = getPlan(user?.plan, null, market);

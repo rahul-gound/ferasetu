@@ -156,8 +156,8 @@ export default function LandingPage() {
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
                 {user ? (
                   <Button asChild variant="brand" size="xl">
-                    <Link to="/dashboard">
-                      <span>Open dashboard</span>
+                    <Link to="/products">
+                      <span>Manage catalog</span>
                       <ArrowRight className="h-5 w-5" strokeWidth={2} />
                     </Link>
                   </Button>
@@ -195,13 +195,24 @@ export default function LandingPage() {
             </div>
 
             <div className="lg:col-span-6">
-              <div className="relative overflow-hidden rounded-3xl border border-[#E5EAF2] bg-[#F7F9FC] shadow-ambient-lg">
+              <div className="relative overflow-hidden rounded-3xl border border-[#E5EAF2] bg-[#EFF3F8] shadow-ambient-lg min-h-[300px] sm:min-h-[380px]">
                 <img
                   src="/redesign/hero-shopkeeper.jpg"
                   alt="Smiling independent shopkeeper assisting a customer at a retail tablet counter"
-                  className="aspect-[4/3] w-full object-cover object-[50%_20%]"
+                  width={1200}
+                  height={900}
+                  loading="eager"
+                  decoding="sync"
+                  onError={(e) => {
+                    const el = e.currentTarget;
+                    if (!el.dataset.fallback) {
+                      el.dataset.fallback = '1';
+                      el.src = '/redesign/merchant-studio.jpg';
+                    }
+                  }}
+                  className="aspect-[4/3] w-full h-full object-cover object-[50%_20%] block"
                 />
-                <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 rounded-2xl border border-[#E5EAF2] bg-white/95 px-4 py-3 backdrop-blur-md shadow-ambient">
+                <div className="absolute inset-x-4 bottom-4 z-10 flex items-center justify-between gap-3 rounded-2xl border border-[#E5EAF2] bg-white/95 px-4 py-3 backdrop-blur-md shadow-ambient">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EFF5FF] text-[#0052FF]">
                       <Lock className="h-4 w-4" strokeWidth={2} aria-hidden="true" />

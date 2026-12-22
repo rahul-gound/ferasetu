@@ -364,8 +364,6 @@ export default function DashboardPage() {
 
       )}
 
-      <a href="/products?import=true" className="sr-only">Import CSV</a>
-
     </>
 
   );

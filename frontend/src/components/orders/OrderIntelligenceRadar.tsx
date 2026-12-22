@@ -1,25 +1,18 @@
-import React, { useState, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
-  TrendingUp,
   AlertTriangle,
-  ShieldAlert,
   Award,
-  Users,
-  DollarSign,
-  ArrowUpRight,
-  ArrowDownRight,
-  ExternalLink,
-  Phone,
-  MessageCircle,
-  X,
   CheckCircle2,
-  AlertCircle,
   ChevronRight,
-  Info,
-  Sparkles,
-  Ban,
-  Package
+  MessageCircle,
+  Phone,
+  Search,
+  ShieldAlert,
+  TrendingUp,
+  X,
 } from 'lucide-react';
+import { Button } from '../ui/button';
+import { formatInr, formatShortOrderId } from './orderTypes';
 
 export interface OrderIntelligence {
   id: string;
@@ -82,9 +75,6 @@ export interface IntelligenceData {
   suspicious_orders: OrderIntelligence[];
 }
 
-/**
- * Client-side calculation fallback when offline or before backend responds.
- */
 export function computeOrderIntelligence(orders: any[], products: any[] = []): IntelligenceData {
   const productCostMap: Record<string, number> = {};
   for (const p of products) {
@@ -97,7 +87,6 @@ export function computeOrderIntelligence(orders: any[], products: any[] = []): I
 
   const customerMap = new Map<string, CustomerIntelligence>();
   let totalRevenue = 0;
-  let totalCost = 0;
   let totalGrossProfit = 0;
   let totalCancelledCount = 0;
   let totalCancelledValue = 0;
@@ -109,7 +98,11 @@ export function computeOrderIntelligence(orders: any[], products: any[] = []): I
     if (Array.isArray(ord.items)) {
       items = ord.items;
     } else if (typeof ord.items === 'string') {
-      try { items = JSON.parse(ord.items); } catch { items = []; }
+      try {
+        items = JSON.parse(ord.items);
+      } catch {
+        items = [];
+      }
     }
 
     const orderTotal = Number(ord.total) || 0;
@@ -121,7 +114,9 @@ export function computeOrderIntelligence(orders: any[], products: any[] = []): I
       const pId = it.productId || it.product_id;
       const qty = Math.max(1, Math.trunc(Number(it.quantity || it.qty || 1)));
       totalUnits += qty;
-      const unitCost = productCostMap[pId] ?? (it.cost_price != null ? Number(it.cost_price) : (Number(it.price || 0) * 0.65));
+      const unitCost =
+        productCostMap[pId] ??
+        (it.cost_price != null ? Number(it.cost_price) : Number(it.price || 0) * 0.65);
       orderCost += unitCost * qty;
     }
 
@@ -131,51 +126,50 @@ export function computeOrderIntelligence(orders: any[], products: any[] = []): I
 
     if (!isCancelled) {
       totalRevenue += orderTotal;
-      totalCost += orderCost;
       totalGrossProfit += orderProfit;
     } else {
       totalCancelledCount++;
       totalCancelledValue += orderTotal;
     }
 
-    // AI Risk Detection Heuristics
     const riskFlags: string[] = [];
     let riskScore = 10;
 
     const phoneDigits = (ord.customer_phone || '').replace(/\D/g, '');
     if (phoneDigits) {
       if (/^(\d)\1{6,}$/.test(phoneDigits)) {
-        riskFlags.push('Suspicious phone number pattern (repeated identical digits)');
+        riskFlags.push('Repeated digits in phone number');
         riskScore += 45;
       }
       if (phoneDigits.length < 10) {
-        riskFlags.push('Incomplete phone number (<10 digits)');
+        riskFlags.push('Phone number has fewer than 10 digits');
         riskScore += 25;
       }
     }
 
     if (totalUnits >= 15) {
-      riskFlags.push(`Abnormally high cart volume (${totalUnits} total units)`);
+      riskFlags.push(`Unusually large order volume (${totalUnits} units)`);
       riskScore += 30;
     }
 
     if (ord.delivery_type === 'delivery' && ord.payment_status === 'unpaid' && orderTotal >= 5000) {
-      riskFlags.push('High-value Cash on Delivery (> ₹5,000) without advance payment');
+      riskFlags.push('Unpaid cash on delivery over ₹5,000');
       riskScore += 35;
     }
 
     if (orderProfit < 0 && !isCancelled) {
-      riskFlags.push(`Negative profit margin: store loses ₹${Math.abs(orderProfit)} on this transaction`);
+      riskFlags.push(`Order margin is negative (${formatInr(Math.abs(orderProfit))} loss)`);
       riskScore += 25;
     }
 
     const addr = (ord.delivery_address || ord.customer_address || '').toLowerCase().trim();
     if (addr && (addr.includes('test') || addr === 'asdf' || addr === 'xyz' || addr.length < 5)) {
-      riskFlags.push('Placeholder or incomplete delivery address');
+      riskFlags.push('Incomplete or placeholder delivery address');
       riskScore += 30;
     }
 
-    const riskLevel: 'safe' | 'medium' | 'high' = riskScore >= 60 ? 'high' : (riskScore >= 35 ? 'medium' : 'safe');
+    const riskLevel: 'safe' | 'medium' | 'high' =
+      riskScore >= 60 ? 'high' : riskScore >= 35 ? 'medium' : 'safe';
 
     analyzedOrders.push({
       id: ord.id,
@@ -194,7 +188,7 @@ export function computeOrderIntelligence(orders: any[], products: any[] = []): I
       risk_level: riskLevel,
       risk_flags: riskFlags,
       items_count: items.length,
-      units_count: totalUnits
+      units_count: totalUnits,
     });
 
     const custKey = ord.customer_id || phoneDigits || ord.customer_name || 'unknown';
@@ -215,7 +209,7 @@ export function computeOrderIntelligence(orders: any[], products: any[] = []): I
         is_loss: false,
         ai_risk: 'safe',
         risk_flags: [],
-        last_order_at: ord.created_at
+        last_order_at: ord.created_at,
       };
       customerMap.set(custKey, c);
     }
@@ -230,12 +224,12 @@ export function computeOrderIntelligence(orders: any[], products: any[] = []): I
     }
   }
 
-  const customersList = Array.from(customerMap.values()).map(c => {
-    const cancelRate = c.total_orders > 0 ? (c.cancelled_orders / c.total_orders) : 0;
+  const customersList = Array.from(customerMap.values()).map((c) => {
+    const cancelRate = c.total_orders > 0 ? c.cancelled_orders / c.total_orders : 0;
     const isSuspicious = c.cancelled_orders >= 2 && cancelRate >= 0.5;
     const riskFlags: string[] = [];
     if (isSuspicious) {
-      riskFlags.push(`High cancellation history (${Math.round(cancelRate * 100)}% orders cancelled)`);
+      riskFlags.push(`High cancellation rate (${Math.round(cancelRate * 100)}%)`);
     }
 
     return {
@@ -247,17 +241,30 @@ export function computeOrderIntelligence(orders: any[], products: any[] = []): I
       is_profitable: c.total_profit > 0,
       is_loss: isSuspicious || c.total_profit <= 0,
       ai_risk: (isSuspicious ? 'suspicious' : 'safe') as 'safe' | 'suspicious',
-      risk_flags: riskFlags
+      risk_flags: riskFlags,
     };
   });
 
   const topBuyers = [...customersList].sort((a, b) => b.total_spent - a.total_spent).slice(0, 10);
-  const profitableCustomers = [...customersList].filter(c => c.is_profitable).sort((a, b) => b.total_profit - a.total_profit).slice(0, 10);
-  const lossCustomers = [...customersList].filter(c => c.is_loss).sort((a, b) => a.total_profit - b.total_profit);
+  const profitableCustomers = [...customersList]
+    .filter((c) => c.is_profitable)
+    .sort((a, b) => b.total_profit - a.total_profit)
+    .slice(0, 10);
+  const lossCustomers = [...customersList]
+    .filter((c) => c.is_loss)
+    .sort((a, b) => a.total_profit - b.total_profit);
 
-  const profitableOrders = analyzedOrders.filter(o => o.is_profitable).sort((a, b) => (b.gross_profit || 0) - (a.gross_profit || 0)).slice(0, 10);
-  const lossOrders = analyzedOrders.filter(o => o.is_loss).sort((a, b) => (a.gross_profit || 0) - (b.gross_profit || 0)).slice(0, 10);
-  const suspiciousOrders = analyzedOrders.filter(o => o.risk_level === 'high' || o.risk_level === 'medium').sort((a, b) => b.risk_score - a.risk_score);
+  const profitableOrders = analyzedOrders
+    .filter((o) => o.is_profitable)
+    .sort((a, b) => (b.gross_profit || 0) - (a.gross_profit || 0))
+    .slice(0, 10);
+  const lossOrders = analyzedOrders
+    .filter((o) => o.is_loss)
+    .sort((a, b) => (a.gross_profit || 0) - (b.gross_profit || 0))
+    .slice(0, 10);
+  const suspiciousOrders = analyzedOrders
+    .filter((o) => o.risk_level === 'high' || o.risk_level === 'medium')
+    .sort((a, b) => b.risk_score - a.risk_score);
 
   const overallMargin = totalRevenue > 0 ? Math.round((totalGrossProfit / totalRevenue) * 100) : 0;
 
@@ -272,14 +279,14 @@ export function computeOrderIntelligence(orders: any[], products: any[] = []): I
       top_buyer: topBuyers.length > 0 && topBuyers[0].total_spent > 0 ? topBuyers[0] : null,
       profitable_customers_count: profitableCustomers.length,
       loss_customers_count: lossCustomers.length,
-      suspicious_orders_count: suspiciousOrders.length
+      suspicious_orders_count: suspiciousOrders.length,
     },
     top_buyers: topBuyers,
     profitable_customers: profitableCustomers,
     loss_customers: lossCustomers,
     profitable_orders: profitableOrders,
     loss_orders: lossOrders,
-    suspicious_orders: suspiciousOrders
+    suspicious_orders: suspiciousOrders,
   };
 }
 
@@ -300,13 +307,12 @@ export function OrderIntelligenceRadar({
   onSelectSmartFilter,
   onInspectOrderRisk,
   onOpenTopBuyersModal,
-  merchantStoreName = 'Our Store'
 }: OrderIntelligenceRadarProps) {
   if (!intelligence || intelligence.summary.total_orders === 0) {
     return null;
   }
 
-  const { summary, top_buyers, suspicious_orders, loss_orders, profitable_orders } = intelligence;
+  const { summary, suspicious_orders } = intelligence;
   const topBuyer = summary.top_buyer;
   const isSuspiciousActive = activeSmartFilter === 'suspicious';
   const isLossActive = activeSmartFilter === 'loss';
@@ -314,372 +320,334 @@ export function OrderIntelligenceRadar({
   const isHighestBuyersActive = activeSmartFilter === 'highest_buyers';
 
   return (
-    <div className="mb-6 space-y-3">
-      {/* Smart Filter Pills */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 pb-1">
-        <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
-          <Sparkles size={14} className="text-blue-600" />
-          <span>FeraSetu AI Intelligence Radar</span>
-          <span className="text-[11px] font-medium text-slate-500">• 0% Commission Analytics</span>
-        </div>
-
-        {activeSmartFilter !== 'all' && (
+    <section aria-label="Order summary metrics" className="mb-6">
+      <div className="rounded-2xl border border-[#E5EAF2] bg-white overflow-hidden">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-[#E5EAF2]">
+          {/* Segment 1: Revenue & Estimated Profit */}
           <button
             type="button"
-            onClick={() => onSelectSmartFilter('all')}
-            className="text-xs font-bold text-blue-600 hover:text-blue-800 underline cursor-pointer"
+            onClick={() => onSelectSmartFilter(isProfitableActive ? 'all' : 'profitable')}
+            className={`group text-left p-5 transition-colors cursor-pointer sm:border-b lg:border-b-0 border-[#E5EAF2] sm:border-r lg:border-r-0 ${
+              isProfitableActive ? 'bg-[#EFF5FF]/60' : 'hover:bg-[#F7F9FC]'
+            }`}
           >
-            Reset to All Orders
-          </button>
-        )}
-      </div>
-
-      {/* 4 Responsive Radar Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        {/* CARD 1: Highest Buyer / VIP Customer */}
-        <div
-          onClick={() => {
-            if (onOpenTopBuyersModal) {
-              onOpenTopBuyersModal();
-            } else {
-              onSelectSmartFilter(isHighestBuyersActive ? 'all' : 'highest_buyers');
-            }
-          }}
-          className={`relative p-4 rounded-2xl border transition-all cursor-pointer bg-white hover:shadow-md ${
-            isHighestBuyersActive
-              ? 'ring-2 ring-amber-500 border-amber-300 bg-amber-50/30'
-              : 'border-slate-200/90 hover:border-amber-300'
-          }`}
-        >
-          <div className="flex items-start justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Top Spender (LTV)</span>
-            <div className="w-8 h-8 rounded-xl bg-amber-100/80 text-amber-700 flex items-center justify-center">
-              <Award size={18} strokeWidth={1.75} />
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-[#526077]">Estimated profit</span>
+              <TrendingUp size={16} strokeWidth={1.75} className="text-[#526077] group-hover:text-[#0052FF] transition-colors" />
             </div>
-          </div>
+            <div className="mt-2.5 flex items-baseline gap-2">
+              <span className="font-display text-2xl font-semibold tracking-tight text-[#091124] tabular-nums">
+                {formatInr(summary.total_estimated_profit)}
+              </span>
+              <span className="text-xs font-medium text-emerald-800 tabular-nums">
+                {summary.overall_margin_percent}% margin
+              </span>
+            </div>
+            <div className="mt-1.5 flex items-center justify-between text-xs text-[#526077]">
+              <span className="tabular-nums">{formatInr(summary.total_revenue)} gross sales</span>
+              <span className={`font-medium ${isProfitableActive ? 'text-[#0052FF]' : 'text-[#526077] group-hover:text-[#091124]'}`}>
+                {isProfitableActive ? 'Filtered' : 'View'}
+              </span>
+            </div>
+          </button>
 
-          <div className="mt-2.5">
+          {/* Segment 2: Top Spender */}
+          <button
+            type="button"
+            onClick={() => {
+              if (onOpenTopBuyersModal) {
+                onOpenTopBuyersModal();
+              } else {
+                onSelectSmartFilter(isHighestBuyersActive ? 'all' : 'highest_buyers');
+              }
+            }}
+            className={`group text-left p-5 transition-colors cursor-pointer sm:border-b lg:border-b-0 border-[#E5EAF2] ${
+              isHighestBuyersActive ? 'bg-[#EFF5FF]/60' : 'hover:bg-[#F7F9FC]'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-[#526077]">Top buyer</span>
+              <Award size={16} strokeWidth={1.75} className="text-[#526077] group-hover:text-[#0052FF] transition-colors" />
+            </div>
             {topBuyer ? (
               <>
-                <div className="text-base font-extrabold text-slate-900 truncate" title={topBuyer.name}>
-                  {topBuyer.name}
-                </div>
-                <div className="flex items-baseline gap-1.5 mt-0.5">
-                  <span className="text-lg font-black text-amber-700">
-                    ₹{topBuyer.total_spent.toLocaleString('en-IN')}
+                <div className="mt-2.5 flex items-baseline gap-2 min-w-0">
+                  <span className="font-display text-2xl font-semibold tracking-tight text-[#091124] tabular-nums">
+                    {formatInr(topBuyer.total_spent)}
                   </span>
-                  <span className="text-xs text-slate-500 font-medium">
-                    ({topBuyer.completed_orders} orders)
-                  </span>
+                  <span className="text-xs text-[#526077] truncate">{topBuyer.name}</span>
                 </div>
-                <div className="mt-2 flex items-center justify-between text-[11px] text-slate-600 font-semibold pt-2 border-t border-slate-100">
-                  <span>AOV: ₹{topBuyer.average_order_value.toLocaleString('en-IN')}</span>
-                  <span className="text-amber-700 hover:underline flex items-center gap-0.5">
-                    View Spenders <ChevronRight size={12} />
+                <div className="mt-1.5 flex items-center justify-between text-xs text-[#526077]">
+                  <span className="tabular-nums">
+                    {topBuyer.completed_orders} {topBuyer.completed_orders === 1 ? 'order' : 'orders'}
+                  </span>
+                  <span className="inline-flex items-center gap-0.5 font-medium group-hover:text-[#091124]">
+                    Leaderboard <ChevronRight size={13} strokeWidth={1.75} />
                   </span>
                 </div>
               </>
             ) : (
-              <div className="text-xs text-slate-500 italic py-2">
-                Awaiting first repeat customer orders
-              </div>
+              <>
+                <div className="mt-2.5 font-display text-2xl font-semibold tracking-tight text-[#091124] tabular-nums">
+                  ₹0
+                </div>
+                <div className="mt-1.5 text-xs text-[#526077]">No repeat orders yet</div>
+              </>
             )}
-          </div>
-        </div>
+          </button>
 
-        {/* CARD 2: Store Profitability & Margins */}
-        <div
-          onClick={() => onSelectSmartFilter(isProfitableActive ? 'all' : 'profitable')}
-          className={`relative p-4 rounded-2xl border transition-all cursor-pointer bg-white hover:shadow-md ${
-            isProfitableActive
-              ? 'ring-2 ring-emerald-600 border-emerald-300 bg-emerald-50/30'
-              : 'border-slate-200/90 hover:border-emerald-300'
-          }`}
-        >
-          <div className="flex items-start justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Store Profit</span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-100/80 text-emerald-700 flex items-center justify-center">
-              <TrendingUp size={18} strokeWidth={1.75} />
+          {/* Segment 3: Cancelled & Loss */}
+          <button
+            type="button"
+            onClick={() => onSelectSmartFilter(isLossActive ? 'all' : 'loss')}
+            className={`group text-left p-5 transition-colors cursor-pointer sm:border-r lg:border-r-0 border-[#E5EAF2] ${
+              isLossActive ? 'bg-red-50/60' : 'hover:bg-[#F7F9FC]'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-[#526077]">Cancelled and loss</span>
+              <AlertTriangle size={16} strokeWidth={1.75} className={summary.total_cancelled_orders > 0 ? 'text-red-700' : 'text-[#526077]'} />
             </div>
-          </div>
+            <div className="mt-2.5 flex items-baseline gap-2">
+              <span className={`font-display text-2xl font-semibold tracking-tight tabular-nums ${summary.total_cancelled_value > 0 ? 'text-red-800' : 'text-[#091124]'}`}>
+                {formatInr(summary.total_cancelled_value)}
+              </span>
+              <span className="text-xs text-[#526077] tabular-nums">
+                {summary.total_cancelled_orders} {summary.total_cancelled_orders === 1 ? 'order' : 'orders'}
+              </span>
+            </div>
+            <div className="mt-1.5 flex items-center justify-between text-xs text-[#526077]">
+              <span>{summary.total_cancelled_orders > 0 ? 'Voided or below cost' : 'No losses recorded'}</span>
+              <span className={`font-medium ${isLossActive ? 'text-red-800' : 'group-hover:text-[#091124]'}`}>
+                {isLossActive ? 'Filtered' : 'Filter'}
+              </span>
+            </div>
+          </button>
 
-          <div className="mt-2.5">
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-lg font-black text-emerald-700">
-                +₹{summary.total_estimated_profit.toLocaleString('en-IN')}
-              </span>
-              <span className="text-xs font-extrabold text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded">
-                {summary.overall_margin_percent}% margin
-              </span>
-            </div>
-            <div className="text-xs text-slate-500 font-medium mt-1">
-              Revenue: ₹{summary.total_revenue.toLocaleString('en-IN')}
-            </div>
-            <div className="mt-2 flex items-center justify-between text-[11px] text-slate-600 font-semibold pt-2 border-t border-slate-100">
-              <span>{summary.profitable_customers_count} profitable buyers</span>
-              <span className="text-emerald-700 hover:underline flex items-center gap-0.5">
-                {isProfitableActive ? 'Showing Profitable' : 'Filter Orders'} <ChevronRight size={12} />
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* CARD 3: Loss & Cancellation Alerts */}
-        <div
-          onClick={() => onSelectSmartFilter(isLossActive ? 'all' : 'loss')}
-          className={`relative p-4 rounded-2xl border transition-all cursor-pointer bg-white hover:shadow-md ${
-            isLossActive
-              ? 'ring-2 ring-rose-500 border-rose-300 bg-rose-50/30'
-              : 'border-slate-200/90 hover:border-rose-300'
-          }`}
-        >
-          <div className="flex items-start justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Loss & Cancellations</span>
-            <div className="w-8 h-8 rounded-xl bg-rose-100/80 text-rose-700 flex items-center justify-center">
-              <AlertTriangle size={18} strokeWidth={1.75} />
-            </div>
-          </div>
-
-          <div className="mt-2.5">
-            <div className="flex items-baseline gap-1.5">
-              <span className={`text-lg font-black ${summary.total_cancelled_value > 0 ? 'text-rose-700' : 'text-slate-800'}`}>
-                ₹{summary.total_cancelled_value.toLocaleString('en-IN')}
-              </span>
-              <span className="text-xs text-slate-500 font-medium">
-                lost in voided sales
-              </span>
-            </div>
-            <div className="text-xs text-slate-500 font-medium mt-1">
-              {summary.total_cancelled_orders} orders cancelled or below cost
-            </div>
-            <div className="mt-2 flex items-center justify-between text-[11px] text-slate-600 font-semibold pt-2 border-t border-slate-100">
-              <span className={summary.total_cancelled_orders > 0 ? 'text-rose-600 font-bold' : 'text-slate-500'}>
-                {summary.total_cancelled_orders > 0 ? 'Review & prevent' : 'Zero losses'}
-              </span>
-              <span className="text-rose-700 hover:underline flex items-center gap-0.5">
-                {isLossActive ? 'Showing Loss' : 'Filter Loss'} <ChevronRight size={12} />
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* CARD 4: AI Suspicious Order Radar */}
-        <div
-          onClick={() => {
-            if (suspicious_orders.length > 0 && onInspectOrderRisk) {
-              onInspectOrderRisk(suspicious_orders[0]);
-            } else {
-              onSelectSmartFilter(isSuspiciousActive ? 'all' : 'suspicious');
-            }
-          }}
-          className={`relative p-4 rounded-2xl border transition-all cursor-pointer bg-white hover:shadow-md ${
-            isSuspiciousActive
-              ? 'ring-2 ring-amber-600 border-amber-300 bg-amber-50/40'
-              : suspicious_orders.length > 0
-              ? 'border-amber-300/80 hover:border-amber-400 bg-gradient-to-br from-white to-amber-50/20'
-              : 'border-slate-200/90 hover:border-slate-300'
-          }`}
-        >
-          <div className="flex items-start justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">AI Risk Radar</span>
-            <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${
-              suspicious_orders.length > 0
-                ? 'bg-amber-100 text-amber-700 animate-pulse'
-                : 'bg-emerald-100/80 text-emerald-700'
-            }`}>
+          {/* Segment 4: Risk Review */}
+          <button
+            type="button"
+            onClick={() => {
+              if (suspicious_orders.length > 0 && onInspectOrderRisk) {
+                onInspectOrderRisk(suspicious_orders[0]);
+              } else {
+                onSelectSmartFilter(isSuspiciousActive ? 'all' : 'suspicious');
+              }
+            }}
+            className={`group text-left p-5 transition-colors cursor-pointer ${
+              isSuspiciousActive ? 'bg-[#FFF4ED]/70' : 'hover:bg-[#F7F9FC]'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-[#526077]">Risk checks</span>
               {suspicious_orders.length > 0 ? (
-                <ShieldAlert size={18} strokeWidth={1.75} />
+                <ShieldAlert size={16} strokeWidth={1.75} className="text-[#C2410C]" />
               ) : (
-                <CheckCircle2 size={18} strokeWidth={1.75} />
+                <CheckCircle2 size={16} strokeWidth={1.75} className="text-emerald-700" />
               )}
             </div>
-          </div>
-
-          <div className="mt-2.5">
-            <div className="flex items-baseline gap-1.5">
-              <span className={`text-lg font-black ${suspicious_orders.length > 0 ? 'text-amber-800' : 'text-emerald-700'}`}>
+            <div className="mt-2.5 flex items-baseline gap-2">
+              <span className={`font-display text-2xl font-semibold tracking-tight tabular-nums ${suspicious_orders.length > 0 ? 'text-[#9A3412]' : 'text-[#091124]'}`}>
                 {suspicious_orders.length}
               </span>
-              <span className="text-xs font-bold text-slate-600">
-                {suspicious_orders.length === 1 ? 'order flagged' : 'orders flagged'}
+              <span className="text-xs text-[#526077]">
+                {suspicious_orders.length === 1 ? 'flagged order' : 'flagged orders'}
               </span>
             </div>
-            <div className="text-xs text-slate-500 font-medium mt-1 truncate">
-              {suspicious_orders.length > 0
-                ? (suspicious_orders[0].risk_flags[0] || 'Unverified COD or repeated digits')
-                : 'All incoming customer orders verified safe'}
-            </div>
-            <div className="mt-2 flex items-center justify-between text-[11px] font-semibold pt-2 border-t border-slate-100">
-              <span className={suspicious_orders.length > 0 ? 'text-amber-800 font-bold' : 'text-emerald-700'}>
-                {suspicious_orders.length > 0 ? 'Action Recommended' : 'Safe to Dispatch'}
+            <div className="mt-1.5 flex items-center justify-between text-xs text-[#526077]">
+              <span className="truncate pr-2">
+                {suspicious_orders.length > 0
+                  ? suspicious_orders[0].risk_flags[0] || 'Check before dispatch'
+                  : 'All orders look normal'}
               </span>
-              <span className="text-blue-600 hover:underline flex items-center gap-0.5">
-                Inspect AI <ChevronRight size={12} />
+              <span className={`font-medium shrink-0 ${suspicious_orders.length > 0 ? 'text-[#C2410C]' : 'text-emerald-800'}`}>
+                {suspicious_orders.length > 0 ? 'Inspect' : 'Clear'}
               </span>
             </div>
-          </div>
+          </button>
         </div>
       </div>
-    </div>
+
+      {activeSmartFilter !== 'all' && (
+        <div className="mt-2.5 flex items-center justify-between px-1 text-xs text-[#526077]">
+          <span>
+            Active filter:{' '}
+            <strong className="font-semibold text-[#091124]">
+              {activeSmartFilter === 'profitable'
+                ? 'Profitable orders'
+                : activeSmartFilter === 'loss'
+                ? 'Cancelled or negative margin'
+                : activeSmartFilter === 'highest_buyers'
+                ? 'Top buyers'
+                : 'Flagged for risk'}
+            </strong>
+          </span>
+          <button
+            type="button"
+            onClick={() => onSelectSmartFilter('all')}
+            className="font-medium text-[#0052FF] hover:underline cursor-pointer"
+          >
+            Clear filter
+          </button>
+        </div>
+      )}
+    </section>
   );
 }
 
-/**
- * Modal to display detailed AI Risk Assessment for a flagged order with actionable merchant steps.
- */
 export function AiRiskModal({
   order,
   onClose,
   onCancelOrder,
-  merchantStoreName = 'Our Store'
+  merchantStoreName = 'Our Store',
 }: {
   order: OrderIntelligence | null;
   onClose: () => void;
   onCancelOrder?: (orderId: string, reason: string) => void;
   merchantStoreName?: string;
 }) {
+  useEffect(() => {
+    if (!order) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [order, onClose]);
+
   if (!order) return null;
 
   const isHighRisk = order.risk_score >= 60;
-  const isMediumRisk = order.risk_score >= 35 && order.risk_score < 60;
   const cleanPhone = (order.customer_phone || '').replace(/\D/g, '');
 
   const handleOpenWhatsAppVerification = () => {
     const text = encodeURIComponent(
-      `Hello ${order.customer_name}! This is ${merchantStoreName}. We have received your order #${order.id.slice(-6)} for ₹${order.total.toLocaleString('en-IN')}. Could you please confirm your delivery address so we can pack your items? Thank you!`
+      `Hello ${order.customer_name}, this is ${merchantStoreName}. We received your order ${formatShortOrderId(order.id)} for ${formatInr(order.total)}. Please confirm your delivery address so we can pack your items.`
     );
-    window.open(`https://wa.me/91${cleanPhone}?text=${text}`, '_blank');
+    window.open(`https://wa.me/91${cleanPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden text-left">
-        {/* Header */}
-        <div className={`p-5 flex items-center justify-between border-b ${
-          isHighRisk ? 'bg-rose-50/80 border-rose-200' : 'bg-amber-50/80 border-amber-200'
-        }`}>
-          <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shadow-xs ${
-              isHighRisk ? 'bg-rose-600 text-white' : 'bg-amber-600 text-white'
-            }`}>
-              <ShieldAlert size={20} strokeWidth={2} />
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="risk-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#091124]/50 backdrop-blur-[2px]"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-2xl border border-[#E5EAF2] shadow-xl max-w-lg w-full overflow-hidden text-left"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="px-6 py-5 flex items-start justify-between border-b border-[#E5EAF2]">
+          <div className="flex items-start gap-3">
+            <div
+              className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                isHighRisk ? 'bg-red-50 text-red-700' : 'bg-[#FFF4ED] text-[#C2410C]'
+              }`}
+            >
+              <ShieldAlert size={18} strokeWidth={1.75} />
             </div>
             <div>
-              <div className="text-sm font-black text-slate-900 flex items-center gap-2">
-                <span>Fera AI Risk Assessment</span>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
-                  isHighRisk ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'
-                }`}>
-                  Risk Score: {order.risk_score}/100
-                </span>
-              </div>
-              <p className="text-xs text-slate-600 mt-0.5">
-                Order #{order.id.slice(-8)} • Customer: {order.customer_name}
+              <h2 id="risk-modal-title" className="font-display text-lg font-semibold text-[#091124]">
+                Order risk check
+              </h2>
+              <p className="text-xs text-[#526077] mt-0.5 tabular-nums">
+                <span className="font-mono">{formatShortOrderId(order.id)}</span> · {order.customer_name} · Score {order.risk_score}/100
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/80 hover:bg-white text-slate-500 hover:text-slate-800 flex items-center justify-center transition-colors cursor-pointer border border-slate-200"
+            aria-label="Close risk check"
+            className="w-9 h-9 rounded-xl text-[#526077] hover:text-[#091124] hover:bg-[#EFF3F8] flex items-center justify-center transition-colors cursor-pointer"
           >
-            <X size={16} />
+            <X size={18} strokeWidth={1.75} />
           </button>
         </div>
 
-        {/* Content */}
-        <div className="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
-          {/* Order Snapshot */}
-          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-500 font-semibold">Customer Contact:</span>
-              <span className="font-extrabold text-slate-900">{order.customer_phone || 'None'}</span>
+        <div className="p-6 space-y-5 max-h-[72vh] overflow-y-auto">
+          <div className="rounded-xl bg-[#F7F9FC] p-4 grid grid-cols-3 gap-4 text-xs">
+            <div>
+              <div className="text-[#526077]">Phone</div>
+              <div className="font-medium text-[#091124] font-mono mt-1 truncate">
+                {order.customer_phone || 'None'}
+              </div>
             </div>
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-500 font-semibold">Order Total & Status:</span>
-              <span className="font-black text-slate-900">
-                ₹{order.total.toLocaleString('en-IN')} ({order.payment_status === 'paid' ? '💳 Paid' : '💸 Unpaid COD'})
-              </span>
+            <div>
+              <div className="text-[#526077]">Order total</div>
+              <div className="font-semibold text-[#091124] tabular-nums mt-1">
+                {formatInr(order.total)}
+              </div>
             </div>
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-500 font-semibold">Store Profit Margin:</span>
-              <span className={`font-bold ${order.gross_profit != null && order.gross_profit >= 0 ? 'text-emerald-700' : 'text-rose-600'}`}>
-                {order.gross_profit != null ? `₹${order.gross_profit} (${order.margin_percent}%)` : 'Calculating...'}
-              </span>
+            <div>
+              <div className="text-[#526077]">Est. margin</div>
+              <div
+                className={`font-semibold tabular-nums mt-1 ${
+                  order.gross_profit != null && order.gross_profit >= 0
+                    ? 'text-emerald-800'
+                    : 'text-red-700'
+                }`}
+              >
+                {order.gross_profit != null ? `${formatInr(order.gross_profit)} (${order.margin_percent}%)` : '—'}
+              </div>
             </div>
           </div>
 
-          {/* Triggered AI Risk Signals */}
           <div>
-            <div className="text-xs font-black text-slate-900 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
-              <AlertTriangle size={14} className={isHighRisk ? 'text-rose-600' : 'text-amber-600'} />
-              <span>Triggered AI Risk Signals ({order.risk_flags.length})</span>
-            </div>
-            <div className="space-y-2">
-              {order.risk_flags.length > 0 ? (
-                order.risk_flags.map((flag, idx) => (
-                  <div
-                    key={idx}
-                    className="p-3 rounded-xl bg-rose-50/60 border border-rose-200/80 text-xs font-semibold text-rose-900 flex items-start gap-2.5"
-                  >
-                    <span className="text-rose-500 font-black">•</span>
+            <h3 className="text-sm font-semibold text-[#091124] mb-2.5">
+              Signals found ({order.risk_flags.length})
+            </h3>
+            {order.risk_flags.length > 0 ? (
+              <ul className="divide-y divide-[#E5EAF2] border-y border-[#E5EAF2]">
+                {order.risk_flags.map((flag, idx) => (
+                  <li key={idx} className="py-2.5 text-sm text-[#334155] flex items-start gap-2.5">
+                    <AlertTriangle size={15} strokeWidth={1.75} className="text-[#C2410C] shrink-0 mt-0.5" />
                     <span>{flag}</span>
-                  </div>
-                ))
-              ) : (
-                <div className="p-3 rounded-xl bg-slate-50 text-xs text-slate-600 font-medium">
-                  Standard safety checks completed. No abnormal signals detected.
-                </div>
-              )}
-            </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-[#526077]">No unusual signals found on this order.</p>
+            )}
           </div>
 
-          {/* Actionable Shopkeeper Recommendations */}
-          <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-200/80">
-            <div className="text-xs font-black text-blue-900 mb-1.5 flex items-center gap-1.5">
-              <Sparkles size={14} className="text-blue-700" />
-              <span>Recommended Action for Merchant:</span>
-            </div>
-            <ul className="text-xs text-blue-800 space-y-1.5 font-medium list-disc pl-4">
-              <li>Send a WhatsApp confirmation message to confirm customer's intent before packing.</li>
-              <li>For orders over ₹5,000 COD, ask for a small ₹50 - ₹100 advance UPI token to prevent fake dispatches.</li>
-              <li>If the phone number is non-responsive or unreachable after 2 calls, safely cancel the order.</li>
-            </ul>
+          <div className="text-xs text-[#334155] leading-relaxed bg-[#EFF5FF] rounded-xl p-4 space-y-1.5">
+            <div className="font-semibold text-[#091124]">Suggested next step</div>
+            <p>Message the customer on WhatsApp to confirm their address before packing. For cash on delivery over ₹5,000, request a small UPI token advance.</p>
           </div>
         </div>
 
-        {/* Footer Actions */}
-        <div className="p-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2.5">
-          <button
+        <div className="px-6 py-4 bg-[#F7F9FC] border-t border-[#E5EAF2] flex flex-wrap items-center justify-between gap-2.5">
+          <Button
             type="button"
+            variant="whatsapp"
+            size="default"
             onClick={handleOpenWhatsAppVerification}
             disabled={!cleanPhone}
-            className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer shadow-xs transition-colors"
           >
-            <MessageCircle size={15} />
-            <span>Verify via WhatsApp</span>
-          </button>
-
-          <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+            <MessageCircle size={16} strokeWidth={1.75} />
+            <span>Verify on WhatsApp</span>
+          </Button>
+          <div className="flex items-center gap-2 ml-auto">
             {onCancelOrder && (
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="default"
+                className="text-red-700 border-red-200 hover:bg-red-50 hover:border-red-300"
                 onClick={() => {
-                  onCancelOrder(order.id, 'AI Risk: Unverified or fraudulent order');
+                  onCancelOrder(order.id, 'Flagged by risk check: unverified order');
                   onClose();
                 }}
-                className="px-3.5 py-2.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold transition-colors cursor-pointer"
               >
-                Cancel Fake Order
-              </button>
+                Cancel order
+              </Button>
             )}
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors cursor-pointer"
-            >
+            <Button type="button" variant="navy" size="default" onClick={onClose}>
               Done
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -687,13 +655,10 @@ export function AiRiskModal({
   );
 }
 
-/**
- * Modal to display ranked Top Spenders / VIP Customers with 1-click WhatsApp VIP rewards.
- */
 export function TopBuyersModal({
   customers,
   onClose,
-  merchantStoreName = 'Our Store'
+  merchantStoreName = 'Our Store',
 }: {
   customers: CustomerIntelligence[];
   onClose: () => void;
@@ -701,122 +666,130 @@ export function TopBuyersModal({
 }) {
   const [searchTerm, setSearchTerm] = useState('');
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
   const filtered = useMemo(() => {
     if (!searchTerm.trim()) return customers;
     const q = searchTerm.toLowerCase();
-    return customers.filter(c =>
-      c.name.toLowerCase().includes(q) || c.phone.includes(q)
+    return customers.filter(
+      (c) => c.name.toLowerCase().includes(q) || c.phone.includes(q)
     );
   }, [customers, searchTerm]);
 
   const handleSendVipOffer = (cust: CustomerIntelligence) => {
     const cleanPhone = (cust.phone || '').replace(/\D/g, '');
     const text = encodeURIComponent(
-      `Hello ${cust.name}! 🌟 You are one of our most valued VIP customers at ${merchantStoreName} with ₹${cust.total_spent.toLocaleString('en-IN')} in total shopping! As a token of our appreciation, please enjoy special personalized service on your next order. Thank you for your continued trust!`
+      `Hello ${cust.name}, thank you for shopping at ${merchantStoreName}. You have placed ${cust.completed_orders} orders with us totaling ${formatInr(cust.total_spent)}. Let us know if we can help with your next order.`
     );
-    window.open(`https://wa.me/91${cleanPhone}?text=${text}`, '_blank');
+    window.open(`https://wa.me/91${cleanPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-2xl w-full overflow-hidden text-left flex flex-col max-h-[85vh]">
-        {/* Header */}
-        <div className="p-5 flex items-center justify-between border-b border-slate-200 bg-amber-50/50">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center shadow-xs">
-              <Award size={22} strokeWidth={2} />
-            </div>
-            <div>
-              <h2 className="text-base font-black text-slate-900">
-                Top Spenders & VIP Customer Leaderboard
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Track customer lifetime spend (LTV), order frequency, and store profit contribution
-              </p>
-            </div>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="top-buyers-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#091124]/50 backdrop-blur-[2px]"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-2xl border border-[#E5EAF2] shadow-xl max-w-2xl w-full overflow-hidden text-left flex flex-col max-h-[85vh]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="px-6 py-5 flex items-start justify-between border-b border-[#E5EAF2]">
+          <div>
+            <h2 id="top-buyers-title" className="font-display text-lg font-semibold text-[#091124]">
+              Top buyers
+            </h2>
+            <p className="text-xs text-[#526077] mt-0.5">
+              Ranked by completed lifetime spend directly at your store
+            </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white hover:bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center transition-colors cursor-pointer border border-slate-200"
+            aria-label="Close top buyers"
+            className="w-9 h-9 rounded-xl text-[#526077] hover:text-[#091124] hover:bg-[#EFF3F8] flex items-center justify-center transition-colors cursor-pointer"
           >
-            <X size={16} />
+            <X size={18} strokeWidth={1.75} />
           </button>
         </div>
 
-        {/* Search */}
-        <div className="p-4 border-b border-slate-100 bg-slate-50/50">
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={e => setSearchTerm(e.target.value)}
-            placeholder="Search top buyers by name or phone number..."
-            className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
-          />
+        <div className="px-6 py-3.5 border-b border-[#E5EAF2] bg-[#F7F9FC]">
+          <div className="relative">
+            <Search size={16} strokeWidth={1.75} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#526077]" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search buyer name or phone"
+              className="w-full h-11 pl-10 pr-4 text-sm rounded-xl border border-[#D5DCE8] bg-white text-[#091124] placeholder:text-[#526077] focus:outline-none focus:ring-2 focus:ring-[#0052FF]/25 focus:border-[#0052FF]"
+            />
+          </div>
         </div>
 
-        {/* Customer List */}
-        <div className="p-4 overflow-y-auto space-y-2.5 flex-1">
+        <div className="overflow-y-auto flex-1 divide-y divide-[#E5EAF2]">
           {filtered.length === 0 ? (
-            <div className="py-12 text-center text-slate-500 text-xs">
-              No customer records matching your search.
+            <div className="py-12 px-6 text-center text-sm text-[#526077]">
+              No matching buyers found.
             </div>
           ) : (
             filtered.map((cust, idx) => (
               <div
                 key={cust.id}
-                className="p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-amber-300 hover:bg-amber-50/20 transition-all flex items-center justify-between gap-3"
+                className="px-6 py-4 hover:bg-[#F7F9FC] transition-colors flex items-center justify-between gap-4"
               >
-                <div className="flex items-center gap-3">
-                  <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-black text-xs ${
-                    idx === 0
-                      ? 'bg-amber-100 text-amber-800 border border-amber-300'
-                      : idx === 1
-                      ? 'bg-slate-100 text-slate-700 border border-slate-300'
-                      : idx === 2
-                      ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                      : 'bg-slate-50 text-slate-500'
-                  }`}>
-                    #{idx + 1}
-                  </div>
-                  <div>
-                    <div className="font-extrabold text-slate-900 text-sm flex items-center gap-1.5">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <span className="w-7 text-xs font-mono font-medium text-[#526077] tabular-nums shrink-0">
+                    {idx + 1}.
+                  </span>
+                  <div className="min-w-0">
+                    <div className="font-semibold text-[#091124] text-sm truncate flex items-center gap-2">
                       <span>{cust.name}</span>
                       {idx === 0 && (
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-black bg-amber-100 text-amber-800">
-                          👑 Top Spender
+                        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-[#FFF4ED] text-[#9A3412] border border-[#FED7AA]">
+                          Top spender
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
-                      <span className="flex items-center gap-1">
-                        <Phone size={11} /> {cust.phone || 'No phone'}
+                    <div className="flex items-center gap-2 text-xs text-[#526077] mt-0.5 tabular-nums">
+                      <span className="inline-flex items-center gap-1 font-mono">
+                        <Phone size={12} strokeWidth={1.75} />
+                        {cust.phone || 'No phone'}
                       </span>
-                      <span>•</span>
-                      <span>{cust.completed_orders} completed orders</span>
+                      <span>·</span>
+                      <span>{cust.completed_orders} completed</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-4 shrink-0">
                   <div className="text-right">
-                    <div className="text-base font-black text-slate-900">
-                      ₹{cust.total_spent.toLocaleString('en-IN')}
+                    <div className="text-sm font-semibold text-[#091124] tabular-nums">
+                      {formatInr(cust.total_spent)}
                     </div>
-                    <div className="text-[11px] font-bold text-emerald-700">
-                      +₹{cust.total_profit.toLocaleString('en-IN')} store profit
+                    <div className="text-xs text-emerald-800 tabular-nums">
+                      +{formatInr(cust.total_profit)} est. profit
                     </div>
                   </div>
 
                   {cust.phone && (
-                    <button
+                    <Button
                       type="button"
+                      variant="outline"
+                      size="icon"
                       onClick={() => handleSendVipOffer(cust)}
-                      className="p-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-colors cursor-pointer"
-                      title="Send VIP thank-you & discount message on WhatsApp"
+                      aria-label={`Message ${cust.name} on WhatsApp`}
+                      title="Send message on WhatsApp"
                     >
-                      <MessageCircle size={16} />
-                    </button>
+                      <MessageCircle size={17} strokeWidth={1.75} className="text-emerald-700" />
+                    </Button>
                   )}
                 </div>
               </div>
@@ -824,18 +797,13 @@ export function TopBuyersModal({
           )}
         </div>
 
-        {/* Footer */}
-        <div className="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
-          <span className="text-xs text-slate-500 font-medium">
-            Showing top {filtered.length} customers ranked by direct lifetime spending
+        <div className="px-6 py-4 border-t border-[#E5EAF2] bg-[#F7F9FC] flex items-center justify-between gap-3">
+          <span className="text-xs text-[#526077] tabular-nums">
+            Showing {filtered.length} {filtered.length === 1 ? 'buyer' : 'buyers'}
           </span>
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors cursor-pointer"
-          >
+          <Button type="button" variant="outline" size="default" onClick={onClose}>
             Close
-          </button>
+          </Button>
         </div>
       </div>
     </div>

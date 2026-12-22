@@ -165,7 +165,7 @@ export default function TransfersPage() {
             <h1 className="text-xl sm:text-2xl font-black text-[#152238] tracking-tight">
               Inventory Transfers
             </h1>
-            <span className="px-2 py-0.5 rounded-full bg-[#0052FF] text-white text-[11px] font-black uppercase tracking-wider shadow-2xs">
+            <span className="px-2 py-0.5 rounded-full bg-[#EFF5FF] text-[#0033A8] border border-[#BFDBFE] text-[11px] font-semibold uppercase tracking-wide">
               BETA
             </span>
           </div>
@@ -188,10 +188,10 @@ export default function TransfersPage() {
           <button
             type="button"
             onClick={() => navigate('/transfers/new')}
-            className="flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl bg-blue-600 text-white hover:bg-blue-700 shadow-md shadow-blue-600/20 active:scale-95 transition-all"
+            className="flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-xl bg-[#0052FF] text-white hover:bg-[#0042D6] shadow-sm transition-colors cursor-pointer"
           >
             <Plus size={15} />
-            <span>+ Create transfer</span>
+            <span>Create transfer</span>
           </button>
         </div>
       </div>

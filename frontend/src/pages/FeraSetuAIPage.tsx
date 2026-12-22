@@ -129,7 +129,7 @@ const MODES: Array<{ id: ComposerMode; label: string; placeholder: string; icon:
   },
   {
     id: 'copy',
-    label: 'Copy',
+    label: 'Write copy',
     placeholder: 'Write a product description, Hindi translation, or WhatsApp message',
     icon: <FileText size={14} strokeWidth={1.75} />,
   },
@@ -1145,10 +1145,10 @@ export default function FeraSetuAIPage() {
             type="button"
             onClick={() => navigate('/ai-credits')}
             className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-[#334155] hover:bg-[#F1F5F9] tabular-nums"
-            title="AI credits"
+            title="AI credits remaining"
           >
             <Coins size={14} className="text-[#EA580C]" strokeWidth={1.75} />
-            <span>{credits}</span>
+            <span>{credits} credits</span>
           </button>
 
           <button

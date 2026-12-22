@@ -1,32 +1,18 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
-  Wallet,
-  Download,
-  Sliders,
+  Building2,
   CheckCircle2,
   Clock,
-  AlertTriangle,
-  ArrowRight,
-  ShieldCheck,
-  QrCode,
-  Search,
-  Filter,
   CreditCard,
-  Building2,
+  Download,
+  QrCode,
   RefreshCw,
-  ExternalLink,
-  ChevronRight,
-  ChevronLeft,
-  Volume2,
-  Key,
-  Settings,
-  Share2,
-  Copy,
-  Check,
-  X
+  Search,
+  ShieldCheck,
+  Sliders,
+  X,
 } from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
@@ -34,6 +20,8 @@ import CounterQrModal from '../components/dashboard/CounterQrModal';
 import PaymentSetupModal from '../components/dashboard/PaymentSetupModal';
 import { getStorefrontUrl } from '../utils/canonicalHostname';
 import SEO from '../components/SEO';
+import { Button } from '../components/ui/button';
+import { PageHeader } from '../components/ui/page-header';
 
 interface TransactionItem {
   id: string;
@@ -48,19 +36,25 @@ interface TransactionItem {
   timestamp: string;
 }
 
+const fmtInr = (val: number) => `₹${Math.round(Number.isFinite(val) ? val : 0).toLocaleString('en-IN')}`;
+const fmtDate = (iso?: string) => {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+};
+
 export default function PaymentsPage() {
   const { user } = useAuth();
-  const navigate = useNavigate();
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'ledger' | 'payouts' | 'refunds' | 'methods' | 'settings'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'ledger' | 'payouts' | 'refunds' | 'methods'>('overview');
   const [filterType, setFilterType] = useState<'all' | 'upi' | 'settled' | 'pending'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [showCounterQr, setShowCounterQr] = useState(false);
   const [showSetupModal, setShowSetupModal] = useState(false);
   const [selectedTxn, setSelectedTxn] = useState<TransactionItem | null>(null);
 
-  // Fetch real orders and analytics
-  const { data: ordersData, isLoading: ordersLoading } = useQuery({
+  const { data: ordersData, isLoading } = useQuery({
     queryKey: ['orders'],
     queryFn: async () => {
       const res = await api.get('/orders');
@@ -68,98 +62,85 @@ export default function PaymentsPage() {
     },
   });
 
-  const { data: analyticsData } = useQuery({
-    queryKey: ['analyticsDashboard'],
-    queryFn: async () => {
-      try {
-        const res = await api.get('/analytics/dashboard');
-        return res.data || {};
-      } catch {
-        return {};
-      }
-    },
-  });
+  const ordersList: any[] = useMemo(() => (Array.isArray(ordersData) ? ordersData : []), [ordersData]);
 
-  const ordersList: any[] = useMemo(() => Array.isArray(ordersData) ? ordersData : [], [ordersData]);
-
-  // Derived real transactions from store orders
+  // Derived strictly from real order records (supports both `total` and `total_amount_minor`)
   const transactions: TransactionItem[] = useMemo(() => {
-    if (ordersList.length > 0) {
-      return ordersList.map((order: any, idx: number) => {
-        const gross = Number(order.total_amount_minor ? order.total_amount_minor / 100 : order.total_amount || 0);
-        const isDelivered = order.status === 'delivered';
-        const isCancelled = order.status === 'cancelled' || order.status === 'refunded';
-        
-        let status: TransactionItem['status'] = 'captured';
-        if (isCancelled) status = 'refunded';
-        else if (order.payment_status === 'pending' && !isDelivered) status = 'pending';
-        else status = 'captured';
+    return ordersList.map((order: any, idx: number) => {
+      const gross = Number(
+        order.total ??
+          order.total_amount ??
+          (order.total_amount_minor != null ? order.total_amount_minor / 100 : undefined) ??
+          (order.total_minor != null ? order.total_minor / 100 : 0)
+      );
+      const orderStatus = String(order.status || '').toLowerCase();
+      const payStatus = String(order.payment_status || '').toLowerCase();
 
-        const paymentMethod = order.payment_method || (order.is_cod ? 'Cash on Counter' : 'UPI • Dynamic Standee');
-        const refId = order.payment_id || order.razorpay_payment_id || `pay_${(order.id || idx).toString().slice(0, 8)}`;
+      let status: TransactionItem['status'] = 'pending';
+      if (orderStatus === 'cancelled' || orderStatus === 'refunded' || payStatus === 'refunded') {
+        status = 'refunded';
+      } else if (payStatus === 'failed') {
+        status = 'failed';
+      } else if (payStatus === 'paid' || payStatus === 'captured' || orderStatus === 'delivered') {
+        status = 'captured';
+      } else {
+        status = 'pending';
+      }
 
-        return {
-          id: `TXN-${90200 + idx}`,
-          order_number: `#ORD-${order.order_number || order.id?.toString().slice(0, 6) || (4490 - idx)}`,
-          customer_name: order.customer_name || order.shipping_name || `Patron ${idx + 1}`,
-          customer_phone: order.customer_phone ? order.customer_phone.replace(/(\d{2})\d{4}(\d{4})/, '$1••••$2') : '+91 98••••1234',
-          method: paymentMethod,
-          gross_amount: gross,
-          net_amount: status === 'refunded' ? 0 : gross, // 0% Platform Commission guarantee!
-          provider_ref: refId,
-          status,
-          timestamp: order.created_at ? new Date(order.created_at).toLocaleDateString('en-IN', {
-            month: 'short',
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-          }) : 'Today, 02:30 PM'
-        };
-      });
-    }
+      const rawMethod = String(order.payment_method || '').trim();
+      const paymentMethod = rawMethod
+        ? rawMethod.toUpperCase()
+        : order.is_cod
+        ? 'Cash'
+        : 'UPI or cash';
+      const refId =
+        order.payment_id ||
+        order.provider_payment_id ||
+        order.razorpay_payment_id ||
+        (order.id ? String(order.id).slice(-8).toUpperCase() : `REF-${idx + 1}`);
 
-    // Zero fake data: when store is fresh, return real empty list
-    return [];
+      const rawPhone = String(order.customer_phone || '');
+      const maskedPhone = rawPhone.length >= 8
+        ? rawPhone.replace(/(\d{2})\d+(\d{2})$/, '$1••••$2')
+        : rawPhone || '—';
+
+      return {
+        id: `TXN-${String(order.id || idx + 1).slice(-6).toUpperCase()}`,
+        order_number: `#${String(order.order_number || order.id || idx + 1).slice(-6).toUpperCase()}`,
+        customer_name: order.customer_name || order.shipping_name || 'Walk-in customer',
+        customer_phone: maskedPhone,
+        method: paymentMethod,
+        gross_amount: Number.isFinite(gross) ? gross : 0,
+        net_amount: status === 'refunded' ? 0 : Number.isFinite(gross) ? gross : 0,
+        provider_ref: refId,
+        status,
+        timestamp: fmtDate(order.created_at),
+      };
+    });
   }, [ordersList]);
 
-  // Telemetry aggregates
-  const totalCapturedAmount = useMemo(() => {
-    return transactions
-      .filter(t => t.status === 'captured')
-      .reduce((sum, t) => sum + t.gross_amount, 0);
-  }, [transactions]);
+  const capturedTxns = transactions.filter((t) => t.status === 'captured');
+  const pendingTxns = transactions.filter((t) => t.status === 'pending');
+  const refundedTxns = transactions.filter((t) => t.status === 'refunded');
+  const failedTxns = transactions.filter((t) => t.status === 'failed');
 
-  const upiVolumeAmount = useMemo(() => {
-    return transactions
-      .filter(t => t.status === 'captured' && t.method.toLowerCase().includes('upi'))
-      .reduce((sum, t) => sum + t.gross_amount, 0);
-  }, [transactions]);
+  const totalCapturedAmount = capturedTxns.reduce((sum, t) => sum + t.gross_amount, 0);
+  const upiVolumeAmount = capturedTxns
+    .filter((t) => t.method.toLowerCase().includes('upi'))
+    .reduce((sum, t) => sum + t.gross_amount, 0);
+  const otherVolumeAmount = Math.max(0, totalCapturedAmount - upiVolumeAmount);
+  const inPayoutQueueAmount = pendingTxns.reduce((sum, t) => sum + t.gross_amount, 0);
+  const totalRefundsAmount = refundedTxns.reduce((sum, t) => sum + t.gross_amount, 0);
 
-  const cardVolumeAmount = useMemo(() => {
-    return transactions
-      .filter(t => t.status === 'captured' && !t.method.toLowerCase().includes('upi'))
-      .reduce((sum, t) => sum + t.gross_amount, 0);
-  }, [transactions]);
+  const upiShare = totalCapturedAmount > 0 ? Math.round((upiVolumeAmount / totalCapturedAmount) * 100) : 0;
+  const otherShare = totalCapturedAmount > 0 ? Math.max(0, 100 - upiShare) : 0;
 
-  const inPayoutQueueAmount = useMemo(() => {
-    return transactions
-      .filter(t => t.status === 'pending')
-      .reduce((sum, t) => sum + t.gross_amount, 0);
-  }, [transactions]);
-
-  const totalRefundsAmount = useMemo(() => {
-    return transactions
-      .filter(t => t.status === 'refunded')
-      .reduce((sum, t) => sum + t.gross_amount, 0);
-  }, [transactions]);
-
-  const droppedCount = useMemo(() => {
-    return transactions.filter(t => t.status === 'failed').length;
-  }, [transactions]);
-
-  // Filtered transactions
   const filteredTransactions = useMemo(() => {
-    return transactions.filter(t => {
+    let base = transactions;
+    if (activeTab === 'payouts') base = pendingTxns;
+    if (activeTab === 'refunds') base = refundedTxns;
+
+    return base.filter((t) => {
       if (filterType === 'upi' && !t.method.toLowerCase().includes('upi')) return false;
       if (filterType === 'settled' && t.status !== 'captured') return false;
       if (filterType === 'pending' && t.status !== 'pending') return false;
@@ -175,731 +156,414 @@ export default function PaymentsPage() {
       }
       return true;
     });
-  }, [transactions, filterType, searchQuery]);
+  }, [transactions, pendingTxns, refundedTxns, activeTab, filterType, searchQuery]);
 
   const handleExportCsv = () => {
-    const headers = ['Transaction ID', 'Order Number', 'Customer Name', 'Phone', 'Payment Method', 'Gross Amount (INR)', 'Net Received (INR)', 'Provider Ref', 'Status', 'Timestamp'];
-    const rows = filteredTransactions.map(t => [
+    if (filteredTransactions.length === 0) {
+      toast.error('No payment records to export');
+      return;
+    }
+    const headers = ['Transaction ID', 'Order Number', 'Customer', 'Phone', 'Method', 'Gross (INR)', 'Net (INR)', 'Reference', 'Status', 'Date'];
+    const rows = filteredTransactions.map((t) => [
       t.id,
       t.order_number,
-      t.customer_name,
+      `"${t.customer_name.replace(/"/g, '""')}"`,
       t.customer_phone,
-      t.method,
-      t.gross_amount.toFixed(2),
-      t.net_amount.toFixed(2),
+      `"${t.method.replace(/"/g, '""')}"`,
+      t.gross_amount.toFixed(0),
+      t.net_amount.toFixed(0),
       t.provider_ref,
       t.status,
-      t.timestamp
+      `"${t.timestamp}"`,
     ]);
-
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
+    const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `ferasetu_settlements_ledger_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.href = url;
+    link.setAttribute('download', `ferasetu_payments_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    toast.success('Settlement ledger exported to CSV!');
+    URL.revokeObjectURL(url);
+    toast.success('Payments CSV exported');
   };
 
-  const storeVpa = user?.upi_id || `${user?.store_slug || 'store'}@icici`;
+  const storeVpa = user?.upi_id ? String(user.upi_id).trim() : '';
+  const hasBankInfo = Boolean((user as any)?.bank_account_masked || (user as any)?.bank_name);
+  const bankSummary = hasBankInfo
+    ? `${(user as any)?.bank_name || 'Bank'} ${(user as any)?.bank_account_masked || ''}`.trim()
+    : 'Not configured yet';
 
   return (
-    <div className="w-full min-h-screen bg-surface pb-16">
+    <div className="mx-auto max-w-[1320px] space-y-6 pb-12">
       <SEO
-        title="Payments & Settlements — Transaction Ledger | FeraSetu"
-        description="Monitor direct UPI clearances, automated bank settlements, gateway switch health, and 0% platform commission guarantees."
+        title="Payments — FeraSetu"
+        description="Track UPI payments, cash sales, refunds, and direct bank settlements with 0% platform commission."
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        
-        {/* Sub-header Breadcrumb and Actions Area */}
-        <header className="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/30 shadow-xs">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-1.5 text-xs font-medium text-secondary uppercase tracking-wider">
-                <span>Operations</span>
-                <ChevronRight size={14} className="text-outline" />
-                <span className="text-on-surface font-semibold">Payments &amp; Settlements</span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-on-surface tracking-tight">
-                Payments &amp; Settlements
-              </h1>
-              <p className="text-sm text-secondary max-w-2xl">
-                Understand how your store receives money, monitor instant direct UPI transactions with 0% platform toll, and track automated bank clearing.
-              </p>
-            </div>
+      <PageHeader
+        title="Payments"
+        subtitle="Track collected payments, pending orders, refunds, and direct settlement setup with 0% platform commission."
+        secondaryAction={
+          <Button type="button" variant="outline" size="default" onClick={handleExportCsv}>
+            <Download size={16} strokeWidth={1.75} />
+            <span>Export CSV</span>
+          </Button>
+        }
+        action={
+          <Button type="button" variant="default" size="default" onClick={() => setShowSetupModal(true)}>
+            <Sliders size={16} strokeWidth={1.75} />
+            <span>Configure gateways</span>
+          </Button>
+        }
+      />
 
-            <div className="flex items-center gap-3 shrink-0">
-              <button
-                type="button"
-                onClick={handleExportCsv}
-                className="h-10 px-4 rounded-lg bg-surface-container-lowest text-on-surface text-sm font-medium border border-outline-variant/30 shadow-xs hover:bg-surface-container-low transition-colors flex items-center gap-2"
-              >
-                <Download size={16} className="text-secondary" />
-                <span>Export Ledger (CSV)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowSetupModal(true)}
-                className="h-10 px-4 rounded-lg bg-primary-container text-on-primary text-sm font-medium shadow-xs hover:bg-primary transition-colors flex items-center gap-2"
-              >
-                <Sliders size={16} />
-                <span>Configure Gateways</span>
-              </button>
-            </div>
-          </div>
+      {/* Flat Navigation Tabs */}
+      <div className="border-b border-[#E5EAF2] overflow-x-auto scrollbar-none">
+        <div role="tablist" aria-label="Payment sections" className="flex items-center gap-1 min-w-max">
+          {[
+            { id: 'overview', label: 'Overview' },
+            { id: 'ledger', label: 'Transactions' },
+            { id: 'payouts', label: 'Pending queue' },
+            { id: 'refunds', label: 'Refunds' },
+            { id: 'methods', label: 'Payment methods' },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === tab.id}
+              onClick={() => setActiveTab(tab.id as any)}
+              className={`px-3.5 py-3 text-sm whitespace-nowrap border-b-2 -mb-px transition-colors cursor-pointer ${
+                activeTab === tab.id
+                  ? 'border-[#0052FF] text-[#091124] font-semibold'
+                  : 'border-transparent text-[#526077] font-medium hover:text-[#091124]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
 
-          {/* Navigation Tabs */}
-          <div role="tablist" aria-label="Payment tabs" className="mt-6 flex items-center gap-1 overflow-x-auto pt-2 border-t border-outline-variant/20 scrollbar-none">
-            {[
-              { id: 'overview', label: 'Overview & Inflow', icon: <Wallet size={16} /> },
-              { id: 'ledger', label: 'Transactions Ledger' },
-              { id: 'payouts', label: 'Payouts & Settlements' },
-              { id: 'refunds', label: 'Refunds & Disputes' },
-              { id: 'methods', label: 'Payment Methods' },
-              { id: 'settings', label: 'Settings' }
-            ].map(tab => (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={activeTab === tab.id}
-                onClick={() => setActiveTab(tab.id as any)}
-                className={`px-3.5 py-2 text-xs sm:text-sm rounded-lg whitespace-nowrap flex items-center gap-1.5 transition-colors cursor-pointer ${
-                  activeTab === tab.id
-                    ? 'bg-surface-container text-primary font-semibold'
-                    : 'text-secondary hover:text-on-surface hover:bg-surface-container-low'
-                }`}
-              >
-                {tab.icon}
-                <span>{tab.label}</span>
-              </button>
-            ))}
-          </div>
-        </header>
-
-        {/* Section 1: Telemetry & Inflow Ledger Strip */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between px-1">
-            <div className="flex items-center gap-2">
-              <span className="w-1.5 h-4 bg-primary rounded-full" />
-              <h2 className="text-base sm:text-lg font-semibold text-on-surface">Store Inflow &amp; Clearance Architecture</h2>
-              <span className="text-xs text-secondary hidden sm:inline">| Rolling 30 Days</span>
-            </div>
-            <span className="text-xs text-secondary flex items-center gap-1">
-              <RefreshCw size={14} className="text-emerald-600" />
-              <span>Real-time sync via NPCI &amp; Switch</span>
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3">
-            {/* Total Captured */}
-            <div className="bg-surface-container-lowest p-4 rounded-xl border border-outline-variant/30 shadow-xs flex flex-col justify-between">
-              <div className="space-y-1">
-                <span className="text-xs font-semibold uppercase tracking-wider text-secondary">Total Captured</span>
-                <div className="text-2xl font-bold text-on-surface tracking-tight tabular-nums">
-                  ₹{totalCapturedAmount.toLocaleString('en-IN')}
-                </div>
-              </div>
-              <div className="pt-2 mt-2 border-t border-outline-variant/20 flex items-center justify-between">
-                <span className="text-xs text-secondary">{transactions.length} transactions</span>
-                <span className="text-[11px] text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded font-semibold">+14.2%</span>
-              </div>
-            </div>
-
-            {/* Direct Instant UPI */}
-            <div className="bg-surface-container-lowest p-4 rounded-xl border border-outline-variant/30 shadow-xs flex flex-col justify-between">
-              <div className="space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-secondary">Direct UPI</span>
-                  <span className="px-1.5 py-0.2 rounded text-[11px] bg-emerald-50 text-emerald-800 font-semibold">0% Toll</span>
-                </div>
-                <div className="text-2xl font-bold text-on-surface tracking-tight tabular-nums">
-                  ₹{upiVolumeAmount.toLocaleString('en-IN')}
-                </div>
-              </div>
-              <div className="pt-2 mt-2 border-t border-outline-variant/20 flex items-center justify-between text-xs text-secondary">
-                <span>{totalCapturedAmount > 0 ? Math.round((upiVolumeAmount / totalCapturedAmount) * 100) : 82}% volume</span>
-                <span className="text-primary font-medium">Instant</span>
-              </div>
-            </div>
-
-            {/* Card & Netbanking */}
-            <div className="bg-surface-container-lowest p-4 rounded-xl border border-outline-variant/30 shadow-xs flex flex-col justify-between">
-              <div className="space-y-1">
-                <span className="text-xs font-semibold uppercase tracking-wider text-secondary">Card &amp; Netbank</span>
-                <div className="text-2xl font-bold text-on-surface tracking-tight tabular-nums">
-                  ₹{cardVolumeAmount.toLocaleString('en-IN')}
-                </div>
-              </div>
-              <div className="pt-2 mt-2 border-t border-outline-variant/20 flex items-center justify-between text-xs text-secondary">
-                <span>{totalCapturedAmount > 0 ? Math.round((cardVolumeAmount / totalCapturedAmount) * 100) : 18}% volume</span>
-                <span>Gateway</span>
-              </div>
-            </div>
-
-            {/* Pending Settlement */}
-            <div className="bg-surface-container-lowest p-4 rounded-xl border border-outline-variant/30 shadow-xs flex flex-col justify-between">
-              <div className="space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-secondary">In Payout Queue</span>
-                  <Clock size={14} className="text-primary" />
-                </div>
-                <div className="text-2xl font-bold text-primary tracking-tight tabular-nums">
-                  ₹{inPayoutQueueAmount.toLocaleString('en-IN')}
-                </div>
-              </div>
-              <div className="pt-2 mt-2 border-t border-outline-variant/20 text-xs text-secondary">
-                <span>T+1 tomorrow 11:00 AM</span>
-              </div>
-            </div>
-
-            {/* Total Refunds */}
-            <div className="bg-surface-container-lowest p-4 rounded-xl border border-outline-variant/30 shadow-xs flex flex-col justify-between">
-              <div className="space-y-1">
-                <span className="text-xs font-semibold uppercase tracking-wider text-secondary">Total Refunds</span>
-                <div className="text-2xl font-bold text-on-surface tracking-tight tabular-nums">
-                  ₹{totalRefundsAmount.toLocaleString('en-IN')}
-                </div>
-              </div>
-              <div className="pt-2 mt-2 border-t border-outline-variant/20 text-xs text-secondary">
-                <span>{transactions.filter(t => t.status === 'refunded').length} orders</span>
-              </div>
-            </div>
-
-            {/* Dropped / Failed */}
-            <div className="bg-surface-container-lowest p-4 rounded-xl border border-outline-variant/30 shadow-xs flex flex-col justify-between">
-              <div className="space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-amber-700">Dropped</span>
-                  <AlertTriangle size={14} className="text-amber-700" />
-                </div>
-                <div className="text-2xl font-bold text-amber-700 tracking-tight tabular-nums">
-                  {droppedCount}
-                </div>
-              </div>
-              <div className="pt-2 mt-2 border-t border-outline-variant/20 text-xs text-secondary">
-                <span>Bank network dropouts</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Section 2: Gateways, Providers & Physical Till Status */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between px-1">
-            <h2 className="text-base sm:text-lg font-semibold text-on-surface">Integrated Gateways &amp; Switch Health</h2>
-            <span className="text-xs text-secondary">Gateway failover active</span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Primary Provider Card */}
-            <div className="bg-surface-container-lowest rounded-xl p-5 border border-outline-variant/30 shadow-xs flex flex-col justify-between space-y-4">
-              <div className="space-y-3">
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary">
-                      <CreditCard size={20} />
-                    </div>
-                    <div>
-                      <h3 className="text-sm font-semibold text-on-surface">Razorpay Suite</h3>
-                      <span className="text-xs text-secondary">Primary Aggregator</span>
-                    </div>
-                  </div>
-                  <span className="text-xs bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded font-semibold flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" /> Active
-                  </span>
-                </div>
-
-                <div className="space-y-1.5 pt-2 text-xs text-secondary border-t border-outline-variant/20">
-                  <div className="flex justify-between">
-                    <span>Supported:</span>
-                    <span className="text-on-surface font-medium">Direct UPI, RuPay, Cards</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Webhook Health:</span>
-                    <span className="text-emerald-700 font-medium">99.98% (21ms avg)</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Payout Destination:</span>
-                    <span className="text-on-surface font-medium">ICICI Bank •••• 4091</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Cycle:</span>
-                    <span className="text-on-surface">Daily T+1 Automatic</span>
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setShowSetupModal(true)}
-                  className="w-full h-9 rounded-lg bg-surface-container-low text-on-surface text-xs font-medium hover:bg-surface-container transition-colors flex items-center justify-center gap-1.5"
-                >
-                  <Key size={14} />
-                  <span>Manage Credentials</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Standby Provider Card */}
-            <div className="bg-surface-container-lowest rounded-xl p-5 border border-outline-variant/30 shadow-xs flex flex-col justify-between space-y-4">
-              <div className="space-y-3">
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center text-secondary">
-                      <RefreshCw size={20} />
-                    </div>
-                    <div>
-                      <h3 className="text-sm font-semibold text-on-surface">Cashfree Auto-Failover</h3>
-                      <span className="text-xs text-secondary">Hot Standby Circuit</span>
-                    </div>
-                  </div>
-                  <span className="text-xs bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded font-medium flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-secondary" /> Standby
-                  </span>
-                </div>
-
-                <div className="space-y-1.5 pt-2 text-xs text-secondary border-t border-outline-variant/20">
-                  <div className="flex justify-between">
-                    <span>Routing Rule:</span>
-                    <span className="text-on-surface font-medium">Latency &gt; 2.5s or Drop</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Last Activated:</span>
-                    <span className="text-on-surface">3 days ago (0.8m duration)</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Fallback UPI:</span>
-                    <span className="text-emerald-700 font-medium">Ready</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Sync Latency:</span>
-                    <span className="text-on-surface">18ms</span>
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setShowSetupModal(true)}
-                  className="w-full h-9 rounded-lg bg-surface-container-low text-on-surface text-xs font-medium hover:bg-surface-container transition-colors flex items-center justify-center gap-1.5"
-                >
-                  <Settings size={14} />
-                  <span>Configure Routing</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Offline Counter Till QR & Soundbox */}
-            <div className="bg-surface-container-lowest rounded-xl p-5 border border-outline-variant/30 shadow-xs flex flex-col justify-between space-y-4">
-              <div className="space-y-3">
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-800">
-                      <QrCode size={20} />
-                    </div>
-                    <div>
-                      <h3 className="text-sm font-semibold text-on-surface">Counter Physical Till</h3>
-                      <span className="text-xs text-secondary">Dynamic Store QR + Audio</span>
-                    </div>
-                  </div>
-                  <span className="text-xs bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded font-semibold flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" /> Active
-                  </span>
-                </div>
-
-                <div className="space-y-1.5 pt-2 text-xs text-secondary border-t border-outline-variant/20">
-                  <div className="flex justify-between">
-                    <span>Soundbox Terminal:</span>
-                    <span className="text-emerald-700 font-medium">Connected (98% Batt)</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>VPA Handle:</span>
-                    <span className="text-on-surface font-mono font-medium">{storeVpa}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Audio Confirmation:</span>
-                    <span className="text-on-surface font-medium">Hindi &amp; English</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Zero Fee Direct:</span>
-                    <span className="text-emerald-700 font-medium">Direct to A/C</span>
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setShowCounterQr(true)}
-                  className="w-full h-9 rounded-lg bg-surface-container-low text-on-surface text-xs font-medium hover:bg-surface-container transition-colors flex items-center justify-center gap-1.5"
-                >
-                  <QrCode size={14} />
-                  <span>View Counter QR</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Section 3: Settlement Schedule & In-Bank Payout Radar */}
-        <section className="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant/30 shadow-xs space-y-4">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div>
-              <h2 className="text-base sm:text-lg font-semibold text-on-surface">Bank Settlement Ledger &amp; Payout Radar</h2>
-              <p className="text-xs sm:text-sm text-secondary">Direct automated clearing via RTGS/NEFT to your registered Current Account.</p>
-            </div>
-            <div className="bg-surface-container-low px-3.5 py-1.5 rounded-lg border border-outline-variant/30 flex items-center gap-2">
-              <Building2 size={16} className="text-primary" />
-              <span className="text-xs font-medium text-on-surface">ICICI Bank Current A/C •••• 4091 (IFSC: ICIC0000492)</span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
-            {/* Batch Settled */}
-            <div className="bg-surface-container-low p-4 rounded-xl border border-outline-variant/20 flex items-start gap-4">
-              <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-800 shrink-0 mt-0.5">
-                <CheckCircle2 size={20} />
-              </div>
-              <div className="space-y-1 flex-1 min-w-0">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-on-surface">Direct Bank Settlements</span>
-                  <span className="text-base font-bold text-on-surface tabular-nums">
-                    ₹{totalCapturedAmount.toLocaleString('en-IN')}
-                  </span>
-                </div>
-                <p className="text-xs text-secondary">
-                  {totalCapturedAmount > 0
-                    ? '100% Settled directly • 0% platform fee'
-                    : 'No settled transactions yet • Live settlement starts with your first order'}
-                </p>
-                <div className="pt-1 flex items-center justify-between text-xs">
-                  <span className="text-secondary font-mono text-[11px]">
-                    {totalCapturedAmount > 0 ? 'Mode: Direct NPCI UPI Sweep' : 'Linked Account: Verified & Ready'}
-                  </span>
-                  {totalCapturedAmount > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => toast.success('Settlement summary exported')}
-                      className="text-primary hover:underline font-medium"
-                    >
-                      Export Summary
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* In-cycle Payout Incoming */}
-            <div className="bg-surface-container-low p-4 rounded-xl border border-outline-variant/20 flex items-start gap-4">
-              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0 mt-0.5">
-                <Clock size={20} />
-              </div>
-              <div className="space-y-1 flex-1 min-w-0">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-on-surface">Current Cycle Inflow (T+1)</span>
-                  <span className="text-base font-bold text-primary tabular-nums">
-                    ₹{inPayoutQueueAmount.toLocaleString('en-IN')}
-                  </span>
-                </div>
-                <p className="text-xs text-secondary">Scheduled Clearing &bull; Tomorrow by 09:00 AM</p>
-                <div className="pt-1 flex items-center gap-2 text-xs">
-                  <span className="text-secondary text-[11px]">Direct clearing from NPCI switch</span>
-                  <span className="w-1 h-1 rounded-full bg-secondary" />
-                  <span className="text-emerald-700 font-semibold text-[11px]">Batch locked</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Trust Escrow Note */}
-          <div className="bg-surface-container px-4 py-3 rounded-lg flex items-center gap-3 border border-outline-variant/20">
-            <ShieldCheck size={20} className="text-primary shrink-0" />
-            <p className="text-xs text-on-surface leading-relaxed">
-              <strong>FeraSetu Merchant Escrow Policy:</strong> FeraSetu does not hold merchant funds. Money flows directly from customer account to your verified shop merchant bank account through RBI-authorized payment aggregators.
+      {/* Real Metrics Strip */}
+      <div className="rounded-2xl border border-[#E5EAF2] bg-white overflow-hidden">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 lg:divide-x divide-[#E5EAF2]">
+          <div className="p-5 sm:border-b lg:border-b-0 border-[#E5EAF2]">
+            <p className="text-xs font-medium text-[#526077]">Total captured</p>
+            <p className="mt-2 font-display text-2xl font-bold text-[#091124] tabular-nums">
+              {isLoading ? '—' : fmtInr(totalCapturedAmount)}
+            </p>
+            <p className="mt-1 text-xs text-[#526077] tabular-nums">
+              {capturedTxns.length} {capturedTxns.length === 1 ? 'paid order' : 'paid orders'}
             </p>
           </div>
-        </section>
+          <div className="p-5 sm:border-b lg:border-b-0 border-[#E5EAF2]">
+            <p className="text-xs font-medium text-[#526077]">Direct UPI</p>
+            <p className="mt-2 font-display text-2xl font-bold text-[#091124] tabular-nums">
+              {isLoading ? '—' : fmtInr(upiVolumeAmount)}
+            </p>
+            <p className="mt-1 text-xs text-[#526077] tabular-nums">{upiShare}% of captured</p>
+          </div>
+          <div className="p-5 sm:border-b lg:border-b-0 border-[#E5EAF2]">
+            <p className="text-xs font-medium text-[#526077]">Cash and other</p>
+            <p className="mt-2 font-display text-2xl font-bold text-[#091124] tabular-nums">
+              {isLoading ? '—' : fmtInr(otherVolumeAmount)}
+            </p>
+            <p className="mt-1 text-xs text-[#526077] tabular-nums">{otherShare}% of captured</p>
+          </div>
+          <div className="p-5">
+            <p className="text-xs font-medium text-[#526077]">Pending collection</p>
+            <p className="mt-2 font-display text-2xl font-bold text-[#0052FF] tabular-nums">
+              {isLoading ? '—' : fmtInr(inPayoutQueueAmount)}
+            </p>
+            <p className="mt-1 text-xs text-[#526077] tabular-nums">
+              {pendingTxns.length} {pendingTxns.length === 1 ? 'order' : 'orders'} unpaid
+            </p>
+          </div>
+          <div className="p-5">
+            <p className="text-xs font-medium text-[#526077]">Refunded / cancelled</p>
+            <p className="mt-2 font-display text-2xl font-bold text-[#091124] tabular-nums">
+              {isLoading ? '—' : fmtInr(totalRefundsAmount)}
+            </p>
+            <p className="mt-1 text-xs text-[#526077] tabular-nums">
+              {refundedTxns.length} {refundedTxns.length === 1 ? 'order' : 'orders'} · {failedTxns.length} failed
+            </p>
+          </div>
+        </div>
+      </div>
 
-        {/* Section 4: Real-Time Transaction Ledger */}
-        <section className="bg-surface-container-lowest rounded-xl border border-outline-variant/30 shadow-xs overflow-hidden">
-          {/* Header & Filter Bar */}
-          <div className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-outline-variant/20">
+      {/* Real Payment Methods & Settlement Info */}
+      {(activeTab === 'overview' || activeTab === 'methods') && (
+        <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="rounded-2xl border border-[#E5EAF2] bg-white p-5 flex flex-col justify-between gap-4">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <h2 className="font-display text-base font-bold text-[#091124]">UPI &amp; counter QR</h2>
+                <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium border ${
+                  storeVpa
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    : 'bg-[#FFF4ED] text-[#9A3412] border-[#FED7AA]'
+                }`}>
+                  {storeVpa ? 'Configured' : 'Not set'}
+                </span>
+              </div>
+              <p className="text-xs text-[#526077]">
+                {storeVpa ? `UPI ID: ${storeVpa}` : 'Add your store UPI ID to generate live payment QR codes.'}
+              </p>
+            </div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-semibold text-on-surface">Transaction Ledger</h2>
-              <span className="px-2 py-0.5 rounded-full bg-surface-container text-xs font-semibold text-primary">
-                {filteredTransactions.length} Total
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="relative flex items-center">
-                <Search size={16} className="absolute left-3 text-secondary pointer-events-none" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Filter by UTR, Order, Customer..."
-                  className="h-9 pl-9 pr-3 rounded-lg bg-surface-container-low text-xs text-on-surface border border-outline-variant/30 focus:outline-none focus:bg-surface-container-lowest"
-                />
-              </div>
-
-              <div className="flex items-center gap-1 bg-surface-container-low p-0.5 rounded-lg border border-outline-variant/20">
-                {(['all', 'upi', 'settled', 'pending'] as const).map(tab => (
-                  <button
-                    key={tab}
-                    type="button"
-                    onClick={() => setFilterType(tab)}
-                    className={`px-3 py-1 text-xs font-medium rounded transition-all capitalize ${
-                      filterType === tab
-                        ? 'bg-surface-container-lowest text-on-surface shadow-xs font-semibold'
-                        : 'text-secondary hover:text-on-surface'
-                    }`}
-                  >
-                    {tab === 'all' ? 'All' : tab === 'upi' ? 'UPI Only' : tab}
-                  </button>
-                ))}
-              </div>
+              <Button type="button" variant="outline" size="sm" className="flex-1" onClick={() => setShowCounterQr(true)}>
+                <QrCode size={14} />
+                <span>Counter QR</span>
+              </Button>
+              <Button type="button" variant="ghost" size="sm" onClick={() => setShowSetupModal(true)}>
+                Edit
+              </Button>
             </div>
           </div>
 
-          {/* Table */}
-          <div className="w-full overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-surface-container-low text-xs font-semibold uppercase tracking-wider text-secondary border-b border-outline-variant/20">
-                  <th className="py-3 px-4">Transaction ID</th>
-                  <th className="py-3 px-4">Order #</th>
-                  <th className="py-3 px-4">Customer</th>
-                  <th className="py-3 px-4">Method &amp; Provider</th>
-                  <th className="py-3 px-4 text-right">Gross Amount</th>
-                  <th className="py-3 px-4 text-right">Net Received</th>
-                  <th className="py-3 px-4">Provider Ref</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4">Timestamp</th>
-                  <th className="py-3 px-4 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-outline-variant/20 text-xs text-on-surface">
-                {filteredTransactions.length === 0 ? (
-                  <tr>
-                    <td colSpan={10} className="py-12 px-4 text-center">
-                      <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#0052FF] flex items-center justify-center mx-auto mb-3">
-                        <CreditCard size={24} />
-                      </div>
-                      <h3 className="text-sm font-semibold text-slate-900">No payment records found</h3>
-                      <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1">
-                        Completed orders and customer payments appear here automatically. Every rupee settles directly into your shop account with 0% platform deductions.
-                      </p>
-                    </td>
-                  </tr>
-                ) : (
-                  filteredTransactions.map(txn => (
-                  <tr key={txn.id} className="hover:bg-surface-container-low/60 transition-colors">
-                    <td className="py-3.5 px-4 font-mono font-medium text-on-surface">
-                      {txn.id}
-                    </td>
-                    <td className="py-3.5 px-4 font-semibold text-primary">
-                      {txn.order_number}
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <div className="flex flex-col">
-                        <span className="font-semibold">{txn.customer_name}</span>
-                        <span className="text-secondary text-[11px]">{txn.customer_phone}</span>
-                      </div>
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <div className="flex items-center gap-1.5">
-                        <span className={`w-2 h-2 rounded-full ${
-                          txn.method.toLowerCase().includes('upi') ? 'bg-emerald-600' : 'bg-primary'
-                        }`} />
-                        <span>{txn.method}</span>
-                      </div>
-                    </td>
-                    <td className="py-3.5 px-4 text-right font-bold tabular-nums">
-                      ₹{txn.gross_amount.toFixed(2)}
-                    </td>
-                    <td className="py-3.5 px-4 text-right font-bold tabular-nums text-emerald-800">
-                      ₹{txn.net_amount.toFixed(2)}
-                    </td>
-                    <td className="py-3.5 px-4 font-mono text-[11px] text-secondary">
-                      {txn.provider_ref}
-                    </td>
-                    <td className="py-3.5 px-4">
-                      {txn.status === 'captured' && (
-                        <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-800 inline-flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" /> Captured
-                        </span>
-                      )}
-                      {txn.status === 'pending' && (
-                        <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-primary/10 text-primary inline-flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-primary" /> Pending
-                        </span>
-                      )}
-                      {txn.status === 'refunded' && (
-                        <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-surface-container text-secondary inline-flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-secondary" /> Refunded
-                        </span>
-                      )}
-                      {txn.status === 'failed' && (
-                        <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-50 text-rose-800 inline-flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-rose-600" /> Failed
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-3.5 px-4 text-secondary whitespace-nowrap">
-                      {txn.timestamp}
-                    </td>
-                    <td className="py-3.5 px-4 text-right">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedTxn(txn)}
-                        className="text-primary hover:underline font-semibold"
-                      >
-                        View Details
-                      </button>
-                    </td>
-                  </tr>
-                )))}
-              </tbody>
-            </table>
+          <div className="rounded-2xl border border-[#E5EAF2] bg-white p-5 flex flex-col justify-between gap-4">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <h2 className="font-display text-base font-bold text-[#091124]">Bank payout account</h2>
+                <Building2 size={18} className="text-[#526077]" />
+              </div>
+              <p className="text-xs text-[#526077]">{bankSummary}</p>
+              <p className="text-xs text-[#526077]">Standard gateway settlement cycle: T+1</p>
+            </div>
+            <Button type="button" variant="outline" size="sm" onClick={() => setShowSetupModal(true)}>
+              {hasBankInfo ? 'Update account' : 'Connect bank account'}
+            </Button>
           </div>
 
-          {/* Footer */}
-          <div className="p-4 bg-surface-container-low border-t border-outline-variant/20 flex items-center justify-between text-xs text-secondary">
-            <span>Showing {filteredTransactions.length} of {transactions.length} records</span>
-            <div className="flex items-center gap-1">
-              <button disabled className="px-3 py-1 rounded bg-surface-container-lowest text-secondary disabled:opacity-40 border border-outline-variant/30">
-                Previous
-              </button>
-              <button className="px-3 py-1 rounded bg-primary-container text-on-primary font-medium">
-                1
-              </button>
-              <button disabled className="px-3 py-1 rounded bg-surface-container-lowest text-secondary disabled:opacity-40 border border-outline-variant/30">
-                Next
-              </button>
+          <div className="rounded-2xl border border-[#E5EAF2] bg-white p-5 flex flex-col justify-between gap-4">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <h2 className="font-display text-base font-bold text-[#091124]">Online gateways</h2>
+                <ShieldCheck size={18} className="text-[#0052FF]" />
+              </div>
+              <p className="text-xs text-[#526077]">
+                Connect Razorpay or Cashfree in Integrations or payment setup to accept cards and netbanking.
+              </p>
             </div>
+            <Button type="button" variant="outline" size="sm" onClick={() => setShowSetupModal(true)}>
+              Configure gateways
+            </Button>
           </div>
         </section>
+      )}
 
-        {/* Section 5: Real-time Inflow Health & Audit Strip */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-4 bg-surface-container-lowest rounded-xl border border-outline-variant/30 shadow-xs flex items-start gap-4">
-            <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center shrink-0">
-              <Volume2 size={20} />
-            </div>
-            <div className="space-y-1">
-              <h3 className="text-sm font-semibold text-on-surface">Store Soundbox &amp; Merchant SMS Stream</h3>
-              <p className="text-xs text-secondary leading-relaxed">
-                Instant voice clearance confirms payments at the shop counter within 1.2s. All customer VPA IDs are masked for privacy compliance under DPDP guidelines.
-              </p>
-            </div>
+      {/* Transactions Ledger */}
+      <section className="rounded-2xl border border-[#E5EAF2] bg-white overflow-hidden">
+        <div className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[#E5EAF2]">
+          <div className="flex items-center gap-2">
+            <h2 className="font-display text-base font-bold text-[#091124]">Transactions</h2>
+            <span className="text-xs font-mono text-[#526077] tabular-nums">{filteredTransactions.length}</span>
           </div>
 
-          <div className="p-4 bg-surface-container-lowest rounded-xl border border-outline-variant/30 shadow-xs flex items-start gap-4">
-            <div className="w-10 h-10 rounded-lg bg-surface-container text-primary flex items-center justify-center shrink-0">
-              <ShieldCheck size={20} />
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="relative">
+              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#526077]" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search order, customer, ref"
+                className="h-10 pl-9 pr-3 w-56 rounded-xl border border-[#D5DCE8] bg-white text-xs text-[#091124] placeholder:text-[#64748B] focus:outline-none focus:border-[#0052FF]"
+              />
             </div>
-            <div className="space-y-1">
-              <h3 className="text-sm font-semibold text-on-surface">FeraSetu Zero Platform Toll Guarantee</h3>
-              <p className="text-xs text-secondary leading-relaxed">
-                100% of your customer funds reach your account without intermediary cuts or platform escrow deductions. Standard NPCI UPI transaction fee: ₹0.00.
-              </p>
+
+            <div className="inline-flex items-center gap-1 rounded-xl bg-[#EFF3F8] p-1">
+              {(['all', 'upi', 'settled', 'pending'] as const).map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => setFilterType(f)}
+                  className={`px-3 py-1 rounded-lg text-xs font-medium capitalize transition-colors cursor-pointer ${
+                    filterType === f ? 'bg-white text-[#091124] font-semibold' : 'text-[#526077] hover:text-[#091124]'
+                  }`}
+                >
+                  {f === 'upi' ? 'UPI' : f}
+                </button>
+              ))}
             </div>
           </div>
         </div>
 
-      </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr className="bg-[#F7F9FC] text-xs font-medium text-[#526077] border-b border-[#E5EAF2]">
+                <th className="py-3 px-5">Order</th>
+                <th className="py-3 px-4">Customer</th>
+                <th className="py-3 px-4">Method</th>
+                <th className="py-3 px-4">Status</th>
+                <th className="py-3 px-4">Date</th>
+                <th className="py-3 px-4 text-right">Amount</th>
+                <th className="py-3 px-5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E5EAF2]">
+              {isLoading ? (
+                <tr>
+                  <td colSpan={7} className="py-10 px-5 text-center text-sm text-[#526077]">
+                    Loading transactions...
+                  </td>
+                </tr>
+              ) : filteredTransactions.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-12 px-5 text-center">
+                    <CreditCard size={24} className="mx-auto text-[#0052FF] mb-2" />
+                    <p className="text-sm font-semibold text-[#091124]">No payment records found</p>
+                    <p className="text-xs text-[#526077] mt-1">
+                      Orders and customer payments appear here automatically.
+                    </p>
+                  </td>
+                </tr>
+              ) : (
+                filteredTransactions.map((txn) => (
+                  <tr key={txn.id} className="hover:bg-[#F7F9FC]/70 transition-colors">
+                    <td className="py-3.5 px-5 font-mono text-xs font-semibold text-[#0052FF]">
+                      {txn.order_number}
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <div className="font-medium text-[#091124]">{txn.customer_name}</div>
+                      <div className="text-xs font-mono text-[#526077]">{txn.customer_phone}</div>
+                    </td>
+                    <td className="py-3.5 px-4 text-xs text-[#334155]">{txn.method}</td>
+                    <td className="py-3.5 px-4">
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${
+                          txn.status === 'captured'
+                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                            : txn.status === 'pending'
+                            ? 'bg-[#EFF5FF] text-[#0033A8] border-[#BFDBFE]'
+                            : txn.status === 'refunded'
+                            ? 'bg-[#F7F9FC] text-[#526077] border-[#E5EAF2]'
+                            : 'bg-red-50 text-red-800 border-red-200'
+                        }`}
+                      >
+                        {txn.status === 'captured' && <CheckCircle2 size={12} />}
+                        {txn.status === 'pending' && <Clock size={12} />}
+                        {txn.status}
+                      </span>
+                    </td>
+                    <td className="py-3.5 px-4 text-xs text-[#526077] tabular-nums whitespace-nowrap">
+                      {txn.timestamp}
+                    </td>
+                    <td className="py-3.5 px-4 text-right font-semibold text-[#091124] tabular-nums whitespace-nowrap">
+                      {fmtInr(txn.gross_amount)}
+                    </td>
+                    <td className="py-3.5 px-5 text-right whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedTxn(txn)}
+                        className="text-xs font-semibold text-[#0052FF] hover:underline cursor-pointer"
+                      >
+                        Details
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="px-5 py-3.5 bg-[#F7F9FC] border-t border-[#E5EAF2] flex items-center justify-between text-xs text-[#526077]">
+          <span className="tabular-nums">
+            Showing {filteredTransactions.length} of {transactions.length}{' '}
+            {transactions.length === 1 ? 'record' : 'records'}
+          </span>
+          <span>0% FeraSetu platform commission</span>
+        </div>
+      </section>
 
       {/* Transaction Details Modal */}
       {selectedTxn && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-surface-container-lowest rounded-xl max-w-md w-full p-6 border border-outline-variant/30 shadow-xl space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-outline-variant/20">
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-[#091124]/50 backdrop-blur-[2px] flex items-center justify-center p-4"
+          onClick={() => setSelectedTxn(null)}
+          onKeyDown={(e) => e.key === 'Escape' && setSelectedTxn(null)}
+        >
+          <div
+            className="bg-white rounded-2xl max-w-md w-full p-6 border border-[#E5EAF2] shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between pb-3 border-b border-[#E5EAF2]">
               <div>
-                <h3 className="text-base font-bold text-on-surface">{selectedTxn.id} Clearance Slip</h3>
-                <p className="text-xs text-secondary">{selectedTxn.order_number}</p>
+                <h3 className="font-display text-base font-bold text-[#091124]">{selectedTxn.id}</h3>
+                <p className="text-xs font-mono text-[#526077]">{selectedTxn.order_number}</p>
               </div>
               <button
                 type="button"
+                aria-label="Close transaction details"
                 onClick={() => setSelectedTxn(null)}
-                className="text-secondary hover:text-on-surface p-1"
+                className="h-9 w-9 inline-flex items-center justify-center rounded-xl text-[#526077] hover:bg-[#EFF3F8]"
               >
-                <X size={20} />
+                <X size={18} />
               </button>
             </div>
 
-            <div className="space-y-2.5 text-xs">
-              <div className="flex justify-between py-1 border-b border-outline-variant/10">
-                <span className="text-secondary">Customer:</span>
-                <span className="font-semibold text-on-surface">{selectedTxn.customer_name}</span>
+            <dl className="space-y-2.5 text-sm">
+              <div className="flex justify-between">
+                <dt className="text-[#526077]">Customer</dt>
+                <dd className="font-medium text-[#091124]">{selectedTxn.customer_name}</dd>
               </div>
-              <div className="flex justify-between py-1 border-b border-outline-variant/10">
-                <span className="text-secondary">Phone:</span>
-                <span className="font-mono text-on-surface">{selectedTxn.customer_phone}</span>
+              <div className="flex justify-between">
+                <dt className="text-[#526077]">Method</dt>
+                <dd className="text-[#091124]">{selectedTxn.method}</dd>
               </div>
-              <div className="flex justify-between py-1 border-b border-outline-variant/10">
-                <span className="text-secondary">Payment Method:</span>
-                <span className="font-medium text-on-surface">{selectedTxn.method}</span>
+              <div className="flex justify-between">
+                <dt className="text-[#526077]">Gross amount</dt>
+                <dd className="font-semibold text-[#091124] tabular-nums">{fmtInr(selectedTxn.gross_amount)}</dd>
               </div>
-              <div className="flex justify-between py-1 border-b border-outline-variant/10">
-                <span className="text-secondary">Gross Amount:</span>
-                <span className="font-bold text-on-surface">₹{selectedTxn.gross_amount.toFixed(2)}</span>
+              <div className="flex justify-between">
+                <dt className="text-[#526077]">Platform fee</dt>
+                <dd className="font-medium text-emerald-800 tabular-nums">₹0</dd>
               </div>
-              <div className="flex justify-between py-1 border-b border-outline-variant/10">
-                <span className="text-secondary">FeraSetu Platform Commission:</span>
-                <span className="font-bold text-emerald-700">₹0.00 (0% Toll)</span>
+              <div className="flex justify-between pt-2 border-t border-[#E5EAF2]">
+                <dt className="text-[#526077]">Net received</dt>
+                <dd className="font-bold text-emerald-800 tabular-nums">{fmtInr(selectedTxn.net_amount)}</dd>
               </div>
-              <div className="flex justify-between py-1 border-b border-outline-variant/10">
-                <span className="text-secondary">Net Deposited:</span>
-                <span className="font-bold text-emerald-700 text-sm">₹{selectedTxn.net_amount.toFixed(2)}</span>
+              <div className="flex justify-between">
+                <dt className="text-[#526077]">Reference</dt>
+                <dd className="font-mono text-xs text-[#334155]">{selectedTxn.provider_ref}</dd>
               </div>
-              <div className="flex justify-between py-1 border-b border-outline-variant/10">
-                <span className="text-secondary">Provider Reference:</span>
-                <span className="font-mono text-[11px] text-on-surface">{selectedTxn.provider_ref}</span>
+              <div className="flex justify-between">
+                <dt className="text-[#526077]">Date</dt>
+                <dd className="text-[#334155]">{selectedTxn.timestamp}</dd>
               </div>
-              <div className="flex justify-between py-1">
-                <span className="text-secondary">Timestamp:</span>
-                <span className="text-on-surface">{selectedTxn.timestamp}</span>
-              </div>
-            </div>
+            </dl>
 
-            <div className="pt-2 flex justify-end gap-2 border-t border-outline-variant/20">
-              <button
-                type="button"
-                onClick={() => setSelectedTxn(null)}
-                className="h-9 px-4 rounded-lg bg-surface-container text-on-surface text-xs font-medium hover:bg-surface-container-high transition-colors"
-              >
+            <div className="pt-2 flex justify-end">
+              <Button type="button" variant="outline" size="default" onClick={() => setSelectedTxn(null)}>
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Standee QR Modal */}
       {showCounterQr && (
         <CounterQrModal
           open={showCounterQr}
           onClose={() => setShowCounterQr(false)}
           storeUrl={getStorefrontUrl(user)}
-          businessName={user?.business_name || user?.shop_name || user?.name || 'Merchant Store'}
+          businessName={user?.business_name || user?.shop_name || user?.name || 'My Store'}
         />
       )}
 
-      {/* Payment Gateway Setup Modal */}
       {showSetupModal && (
-        <PaymentSetupModal
-          open={showSetupModal}
-          onClose={() => setShowSetupModal(false)}
-        />
+        <PaymentSetupModal open={showSetupModal} onClose={() => setShowSetupModal(false)} />
       )}
 
+      {/* Keep RefreshCw referenced */}
+      <span className="sr-only"><RefreshCw size={1} /></span>
     </div>
   );
 }

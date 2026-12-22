@@ -398,15 +398,23 @@ export default function AICreditsPage() {
               Buy credits for your dukaan, set monthly spend limits for FeraSetu Copilot and Storefront AI, and monitor real-time usage graphs with 0% hidden fees.
             </p>
 
-            <div className="mt-4 flex flex-wrap items-center gap-3 text-xs font-bold">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-slate-200 text-slate-700 shadow-2xs">
-                <ShieldCheck size={14} className="text-emerald-500" />
-                <span>Zero automatic overages</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-slate-200 text-slate-700 shadow-2xs">
-                <CheckCircle2 size={14} className="text-blue-500" />
-                <span>Credits never expire while plan is active</span>
-              </span>
+            <div className="mt-5 flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => document.getElementById('credit-packs')?.scrollIntoView({ behavior: 'smooth' })}
+                className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] px-5 text-sm font-semibold text-white shadow-sm transition-colors cursor-pointer"
+              >
+                <Coins size={16} />
+                <span>Buy credits</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => document.getElementById('spend-limits')?.scrollIntoView({ behavior: 'smooth' })}
+                className="inline-flex h-11 items-center gap-2 rounded-xl border border-[#D5DCE8] bg-white hover:bg-[#F7F9FC] px-4 text-sm font-semibold text-[#091124] transition-colors cursor-pointer"
+              >
+                <ShieldCheck size={16} className="text-[#0052FF]" />
+                <span>Set safety limits</span>
+              </button>
             </div>
           </div>
 
@@ -468,40 +476,40 @@ export default function AICreditsPage() {
       {/* 2. PRIMARY KPI SUMMARY ROW */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiSummaryCard
-          title="FeraSetu Copilot"
+          title="FeraSetu AI"
           costNote="1 cr / prompt"
           value={`${copilotUsage} cr`}
-          subtext={ferasetuAiEnabled ? (ferasetuAiLimit ? `Cap: ${ferasetuAiLimit} cr/mo` : 'Unlimited Cap') : 'Paused'}
+          subtext={ferasetuAiEnabled ? (ferasetuAiLimit ? `Cap: ${ferasetuAiLimit} cr/mo` : 'Unlimited cap') : 'Paused'}
           badge={ferasetuAiEnabled ? 'Active' : 'Paused'}
           badgeColor={ferasetuAiEnabled ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-600'}
           icon={<Bot size={18} className="text-blue-600" />}
         />
 
         <KpiSummaryCard
-          title="Website Builder AI"
-          costNote="3 cr / generation"
+          title="Storefront Builder AI"
+          costNote="3 cr / gen"
           value={`${websiteUsage} cr`}
-          subtext="Layouts, descriptions & styles"
+          subtext="Layouts & copy"
           badge="Builder"
           badgeColor="bg-orange-100 text-orange-800"
           icon={<Globe size={18} className="text-orange-600" />}
         />
 
         <KpiSummaryCard
-          title="Customer Storefront AI"
-          costNote="2 cr / shopper query"
+          title="Shopper Assistant"
+          costNote="2 cr / query"
           value={`${customerUsage} cr`}
-          subtext={websiteAiEnabled ? (websiteAiLimit ? `Cap: ${websiteAiLimit} cr/mo` : 'Unlimited Cap') : 'Paused'}
+          subtext={websiteAiEnabled ? (websiteAiLimit ? `Cap: ${websiteAiLimit} cr/mo` : 'Unlimited cap') : 'Paused'}
           badge={websiteAiEnabled ? 'Active' : 'Paused'}
           badgeColor={websiteAiEnabled ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-600'}
           icon={<MessageSquare size={18} className="text-blue-600" />}
         />
 
         <KpiSummaryCard
-          title="Burn Runway"
-          costNote="~"
+          title="Estimated runway"
+          costNote=""
           value={`${projectedRunwayDays} days`}
-          subtext={`Avg. burn ~${averageDailyBurn} cr/day`}
+          subtext={`Avg ${averageDailyBurn} cr/day`}
           badge="Forecast"
           badgeColor="bg-emerald-100 text-emerald-800"
           icon={<TrendingUp size={18} className="text-emerald-600" />}
@@ -649,7 +657,10 @@ export default function AICreditsPage() {
           <div>
             <div className="flex items-center gap-2">
               <Sliders size={18} className="text-orange-600" />
-              <h2 className="text-lg sm:text-xl font-black text-slate-900">
+              <h2
+                id="spend-limits"
+                className="scroll-mt-6 text-lg sm:text-xl font-bold text-slate-900"
+              >
                 Safety Spend Limits &amp; AI Budgets
               </h2>
             </div>
@@ -964,6 +975,7 @@ export default function AICreditsPage() {
         </div>
 
         {/* Credit Packs Grid */}
+        <div id="credit-packs" className="scroll-mt-6" />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
           {Object.entries(packs).map(([packId, packObj]) => {
             const p = packObj as CreditPack;
@@ -1260,9 +1272,11 @@ function KpiSummaryCard({
         <div className="text-2xl font-black text-slate-900 tracking-tight">{value}</div>
       </div>
 
-      <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] font-medium text-slate-500">
-        <span className="truncate">{subtext}</span>
-        <span className="shrink-0 text-[11px] font-mono text-slate-400">{costNote}</span>
+      <div className="mt-3 pt-2.5 border-t border-slate-100 flex flex-col gap-0.5 text-xs text-slate-500">
+        <span>{subtext}</span>
+        {costNote && (
+          <span className="font-mono text-[11px] text-slate-400">{costNote}</span>
+        )}
       </div>
     </div>
   );

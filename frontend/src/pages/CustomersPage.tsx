@@ -294,22 +294,11 @@ export default function CustomersPage() {
         <div className="flex items-center gap-2.5">
           <button
             type="button"
-            onClick={() => refetch()}
-            disabled={isRefetching}
-            className="btn-tactile-ghost flex items-center gap-1.5 h-11 px-3.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-700 hover:text-slate-900 hover:bg-slate-50 cursor-pointer"
-            title="Refresh customer data"
-          >
-            <RefreshCw size={14} className={isRefetching ? 'animate-spin text-[#0052FF]' : ''} />
-            <span className="hidden sm:inline">Refresh</span>
-          </button>
-
-          <button
-            type="button"
             onClick={() => setIsAddModalOpen(true)}
             className="btn-tactile-primary flex items-center gap-2 h-11 px-4 text-sm font-semibold rounded-xl bg-[#0052FF] text-white hover:bg-[#0047E0] cursor-pointer"
           >
             <UserPlus size={16} />
-            <span>Add Customer</span>
+            <span>Add customer</span>
           </button>
         </div>
       </div>
@@ -471,47 +460,30 @@ export default function CustomersPage() {
         )}
       </div>
 
-      {/* Customer Segment Educational Guide */}
+      {/* Compact Customer Segments Helper */}
       {showSegmentGuide && (
-        <div className="bg-[#EFF5FF] rounded-2xl border border-blue-100/80 p-4 sm:p-5 text-xs text-slate-700 space-y-3 relative shadow-2xs">
-          <button
-            type="button"
-            onClick={() => setShowSegmentGuide(false)}
-            className="absolute top-3 right-3 p-1 rounded-lg text-slate-400 hover:text-slate-700"
-            title="Dismiss guide"
-          >
-            <X size={15} />
-          </button>
-          
-          <div className="flex items-start gap-3 pr-6">
-            <div className="p-2 rounded-xl bg-blue-600 text-white shrink-0 mt-0.5">
-              <Sparkles size={16} />
-            </div>
-            <div className="space-y-1">
-              <h3 className="font-bold text-[#152238] text-sm">
-                Understand Customer Segments
-              </h3>
-              <p className="text-slate-600 leading-relaxed">
-                Think of a segment as a saved customer search that keeps itself up to date. You choose the rules, and FeraSetu automatically groups matching customers. When a shopper buys, they automatically leave or join groups based on their live orders.
-              </p>
-              <p className="text-[11px] text-slate-500 italic">
-                * Note: A segment is an audience list, not an automatic action. Saving a segment will never send an email or charge anyone.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-blue-100/60">
-            <span className="text-[11px] font-bold text-slate-600">Recommended starter:</span>
+        <div className="bg-[#EFF5FF] rounded-xl border border-[#BFDBFE] px-4 py-3 text-xs text-[#091124] flex flex-wrap items-center justify-between gap-3">
+          <p className="text-[#334155]">
+            <strong className="text-[#091124]">Customer segments</strong> group shoppers automatically by order history.
+          </p>
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => {
                 setSegmentInitialTemplate('subscribers-no-orders');
                 setIsSegmentModalOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-blue-200 text-[#0052FF] font-bold text-xs hover:bg-blue-50 transition-all shadow-2xs"
+              className="px-3 py-1.5 rounded-lg bg-white border border-[#BFDBFE] text-[#0052FF] font-semibold hover:bg-[#EFF5FF] cursor-pointer"
             >
-              <span>Build "Email subscribers who haven't purchased yet"</span>
-              <ChevronRight size={13} />
+              Create starter segment
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowSegmentGuide(false)}
+              className="p-1 rounded-lg text-[#526077] hover:text-[#091124] cursor-pointer"
+              aria-label="Dismiss segments tip"
+            >
+              <X size={15} />
             </button>
           </div>
         </div>

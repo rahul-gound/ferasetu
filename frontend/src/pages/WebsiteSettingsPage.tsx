@@ -680,13 +680,10 @@ export default function WebsiteSettingsPage() {
                   {displayTitle}
                 </h4>
 
-                {/* Star rating and snippet */}
-                <div className="flex items-center gap-1.5 text-xs text-slate-700">
-                  <span className="text-amber-500 font-bold">★★★★★</span>
-                  <span className="font-bold text-slate-800">4.9</span>
-                  <span className="text-slate-400">•</span>
-                  <span className="text-emerald-700 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded text-[11px]">
-                    In Stock • 0% Markup
+                {/* Search Engine Snippet Preview */}
+                <div className="flex items-center gap-1.5 text-xs text-slate-600">
+                  <span className="text-emerald-700 font-medium bg-emerald-50 px-1.5 py-0.5 rounded text-xs">
+                    0% marketplace markup
                   </span>
                 </div>
 
@@ -696,15 +693,15 @@ export default function WebsiteSettingsPage() {
                 </p>
 
                 {/* Search Engine Badges Status */}
-                <div className="pt-3 mt-3 border-t border-slate-100 flex flex-wrap gap-2 text-[11px] font-bold text-slate-500">
-                  <span className={`px-2 py-0.5 rounded-md ${settings.show_on_google ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-400'}`}>
-                    {settings.show_on_google ? '✓ Google Indexed' : '✕ Google Hidden'}
+                <div className="pt-3 mt-3 border-t border-slate-100 flex flex-wrap gap-2 text-xs font-medium text-slate-600">
+                  <span className={`px-2 py-0.5 rounded-md ${settings.show_on_google ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-500'}`}>
+                    {settings.show_on_google ? 'Google indexing enabled' : 'Google hidden'}
                   </span>
-                  <span className={`px-2 py-0.5 rounded-md ${settings.show_on_bing ? 'bg-teal-50 text-teal-700' : 'bg-slate-100 text-slate-400'}`}>
-                    {settings.show_on_bing ? '✓ Bing & Yahoo Enabled' : '✕ Bing Hidden'}
+                  <span className={`px-2 py-0.5 rounded-md ${settings.show_on_bing ? 'bg-teal-50 text-teal-700' : 'bg-slate-100 text-slate-500'}`}>
+                    {settings.show_on_bing ? 'Bing indexing enabled' : 'Bing hidden'}
                   </span>
-                  <span className={`px-2 py-0.5 rounded-md ${settings.show_on_local_maps ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-400'}`}>
-                    {settings.show_on_local_maps ? '✓ Maps Discovery' : '✕ Maps Hidden'}
+                  <span className={`px-2 py-0.5 rounded-md ${settings.show_on_local_maps ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-500'}`}>
+                    {settings.show_on_local_maps ? 'Maps discovery on' : 'Maps hidden'}
                   </span>
                 </div>
               </div>
@@ -762,7 +759,7 @@ export default function WebsiteSettingsPage() {
             <div className="bg-blue-50/70 border border-blue-100 rounded-xl p-3.5 flex items-start gap-2.5">
               <Info size={16} className="text-blue-600 shrink-0 mt-0.5" />
               <div className="text-xs text-blue-900 leading-relaxed">
-                <strong>Kirana Growth Tip:</strong> Including your town or neighborhood in your Store Title (e.g. <em>"Jodhpur Sweets"</em>) boosts Google Maps search discovery by over 3x!
+                <strong>Local search tip:</strong> Including your town or neighborhood in your store title (for example, <em>"Jodhpur Sweets"</em>) helps local shoppers recognize your shop in search results.
               </div>
             </div>
           </div>

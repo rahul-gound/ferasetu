@@ -143,7 +143,7 @@ export default function DiscountsPage() {
 
   const handleCopyLink = (code: string) => {
     const storeUrl = user?.subdomain
-      ? `https://${user.subdomain}.ferasetu.com/discount/${code}`
+      ? `https://${user.subdomain}.ferasetu.store/discount/${code}`
       : `${window.location.origin}/discount/${code}`;
     navigator.clipboard.writeText(storeUrl);
     setCopiedCode(code);
@@ -455,71 +455,65 @@ export default function DiscountsPage() {
           </div>
         )}
 
-        {/* Lower Intelligence Cards: Top Performer & Upcoming Expirations */}
+        {/* Lower Intelligence Cards: Shown only when promotion data or expirations exist */}
+        {(analytics.topDiscount || (analytics.upcomingExpirations && analytics.upcomingExpirations.length > 0)) && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
           {/* Top Performer */}
+          {analytics.topDiscount && (
           <div className="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg">
                   <TrendingUp size={16} />
                 </span>
-                <h3 className="text-sm font-bold text-slate-900">Most Popular Promotion</h3>
+                <h3 className="text-sm font-bold text-slate-900">Top promotion</h3>
               </div>
-              <span className="text-[11px] font-semibold text-slate-500 uppercase">
-                {analytics.topDiscount ? 'Database Verified' : 'No promotion data yet'}
+              <span className="text-xs font-medium text-slate-500">
+                By redemptions
               </span>
             </div>
 
-            {analytics.topDiscount ? (
-              <div className="p-4 bg-slate-50 rounded-xl border border-slate-100 space-y-2">
-                <div className="flex justify-between items-center">
-                  <span className="font-bold text-slate-900 text-sm">{analytics.topDiscount.title}</span>
-                  <span className="text-xs font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">
-                    {analytics.topDiscount.redemptions_count} redemptions
-                  </span>
-                </div>
-                <div className="text-xs text-slate-600">
-                  Total customer savings: <span className="font-bold text-slate-900">{analytics.topDiscount.totalSavedFormatted}</span>
-                </div>
+            <div className="p-4 bg-slate-50 rounded-xl border border-slate-100 space-y-2">
+              <div className="flex justify-between items-center">
+                <span className="font-bold text-slate-900 text-sm">{analytics.topDiscount.title}</span>
+                <span className="text-xs font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">
+                  {analytics.topDiscount.redemptions_count} redemptions
+                </span>
               </div>
-            ) : (
-              <p className="text-xs text-slate-500 py-3">
-                No promotion redemptions recorded yet. Share your discount code with customers to start tracking performance!
-              </p>
-            )}
+              <div className="text-xs text-slate-600">
+                Total customer savings: <span className="font-bold text-slate-900 tabular-nums">{analytics.topDiscount.totalSavedFormatted}</span>
+              </div>
+            </div>
           </div>
+          )}
 
           {/* Upcoming Expirations */}
+          {analytics.upcomingExpirations && analytics.upcomingExpirations.length > 0 && (
           <div className="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="p-1.5 bg-amber-50 text-amber-600 rounded-lg">
                   <Clock size={16} />
                 </span>
-                <h3 className="text-sm font-bold text-slate-900">Upcoming Expirations</h3>
+                <h3 className="text-sm font-bold text-slate-900">Upcoming expirations</h3>
               </div>
-              <span className="text-[11px] font-semibold text-slate-500 uppercase">Calendar View</span>
+              <span className="text-xs font-medium text-slate-500">Next 14 days</span>
             </div>
 
-            {analytics.upcomingExpirations && analytics.upcomingExpirations.length > 0 ? (
-              <div className="space-y-2">
-                {analytics.upcomingExpirations.map((exp: any) => (
-                  <div key={exp.id} className="flex justify-between items-center p-2.5 bg-slate-50 rounded-lg text-xs">
-                    <span className="font-medium text-slate-900">{exp.title}</span>
-                    <span className="text-amber-800 font-semibold">
-                      Ends {new Date(exp.expires_at).toLocaleDateString()}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-xs text-slate-500 py-3">
-                No upcoming discount expirations in the next 14 days.
-              </p>
-            )}
+            <div className="space-y-2">
+              {analytics.upcomingExpirations.map((exp: any) => (
+                <div key={exp.id} className="flex justify-between items-center p-2.5 bg-slate-50 rounded-lg text-xs">
+                  <span className="font-medium text-slate-900">{exp.title}</span>
+                  <span className="text-amber-800 font-semibold tabular-nums">
+                    Ends {new Date(exp.expires_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
+          )}
         </div>
+        )}
       </div>
 
       {/* Creation Wizard Modal */}

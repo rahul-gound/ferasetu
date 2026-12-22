@@ -142,9 +142,16 @@ export default function StaffPage() {
     return list;
   }, [locationsData]);
 
-  // Authenticated Owner info
+  // Authenticated Owner info — mask synthetic internal placeholder emails
+  const formatStaffContact = (raw?: string, fallbackPhone?: string) => {
+    const str = String(raw || '').trim();
+    if (!str || /^user_[^@]*@user\.ferasetu\.(com|store)$/i.test(str)) {
+      return fallbackPhone || 'Primary account';
+    }
+    return str.replace(/@user\.ferasetu\.com$/i, '@user.ferasetu.store');
+  };
   const ownerName = user?.name || user?.business_name || 'Store Owner';
-  const ownerContact = user?.email || user?.phone || 'owner@ferasetu.store';
+  const ownerContact = formatStaffContact(user?.email, user?.phone);
   const ownerInitials = (ownerName.split(' ').map((n: string) => n[0]).join('') || 'SO').toUpperCase().slice(0, 2);
 
   // Combined staff items list
@@ -393,7 +400,7 @@ export default function StaffPage() {
               className="h-10 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium flex items-center gap-2 transition-all shadow-xs cursor-pointer"
             >
               <Download size={15} className="text-slate-500" />
-              <span>Export Ledger</span>
+              <span>Export CSV</span>
             </button>
             <button
               type="button"
@@ -401,7 +408,7 @@ export default function StaffPage() {
               className="h-10 px-5 rounded-xl bg-[#0052FF] hover:bg-[#0040CC] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all shadow-sm cursor-pointer"
             >
               <UserPlus size={16} />
-              <span>+ Invite Team Member</span>
+              <span>Invite team member</span>
             </button>
           </div>
         </div>
@@ -418,7 +425,9 @@ export default function StaffPage() {
             </div>
             <div className="mt-3 flex items-baseline gap-2">
               <span className="text-3xl font-extrabold text-slate-900 tabular-nums">{totalCount}</span>
-              <span className="text-xs text-slate-500">Members</span>
+              <span className="text-xs text-slate-500">
+                {totalCount === 1 ? 'member' : 'members'}
+              </span>
             </div>
             <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
               <span>1 Primary Owner</span>
@@ -431,8 +440,8 @@ export default function StaffPage() {
             <div className="flex items-center justify-between text-slate-500">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Active Shifts</span>
               <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
-                Live Ready
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                Active
               </span>
             </div>
             <div className="mt-3 flex items-baseline gap-2">
@@ -459,7 +468,7 @@ export default function StaffPage() {
             </div>
             <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
               <span>WhatsApp / Email Links</span>
-              <span className="text-amber-700 font-medium">{pendingCount > 0 ? 'Ready to Resend' : 'All Joined'}</span>
+              <span className="text-slate-600 font-medium">{pendingCount > 0 ? 'Ready to resend' : 'No pending invites'}</span>
             </div>
           </div>
 

@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { AlertTriangle, ArrowLeft, Ban, X, Loader2 } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Ban, Loader2, X } from 'lucide-react';
+import { Button } from '../ui/button';
+import { formatInr, formatShortOrderId } from './orderTypes';
 
 export interface CancelOrderTarget {
   id: string;
@@ -29,7 +31,6 @@ export default function CancelConfirmationModal({
   const [reason, setReason] = useState('');
   const backButtonRef = useRef<HTMLButtonElement>(null);
 
-  // Focus the safe "Back" button upon opening to prevent accidental Enter confirmation
   useEffect(() => {
     if (isOpen) {
       setReason('');
@@ -40,7 +41,6 @@ export default function CancelConfirmationModal({
     }
   }, [isOpen]);
 
-  // Handle Escape key
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -54,8 +54,7 @@ export default function CancelConfirmationModal({
 
   if (!isOpen || !order) return null;
 
-  const orderShortId = order.id ? `#${order.id.slice(-8).toUpperCase()}` : '';
-  const totalDisplay = order.total !== undefined ? `₹${order.total.toLocaleString('en-IN')}` : null;
+  const orderShortId = formatShortOrderId(order.id);
   const itemCount = order.items_count || order.items?.length || 0;
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -70,29 +69,28 @@ export default function CancelConfirmationModal({
       aria-modal="true"
       aria-labelledby="cancel-order-modal-title"
       aria-describedby="cancel-order-modal-description"
-      className="fixed inset-0 z-[500] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-150"
+      className="fixed inset-0 z-[500] flex items-center justify-center p-4 bg-[#091124]/50 backdrop-blur-[2px]"
       onClick={(e) => {
         if (e.target === e.currentTarget && !isSubmitting) {
           onClose();
         }
       }}
     >
-      <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-in zoom-in-95 duration-150 flex flex-col">
-        {/* Header Bar */}
-        <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-slate-100">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0">
-              <AlertTriangle size={20} strokeWidth={1.75} />
+      <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-[#E5EAF2] overflow-hidden flex flex-col">
+        <div className="flex items-start justify-between px-6 py-5 border-b border-[#E5EAF2]">
+          <div className="flex items-start gap-3">
+            <div className="w-9 h-9 rounded-xl bg-red-50 text-red-700 flex items-center justify-center shrink-0">
+              <AlertTriangle size={18} strokeWidth={1.75} />
             </div>
             <div>
               <h2
                 id="cancel-order-modal-title"
-                className="text-base font-bold text-slate-900 leading-tight"
+                className="font-display text-lg font-semibold text-[#091124] leading-tight"
               >
-                Cancel Order
+                Cancel order
               </h2>
-              <p className="text-xs font-mono text-slate-500 mt-0.5">
-                {orderShortId} {order.customer_name ? `• ${order.customer_name}` : ''}
+              <p className="text-xs font-mono text-[#526077] mt-0.5 tabular-nums">
+                {orderShortId} {order.customer_name ? `· ${order.customer_name}` : ''}
               </p>
             </div>
           </div>
@@ -100,70 +98,60 @@ export default function CancelConfirmationModal({
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors disabled:opacity-50 cursor-pointer"
+            className="w-9 h-9 rounded-xl text-[#526077] hover:text-[#091124] hover:bg-[#EFF3F8] flex items-center justify-center transition-colors disabled:opacity-50 cursor-pointer"
             aria-label="Close"
           >
             <X size={18} strokeWidth={1.75} />
           </button>
         </div>
 
-        {/* Content Body */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          {/* Prominent Irreversible Warning Banner */}
-          <div className="p-4 rounded-xl bg-red-50 border border-red-200/80">
-            <div className="flex items-start gap-2.5">
-              <Ban size={18} strokeWidth={1.75} className="text-red-600 mt-0.5 shrink-0" />
-              <div className="space-y-1">
-                <p
-                  id="cancel-order-modal-description"
-                  className="text-sm font-extrabold text-red-900"
-                >
-                  Once this order is cancelled, this action is irreversible.
-                </p>
-                <p className="text-xs text-red-700 leading-relaxed">
-                  This order cannot be reopened once cancelled. The customer will be informed and the items will not be delivered.
-                </p>
-              </div>
+          <div className="p-4 rounded-xl bg-red-50 border border-red-200/80 flex items-start gap-2.5">
+            <Ban size={17} strokeWidth={1.75} className="text-red-700 mt-0.5 shrink-0" />
+            <div className="space-y-1">
+              <p
+                id="cancel-order-modal-description"
+                className="text-sm font-semibold text-red-900"
+              >
+                Cancelling an order cannot be undone
+              </p>
+              <p className="text-xs text-red-800 leading-relaxed">
+                This order will stay locked as cancelled, its invoice will be voided, and items will not be dispatched.
+              </p>
             </div>
           </div>
 
-          {/* Order Summary Metadata */}
-          <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80 grid grid-cols-2 gap-3 text-xs">
+          <div className="p-4 bg-[#F7F9FC] rounded-xl grid grid-cols-2 gap-4 text-xs">
             <div>
-              <span className="text-slate-400 font-semibold uppercase text-[10px] tracking-wider block">
-                Customer
-              </span>
-              <span className="font-bold text-slate-800 truncate block mt-0.5">
+              <span className="text-[#526077] block">Customer</span>
+              <span className="font-semibold text-[#091124] truncate block mt-1">
                 {order.customer_name || 'Guest'}
               </span>
               {order.customer_phone && (
-                <span className="text-slate-500 font-mono text-[11px] block mt-0.5">
+                <span className="text-[#526077] font-mono block mt-0.5">
                   {order.customer_phone}
                 </span>
               )}
             </div>
             <div className="text-right">
-              <span className="text-slate-400 font-semibold uppercase text-[10px] tracking-wider block">
-                Order Value
-              </span>
-              {totalDisplay && (
-                <span className="font-extrabold text-slate-900 text-sm block mt-0.5">
-                  {totalDisplay}
+              <span className="text-[#526077] block">Order value</span>
+              {order.total !== undefined && (
+                <span className="font-semibold text-[#091124] text-sm tabular-nums block mt-1">
+                  {formatInr(order.total)}
                 </span>
               )}
-              <span className="text-slate-500 text-[11px] block mt-0.5">
+              <span className="text-[#526077] tabular-nums block mt-0.5">
                 {itemCount} {itemCount === 1 ? 'item' : 'items'}
               </span>
             </div>
           </div>
 
-          {/* Optional Cancellation Reason */}
           <div>
             <label
               htmlFor="cancellation-reason"
-              className="block text-xs font-bold text-slate-700 mb-1.5"
+              className="block text-xs font-medium text-[#334155] mb-1.5"
             >
-              Reason for cancellation <span className="text-slate-400 font-normal">(optional)</span>
+              Reason for cancellation <span className="text-[#526077]">(optional)</span>
             </label>
             <input
               id="cancellation-reason"
@@ -171,43 +159,44 @@ export default function CancelConfirmationModal({
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               disabled={isSubmitting}
-              placeholder="e.g., Customer requested cancellation, out of stock"
-              className="w-full px-3.5 py-2.5 text-xs text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors disabled:bg-slate-100 disabled:opacity-60"
+              placeholder="Customer requested, out of stock, or unreachable"
+              className="w-full h-11 px-3.5 text-sm text-[#091124] bg-white border border-[#D5DCE8] rounded-xl placeholder:text-[#526077] focus:outline-none focus:ring-2 focus:ring-red-500/25 focus:border-red-500 transition-colors disabled:bg-[#F7F9FC] disabled:opacity-60"
             />
           </div>
 
-          {/* Action Buttons: "Back" & "Proceed" */}
-          <div className="pt-2 flex flex-col-reverse sm:flex-row items-center gap-2.5 sm:gap-3">
-            {/* Back Option */}
-            <button
+          <div className="pt-2 flex flex-col-reverse sm:flex-row items-center gap-2.5">
+            <Button
               ref={backButtonRef}
               type="button"
+              variant="outline"
+              size="lg"
               onClick={onClose}
               disabled={isSubmitting}
-              className="w-full sm:flex-1 min-h-[48px] px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs sm:text-sm font-bold rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              className="w-full sm:flex-1"
             >
-              <ArrowLeft size={18} strokeWidth={1.75} />
-              <span>Back</span>
-            </button>
+              <ArrowLeft size={17} strokeWidth={1.75} />
+              <span>Keep order</span>
+            </Button>
 
-            {/* Proceed Option */}
-            <button
+            <Button
               type="submit"
+              variant="destructive"
+              size="lg"
               disabled={isSubmitting}
-              className="w-full sm:flex-1 min-h-[48px] px-4 py-2.5 bg-red-600 hover:bg-red-700 active:scale-[0.98] text-white text-xs sm:text-sm font-extrabold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full sm:flex-1"
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 size={18} strokeWidth={1.75} className="animate-spin" />
+                  <Loader2 size={17} strokeWidth={1.75} className="animate-spin" />
                   <span>Cancelling...</span>
                 </>
               ) : (
                 <>
-                  <Ban size={18} strokeWidth={1.75} />
-                  <span>Proceed</span>
+                  <Ban size={17} strokeWidth={1.75} />
+                  <span>Cancel order</span>
                 </>
               )}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

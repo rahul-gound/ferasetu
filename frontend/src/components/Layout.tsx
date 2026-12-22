@@ -80,10 +80,11 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
   const profileRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
-  const isFullBleedStudio =
+  const isOnAiStudio =
     location.pathname === '/ferasetu-ai' ||
     location.pathname === '/fera-ai' ||
     location.pathname === '/ai-assistant';
+  const isFullBleedStudio = isOnAiStudio;
 
   useEffect(() => {
     let active = true;
@@ -198,7 +199,6 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
         { path: '/domains', label: 'Domains', icon: <ShieldCheck size={18} strokeWidth={1.75} /> },
         { path: '/dashboard/discounts', label: 'Discounts', icon: <Tag size={18} strokeWidth={1.75} /> },
         { path: '/gift-cards', label: 'Gift Cards', icon: <Gift size={18} strokeWidth={1.75} /> },
-        { path: '/transfers', label: 'Transfers', icon: <ArrowRightLeft size={18} strokeWidth={1.75} /> },
       ],
     },
     {
@@ -206,13 +206,14 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
       items: [
         { path: '/analytics', label: 'Analytics', icon: <BarChart3 size={18} strokeWidth={1.75} /> },
         { path: '/whatsapp-assistant', label: 'WhatsApp', icon: <MessageSquareText size={18} strokeWidth={1.75} /> },
-        { path: '/marketing-and-seo', label: 'Marketing', icon: <TrendingUp size={18} strokeWidth={1.75} /> },
+        { path: '/marketing-and-seo', label: 'SEO Workspace', icon: <TrendingUp size={18} strokeWidth={1.75} /> },
         { path: '/ai-credits', label: 'AI Credits', icon: <Coins size={18} strokeWidth={1.75} /> },
       ],
     },
     {
       title: 'Operations',
       items: [
+        { path: '/transfers', label: 'Transfers', icon: <ArrowRightLeft size={18} strokeWidth={1.75} /> },
         { path: '/payments', label: 'Payments', icon: <CreditCard size={18} strokeWidth={1.75} /> },
         { path: '/integrations', label: 'Integrations', icon: <Zap size={18} strokeWidth={1.75} /> },
         { path: '/staff', label: 'Staff', icon: <Users size={18} strokeWidth={1.75} /> },
@@ -311,13 +312,13 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
         </div>
 
         {/* Nav Scroll Region */}
-        <nav aria-label="Merchant workspace" className="flex-1 min-h-0 overflow-y-auto px-3 py-4 space-y-5">
-          <div className="space-y-1">{primaryItems.map(renderNavLink)}</div>
+        <nav aria-label="Merchant workspace" className="flex-1 min-h-0 overflow-y-auto px-3 py-3 pb-6 space-y-4">
+          <div className="space-y-0.5">{primaryItems.map(renderNavLink)}</div>
 
           {groups.map((group) => (
-            <div key={group.title} className="space-y-1">
+            <div key={group.title} className="space-y-0.5">
               {!isCollapsed && (
-                <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B]">
+                <p className="px-3 pb-1 text-xs font-medium text-[#64748B]">
                   {group.title}
                 </p>
               )}
@@ -396,19 +397,21 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
               </div>
             )}
 
-            <button
-              type="button"
-              onClick={toggleAssistant}
-              aria-label="Toggle FeraSetu AI assistant"
-              className={`inline-flex h-10 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors ${
-                isAssistantOpen
-                  ? 'border-[#0052FF] bg-[#0052FF] text-white'
-                  : 'border-[#DBEAFE] bg-[#EFF5FF] text-[#0052FF] hover:bg-[#DBEAFE]/70'
-              }`}
-            >
-              <Sparkles size={15} strokeWidth={2} />
-              <span className="hidden sm:inline">Fera AI</span>
-            </button>
+            {!isOnAiStudio && (
+              <button
+                type="button"
+                onClick={toggleAssistant}
+                aria-label="Toggle FeraSetu AI assistant"
+                className={`inline-flex h-10 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors ${
+                  isAssistantOpen
+                    ? 'border-[#0052FF] bg-[#0052FF] text-white'
+                    : 'border-[#DBEAFE] bg-[#EFF5FF] text-[#0052FF] hover:bg-[#DBEAFE]/70'
+                }`}
+              >
+                <Sparkles size={15} strokeWidth={2} />
+                <span className="hidden sm:inline">FeraSetu AI</span>
+              </button>
+            )}
 
             <div className="relative">
               <button
@@ -419,7 +422,7 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
               >
                 <Bell size={18} strokeWidth={1.75} />
                 {unreadUpdatesCount > 0 && (
-                  <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#EA580C] px-1 text-[10px] font-bold text-white tabular-nums">
+                  <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#EA580C] px-1 text-[11px] font-bold text-white tabular-nums">
                     {unreadUpdatesCount > 9 ? '9+' : unreadUpdatesCount}
                   </span>
                 )}

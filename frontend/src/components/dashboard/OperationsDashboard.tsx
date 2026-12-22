@@ -261,7 +261,7 @@ export default function OperationsDashboard({
         </div>
       )}
 
-      {/* Header & Single Primary Action */}
+      {/* Header & Single Primary Action (store URL copy lives in global top bar) */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-1">
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#091124]">
@@ -273,20 +273,6 @@ export default function OperationsDashboard({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          {storeUrl && (
-            <Button asChild variant="outline" size="default">
-              <a href={storeUrl} target="_blank" rel="noreferrer">
-                <Store className="h-4 w-4 text-[#0052FF]" strokeWidth={1.75} />
-                <span>View store</span>
-                <ExternalLink className="h-3.5 w-3.5 text-[#64748B]" strokeWidth={1.75} />
-              </a>
-            </Button>
-          )}
-          {storeUrl && (
-            <Button type="button" variant="outline" size="icon" onClick={handleCopyStoreUrl} aria-label="Copy store link">
-              <Copy className="h-4 w-4" strokeWidth={1.75} />
-            </Button>
-          )}
           <Button type="button" variant="brand" size="default" onClick={onOpenNewOrderModal}>
             <Plus className="h-4 w-4" strokeWidth={2.2} />
             <span>New order</span>
@@ -353,29 +339,43 @@ export default function OperationsDashboard({
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <StatCard
           title={`Sales (${periodLabel})`}
-          value={isLoading ? '—' : currencyFmt(metrics.grossSales, symbol)}
-          subtitle={metrics.orderCount === 0 ? 'No sales recorded yet' : `${metrics.orderCount} active orders`}
+          value={isLoading ? '...' : currencyFmt(metrics.grossSales, symbol)}
+          subtitle={
+            isLoading
+              ? 'Loading sales'
+              : metrics.orderCount === 0
+              ? orders.length > 0
+                ? `No orders in ${periodLabel.toLowerCase()}`
+                : 'No orders yet'
+              : `${metrics.orderCount} ${metrics.orderCount === 1 ? 'active order' : 'active orders'}`
+          }
           icon={<TrendingUp className="h-4 w-4" strokeWidth={2} />}
           accent="blue"
         />
         <StatCard
           title="Pending orders"
-          value={isLoading ? '—' : metrics.pendingCount}
-          subtitle={metrics.pendingCount > 0 ? 'Needs confirmation' : 'All caught up'}
+          value={isLoading ? '...' : metrics.pendingCount}
+          subtitle={isLoading ? 'Checking queue' : metrics.pendingCount > 0 ? 'Needs confirmation' : 'All caught up'}
           icon={<ShoppingCart className="h-4 w-4" strokeWidth={2} />}
           accent="orange"
         />
         <StatCard
           title="Average order value"
-          value={isLoading ? '—' : currencyFmt(metrics.avgOrderValue, symbol)}
-          subtitle={`${currencyFmt(metrics.paidTotal, symbol)} paid online/cash`}
+          value={isLoading ? '...' : currencyFmt(metrics.avgOrderValue, symbol)}
+          subtitle={isLoading ? 'Calculating' : `${currencyFmt(metrics.paidTotal, symbol)} paid`}
           icon={<Wallet className="h-4 w-4" strokeWidth={2} />}
           accent="navy"
         />
         <StatCard
           title="Buyers in period"
-          value={isLoading ? '—' : metrics.uniqueCustomers}
-          subtitle={`${products.length} products in catalog`}
+          value={isLoading ? '...' : metrics.uniqueCustomers}
+          subtitle={
+            isLoading
+              ? 'Counting buyers'
+              : metrics.uniqueCustomers === 0
+              ? 'No buyers in period'
+              : `${metrics.uniqueCustomers} unique ${metrics.uniqueCustomers === 1 ? 'customer' : 'customers'}`
+          }
           icon={<Users className="h-4 w-4" strokeWidth={2} />}
           accent="blue"
         />
@@ -395,16 +395,25 @@ export default function OperationsDashboard({
             </Link>
           </div>
 
-          {metrics.orderCount === 0 ? (
+          {isLoading ? (
+            <div className="h-[240px] rounded-xl bg-[#F7F9FC] flex items-center justify-center text-sm text-[#526077]">
+              Loading sales activity...
+            </div>
+          ) : metrics.orderCount === 0 ? (
             <div className="flex flex-col items-center justify-center h-[240px] rounded-xl bg-[#F7F9FC] text-center px-6">
-              <p className="font-display text-base font-bold text-[#091124]">No sales data in this period yet</p>
-              <p className="text-sm text-[#526077] mt-1 max-w-sm">
-                Create a counter order or share your store link with customers to start seeing live sales charts.
+              <p className="font-display text-base font-bold text-[#091124]">
+                {orders.length > 0 ? `No orders in ${periodLabel.toLowerCase()}` : 'No orders yet'}
               </p>
-              <Button type="button" variant="default" size="sm" className="mt-4" onClick={onOpenNewOrderModal}>
-                <Plus size={14} />
-                <span>Log first order</span>
-              </Button>
+              <p className="text-sm text-[#526077] mt-1 max-w-sm">
+                {orders.length > 0
+                  ? `You have ${orders.length} total orders. Switch to 30 days to view recent sales activity.`
+                  : 'Create a counter order using New order above or share your store link to start tracking sales.'}
+              </p>
+              {orders.length > 0 && period !== '30d' && (
+                <Button type="button" variant="outline" size="sm" className="mt-4" onClick={() => setPeriod('30d')}>
+                  View last 30 days
+                </Button>
+              )}
             </div>
           ) : (
             <div className="h-[250px] w-full">
@@ -452,7 +461,11 @@ export default function OperationsDashboard({
             </Badge>
           </div>
 
-          {metrics.lowStockProducts.length === 0 ? (
+          {isLoading ? (
+            <div className="flex-1 flex items-center justify-center rounded-xl bg-[#F7F9FC] p-6 text-sm text-[#526077]">
+              Checking catalog...
+            </div>
+          ) : metrics.lowStockProducts.length === 0 ? (
             <div className="flex-1 flex flex-col items-center justify-center rounded-xl bg-[#F7F9FC] p-6 text-center">
               <Package className="h-7 w-7 text-[#0052FF] mb-2" strokeWidth={1.75} />
               <p className="text-sm font-semibold text-[#091124]">
@@ -558,7 +571,7 @@ export default function OperationsDashboard({
                               #{String(order.id).slice(-6).toUpperCase()}
                             </p>
                             <p className="text-xs text-[#526077] tabular-nums">
-                              {new Date(order.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                              {new Date(order.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                             </p>
                           </div>
                         </div>

@@ -540,15 +540,15 @@ export default function IntegrationsPage() {
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="text-lg sm:text-xl font-black tracking-tight text-slate-900">
-                      Fera AI Integration Command Center
+                    <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
+                      FeraSetu AI Integrations
                     </h2>
-                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-[#0052FF] border border-blue-200">
-                      OpenAI Cluster
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-[#0052FF] border border-blue-200">
+                      Connected tools
                     </span>
                   </div>
                   <p className="text-xs text-slate-600 mt-0.5 max-w-2xl leading-relaxed font-normal">
-                    Your sovereign store assistant can autonomously trigger receipts, sync sheets, post Slack alerts, estimate delivery fares, and speak payment confirmations via function tools.
+                    Connect tools so FeraSetu AI can trigger receipts, sync spreadsheets, estimate deliveries, and update your store workflow.
                   </p>
                 </div>
               </div>
@@ -567,20 +567,20 @@ export default function IntegrationsPage() {
                   <span>{showAiOnly ? 'Showing AI Enabled Only' : 'Filter AI-Enabled Only'}</span>
                 </button>
                 <Link
-                  to="/ai-assistant"
-                  className="min-h-[40px] px-4 py-2 rounded-xl bg-[#0052FF] hover:bg-blue-700 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs"
+                  to="/ferasetu-ai"
+                  className="min-h-[40px] px-4 py-2 rounded-xl border border-[#D5DCE8] bg-white hover:bg-[#F7F9FC] text-[#091124] text-xs font-semibold transition-colors flex items-center gap-1.5"
                 >
-                  <span>Open Fera AI Assistant</span>
+                  <span>Open FeraSetu AI</span>
                   <ArrowRight size={14} />
                 </Link>
               </div>
             </div>
 
             {/* AI Quick Execution Chips */}
-            <div className="pt-3 border-t border-slate-100 flex items-center gap-2 overflow-x-auto pb-1 text-xs no-scrollbar">
-              <span className="text-slate-700 font-bold uppercase text-[11px] tracking-wider shrink-0 flex items-center gap-1">
-                <Play size={11} className="text-[#0052FF]" />
-                Quick Autonomous Actions:
+            <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2 pb-1 text-xs">
+              <span className="text-slate-700 font-semibold text-xs shrink-0 flex items-center gap-1">
+                <Play size={12} className="text-[#0052FF]" />
+                Quick actions:
               </span>
 
               {[

@@ -377,13 +377,13 @@ export default function ProductsPage() {
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-2.5 flex-wrap">
+        <div className="flex items-center gap-2.5 flex-wrap shrink-0">
           <button
             type="button"
             onClick={() => setShowImportModal(true)}
-            className="flex items-center gap-2 h-11 px-4 rounded-xl bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm transition-all shadow-xs border border-slate-200 cursor-pointer active:translate-y-0.5"
+            className="flex items-center gap-2 h-11 px-4 rounded-xl bg-white hover:bg-[#F7F9FC] text-[#091124] font-semibold text-sm transition-colors border border-[#D5DCE8] cursor-pointer whitespace-nowrap"
           >
-            <Download size={18} className="text-slate-500" />
+            <Download size={16} className="text-[#526077]" />
             <span>Import CSV</span>
           </button>
 
@@ -391,19 +391,19 @@ export default function ProductsPage() {
             type="button"
             onClick={handleExportCsv}
             disabled={exportingCsv || products.length === 0}
-            className="flex items-center gap-2 h-11 px-4 rounded-xl bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm transition-all shadow-xs border border-slate-200 cursor-pointer active:translate-y-0.5 disabled:opacity-50"
+            className="flex items-center gap-2 h-11 px-4 rounded-xl bg-white hover:bg-[#F7F9FC] text-[#091124] font-semibold text-sm transition-colors border border-[#D5DCE8] cursor-pointer disabled:opacity-50 whitespace-nowrap"
           >
-            <Upload size={18} className="text-slate-500" />
-            <span>{exportingCsv ? 'Exporting...' : 'Export'}</span>
+            <Upload size={16} className="text-[#526077]" />
+            <span>{exportingCsv ? 'Exporting...' : 'Export CSV'}</span>
           </button>
 
           <button
             type="button"
             onClick={openAdd}
-            className="btn-tactile-primary flex items-center gap-2 h-11 px-5 rounded-xl font-bold text-sm text-white shadow-sm cursor-pointer"
+            className="flex items-center gap-2 h-11 px-5 rounded-xl font-semibold text-sm bg-[#0052FF] hover:bg-[#0042D6] text-white shadow-sm transition-colors cursor-pointer whitespace-nowrap"
           >
-            <Plus size={20} strokeWidth={2.5} />
-            <span>Add Product</span>
+            <Plus size={18} strokeWidth={2.2} />
+            <span>Add product</span>
           </button>
         </div>
       </div>
@@ -422,7 +422,9 @@ export default function ProductsPage() {
             <span className="text-2xl sm:text-[28px] font-bold text-slate-900 leading-tight tabular-nums">
               {stats.total}
             </span>
-            <span className="text-xs text-slate-500 font-medium">SKUs recorded</span>
+            <span className="text-xs text-slate-500 font-medium">
+              {stats.total === 1 ? 'product listed' : 'products listed'}
+            </span>
           </div>
         </div>
 
@@ -453,12 +455,16 @@ export default function ProductsPage() {
             <AlertTriangle size={17} className="text-amber-600" />
           </div>
           <div className="flex items-baseline gap-2 mt-2.5">
-            <span className="text-2xl sm:text-[28px] font-bold text-amber-700 leading-tight tabular-nums">
+            <span className={`text-2xl sm:text-[28px] font-bold leading-tight tabular-nums ${stats.lowStock > 0 ? 'text-amber-700' : 'text-slate-900'}`}>
               {stats.lowStock}
             </span>
-            <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200/80">
-              Reorder suggested
-            </span>
+            {stats.lowStock > 0 ? (
+              <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200/80">
+                Reorder suggested
+              </span>
+            ) : (
+              <span className="text-xs text-slate-500">All stocked</span>
+            )}
           </div>
         </div>
 
@@ -471,12 +477,16 @@ export default function ProductsPage() {
             <AlertCircle size={17} className="text-rose-600" />
           </div>
           <div className="flex items-baseline gap-2 mt-2.5">
-            <span className="text-2xl sm:text-[28px] font-bold text-rose-700 leading-tight tabular-nums">
+            <span className={`text-2xl sm:text-[28px] font-bold leading-tight tabular-nums ${stats.outOfStock > 0 ? 'text-rose-700' : 'text-slate-900'}`}>
               {stats.outOfStock}
             </span>
-            <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-rose-50 text-rose-800 border border-rose-200/80">
-              Zero stock
-            </span>
+            {stats.outOfStock > 0 ? (
+              <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-rose-50 text-rose-800 border border-rose-200/80">
+                Zero stock
+              </span>
+            ) : (
+              <span className="text-xs text-slate-500">None sold out</span>
+            )}
           </div>
         </div>
       </div>
@@ -868,7 +878,7 @@ export default function ProductsPage() {
                             </span>
                             <div className="flex items-center gap-2 mt-0.5">
                               <span className="text-xs font-mono text-slate-500">
-                                {p.sku || 'NO-SKU'}
+                                {p.sku ? p.sku : '—'}
                               </span>
                               <span className="w-1 h-1 rounded-full bg-slate-300" />
                               <span className="text-xs text-slate-500">

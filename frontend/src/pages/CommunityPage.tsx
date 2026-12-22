@@ -74,12 +74,12 @@ export interface DiscussionItem {
 
 const CHANNELS = [
   { id: 'all', name: 'all-channels', label: 'All Channels', icon: Hash, desc: 'Every community conversation' },
-  { id: 'announcements', name: 'announcements', label: '📢 announcements', icon: Hash, desc: 'Official updates from FeraSetu team' },
-  { id: 'feature-requests', name: 'feature-requests', label: '💡 feature-requests', icon: Hash, desc: 'Suggest & vote on approved features' },
-  { id: 'questions-and-help', name: 'questions-and-help', label: '❓ questions-and-help', icon: Hash, desc: 'Shopkeeper Q&A and setup help' },
-  { id: 'payments', name: 'payments-and-upi', label: '💳 payments-and-upi', icon: Hash, desc: 'UPI auto-sweep, soundbox & 0% fee tips' },
-  { id: 'domains', name: 'domains-and-dns', label: '🌐 domains-and-dns', icon: Hash, desc: 'Custom storefront URLs & DNS routing' },
-  { id: 'general', name: 'general-chat', label: '💬 general-chat', icon: Hash, desc: 'Open discussion with fellow merchants' },
+  { id: 'announcements', name: 'announcements', label: 'announcements', icon: Hash, desc: 'Official updates from FeraSetu team' },
+  { id: 'feature-requests', name: 'feature-requests', label: 'feature-requests', icon: Hash, desc: 'Suggest & vote on approved features' },
+  { id: 'questions-and-help', name: 'questions-and-help', label: 'questions-and-help', icon: Hash, desc: 'Shopkeeper Q&A and setup help' },
+  { id: 'payments', name: 'payments-and-upi', label: 'payments-and-upi', icon: Hash, desc: 'UPI settlement, soundbox & 0% fee tips' },
+  { id: 'domains', name: 'domains-and-dns', label: 'domains-and-dns', icon: Hash, desc: 'Custom storefront URLs & DNS routing' },
+  { id: 'general', name: 'general-chat', label: 'general-chat', icon: Hash, desc: 'Open discussion with fellow merchants' },
 ];
 
 export const INITIAL_DISCUSSIONS: DiscussionItem[] = [
@@ -88,13 +88,13 @@ export const INITIAL_DISCUSSIONS: DiscussionItem[] = [
     channel: 'announcements',
     category: 'Announcements',
     title: 'FeraSetu 0% Commission Direct Settlement Engine & Multi-Store Inventory Launch',
-    body: 'We have deployed the new T+0 direct UPI bank sweep mechanism. All merchant sales now route directly into your linked ICICI/HDFC bank account with zero platform toll or holding periods.',
+    body: 'We have deployed the new T+1 direct UPI bank settlement flow. Merchant sales route directly to your linked bank account with zero FeraSetu platform commission.',
     author: 'FeraSetu Team',
-    storeName: 'FeraSetu Team',
+    storeName: '',
     locality: 'Bengaluru / Mumbai',
     sourceLang: 'en',
     status: 'implemented',
-    adminNote: 'Deployed globally across all 48 regions. Zero marketplace commissions verified.',
+    adminNote: 'Zero FeraSetu platform commission on orders.',
     createdAt: '2 days ago',
     upvotes: 84,
     replyCount: 16,
@@ -134,7 +134,7 @@ export const INITIAL_DISCUSSIONS: DiscussionItem[] = [
       {
         id: 'rep-2-1',
         author: 'FeraSetu Team',
-        storeName: 'FeraSetu Team',
+        storeName: '',
         text: 'This feature has been officially approved! We are designing it to announce both total amount and itemized name in Telugu and Hindi automatically.',
         time: '2 hours ago',
         sourceLang: 'en',
@@ -737,11 +737,11 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
         {/* Top Header */}
         <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-slate-200">
           <div>
-            <div className="flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-slate-500 mb-1 flex-wrap">
-              <span>FeraSetu Global Network</span>
+            <div className="flex items-center gap-2 text-xs font-medium text-slate-500 mb-1 flex-wrap">
+              <span>FeraSetu</span>
               <span>/</span>
-              <span className="text-orange-600 font-bold">
-                {isEffectiveAdmin ? 'Admin Moderation & Team Hub' : 'Discord-Style Community'}
+              <span className="text-[#EA580C] font-semibold">
+                {isEffectiveAdmin ? 'Admin Moderation' : 'Community'}
               </span>
               {isEffectiveAdmin && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-100 text-orange-800 border border-orange-300 ml-1">
@@ -1226,10 +1226,10 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
                     className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-white text-slate-900"
                   >
                     {isEffectiveAdmin && (
-                      <option value="announcements">📢 #announcements (Official team announcements)</option>
+                      <option value="announcements">#announcements (Official team updates)</option>
                     )}
-                    <option value="feature-requests">💡 #feature-requests (Request new tools)</option>
-                    <option value="questions-and-help">❓ #questions-and-help (Setup & troubleshooting)</option>
+                    <option value="feature-requests">#feature-requests (Request new tools)</option>
+                    <option value="questions-and-help">#questions-and-help (Setup and troubleshooting)</option>
                     <option value="payments">💳 #payments (UPI & Soundbox)</option>
                     <option value="domains">🌐 #domains (Custom URLs & DNS)</option>
                     <option value="general">💬 #general (General retailer discussion)</option>
