@@ -8,27 +8,30 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FeraSetu — Offline &amp; Online Orders for Physical Stores (0% Commission)</title>
+    <title>FeraSetu — Offline &amp; Online Store (0% Commission)</title>
     <meta name="description" content="Built for physical stores to manage offline counter sales, online orders, and WhatsApp checkout. Accept UPI, Razorpay, or Stripe with 0% commission." />
     <link rel="canonical" href="https://ferasetu.com/" />
-    <!-- Preconnect & Typography: Plus Jakarta Sans (Headings/KPIs) + Inter (UI/Tables) + JetBrains Mono (Technical strings only) -->
+    <!-- Preconnect & Non-Blocking Typography: Plus Jakarta Sans (Headings) + JetBrains Mono (Code). Inter is self-hosted via @fontsource/inter. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" /></noscript>
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="FeraSetu — Offline &amp; Online Orders for Physical Stores (0% Commission)" />
+    <meta property="og:title" content="FeraSetu — Offline &amp; Online Store (0% Commission)" />
     <meta property="og:description" content="Built for physical stores to manage offline counter sales, online orders, and WhatsApp checkout. Accept UPI, Razorpay, or Stripe with 0% commission." />
     <meta property="og:image" content="https://ferasetu.com/logo-official.png" />
+    <meta property="og:image:width" content="297" />
+    <meta property="og:image:height" content="128" />
     <meta property="og:url" content="https://ferasetu.com/" />
     <meta property="og:site_name" content="FeraSetu" />
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@ferasetu" />
-    <meta name="twitter:title" content="FeraSetu — Offline &amp; Online Orders for Physical Stores (0% Commission)" />
+    <meta name="twitter:title" content="FeraSetu — Offline &amp; Online Store (0% Commission)" />
     <meta name="twitter:description" content="Built for physical stores to manage offline counter sales, online orders, and WhatsApp checkout. Accept UPI, Razorpay, or Stripe with 0% commission." />
     <meta name="twitter:image" content="https://ferasetu.com/logo-official.png" />
-    <!-- Structured Data (Schema.org Organization, WebSite & SoftwareApplication) -->
+    <!-- Structured Data (Schema.org Organization, WebSite & Service) -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -43,8 +46,8 @@
           "logo": {
             "@type": "ImageObject",
             "url": "https://ferasetu.com/logo-official.png",
-            "width": 512,
-            "height": 512
+            "width": 297,
+            "height": 128
           },
           "description": "Commerce platform built specially for physical stores to manage offline counter sales, online orders, and WhatsApp checkout with UPI, Razorpay, Stripe, and 0% platform commission.",
           "email": "support@ferasetu.com",
@@ -53,7 +56,7 @@
             "contactType": "customer support",
             "email": "support@ferasetu.com",
             "availableLanguage": ["en", "hi"],
-            "areaServed": "Global"
+            "areaServed": ["IN", "GB", "US"]
           },
           "address": {
             "@type": "PostalAddress",
@@ -77,19 +80,26 @@
           }
         },
         {
-          "@type": "SoftwareApplication",
-          "@id": "https://ferasetu.com/#software",
-          "name": "FeraSetu",
-          "alternateName": ["Fera Setu", "FeraSetu Commerce", "erasetu"],
-          "applicationCategory": "BusinessApplication",
-          "operatingSystem": "Web",
+          "@type": "Service",
+          "@id": "https://ferasetu.com/#service",
+          "name": "FeraSetu Commerce Platform",
+          "serviceType": "Omnichannel Commerce & POS Software",
+          "provider": {
+            "@id": "https://ferasetu.com/#organization"
+          },
           "url": "https://ferasetu.com/",
+          "areaServed": {
+            "@type": "Place",
+            "name": "Worldwide"
+          },
           "description": "Built for physical stores and independent shopkeepers to take offline walk-in counter bills, online website orders, and WhatsApp orders with one synced stock list, direct UPI, Razorpay, Stripe payments, GST invoices, and 0% platform commission.",
           "offers": {
             "@type": "Offer",
             "price": "0",
             "priceCurrency": "INR",
-            "category": "Free Forever Tier"
+            "availability": "https://schema.org/InStock",
+            "url": "https://ferasetu.com/pricing/",
+            "description": "Free forever tier with up to 25 products and 0% platform commission"
           }
         }
       ]

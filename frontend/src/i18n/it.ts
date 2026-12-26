@@ -14,7 +14,7 @@ const dict: Dictionary = {
   "nav.closeMenu": "Chiudi menu",
 
   // SEO
-  "seo.landing.title": "FeraSetu — Il tuo negozio online semplice e senza commissioni",
+  "seo.landing.title": "FeraSetu — Negozio online senza commissioni",
   "seo.landing.desc": "Crea il tuo negozio online in pochi minuti con FeraSetu. Zero commissioni, niente plugin complessi, con intelligenza artificiale integrata.",
 
   // Hero

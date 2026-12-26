@@ -149,7 +149,7 @@ export default function PrivacyPage() {
       <SEO
         title="Privacy Policy — FeraSetu"
         description="Learn how FeraSetu collects, uses, protects, and manages personal data when you use FeraSetu services with transparency and security."
-        url="https://ferasetu.com/privacy"
+        url="https://ferasetu.com/privacy/"
         type="website"
       />
 

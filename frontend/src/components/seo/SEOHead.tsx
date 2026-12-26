@@ -1,7 +1,7 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
-import { SUPPORTED_LANGUAGES, getLanguagePath } from '../../i18n';
+import { SUPPORTED_LANGUAGES } from '../../i18n';
 import { useLanguage } from '../../contexts/LanguageContext';
 
 const BASE_URL = 'https://ferasetu.com';
@@ -28,9 +28,64 @@ export interface SEOHeadProps {
 }
 
 /**
- * Sovereign Global Organization + WebSite + SoftwareApplication JSON-LD Schemas.
- * Typo variants like "erasetu" and lexical variants ("Fera Setu", "FeraSetu Commerce")
- * are strictly placed inside `alternateName` for entity resolution without visible UI pollution.
+ * Normalize internal language codes into valid canonical BCP 47 HTML `lang` tags.
+ */
+export function toValidBcp47Lang(code: string | undefined | null): string {
+  if (!code) return 'en';
+  const clean = code.toLowerCase().trim();
+  const map: Record<string, string> = {
+    'hi-latn': 'hi-Latn',
+    'en-gb': 'en-GB',
+    gom: 'kok',
+    brx: 'en',
+    doi: 'hi',
+    mai: 'hi',
+    mni: 'en',
+    sat: 'en',
+  };
+  if (map[clean]) return map[clean];
+  const found = SUPPORTED_LANGUAGES.find((l) => l.code.toLowerCase() === clean);
+  if (found && /^[a-z]{2}$/.test(found.code)) return found.code;
+  return 'en';
+}
+
+function normalizeTrailingSlashUrl(raw: string): string {
+  const full = raw.startsWith('http') ? raw : `${BASE_URL}${raw.startsWith('/') ? raw : `/${raw}`}`;
+  try {
+    const parsed = new URL(full);
+    if (parsed.pathname !== '/' && !parsed.pathname.endsWith('/') && !/\.[a-z0-9]+$/i.test(parsed.pathname)) {
+      parsed.pathname = `${parsed.pathname}/`;
+    }
+    return parsed.toString();
+  } catch {
+    return full;
+  }
+}
+
+/**
+ * Recursively flatten nested `@graph` containers and strip nested `@context` keys
+ * so the final JSON-LD document emits a single valid top-level `@context` and flat `@graph`.
+ */
+function flattenSchemaNodes(input: Record<string, unknown> | Array<Record<string, unknown>>): Record<string, unknown>[] {
+  const items = Array.isArray(input) ? input : [input];
+  const result: Record<string, unknown>[] = [];
+  for (const item of items) {
+    if (!item || typeof item !== 'object') continue;
+    if (Array.isArray((item as Record<string, unknown>)['@graph'])) {
+      result.push(...flattenSchemaNodes((item as Record<string, unknown>)['@graph'] as Array<Record<string, unknown>>));
+      continue;
+    }
+    const copy: Record<string, unknown> = { ...item };
+    delete copy['@context'];
+    result.push(copy);
+  }
+  return result;
+}
+
+/**
+ * Sovereign Global Organization + WebSite + Service JSON-LD Schemas.
+ * Uses `Service` instead of `SoftwareApplication` so Google Rich Results does not
+ * flag missing `aggregateRating`/`review` errors while staying 100% honest (zero fake reviews).
  */
 export const GLOBAL_ORGANIZATION_SCHEMA = {
   '@type': 'Organization',
@@ -42,18 +97,18 @@ export const GLOBAL_ORGANIZATION_SCHEMA = {
   logo: {
     '@type': 'ImageObject',
     url: `${BASE_URL}/logo-official.png`,
-    width: 512,
-    height: 512,
+    width: 297,
+    height: 128,
   },
   description:
-    'Sovereign B2B digital commerce infrastructure for independent retailers, grocers, and brands with 0% platform commission.',
+    'Commerce platform built specially for physical stores to manage offline counter sales, online orders, and WhatsApp checkout with UPI, Razorpay, Stripe, and 0% platform commission.',
   email: 'support@ferasetu.com',
   contactPoint: {
     '@type': 'ContactPoint',
     contactType: 'customer support',
     email: 'support@ferasetu.com',
     availableLanguage: ['en', 'hi'],
-    areaServed: 'Global',
+    areaServed: ['IN', 'GB', 'US'],
   },
   address: {
     '@type': 'PostalAddress',
@@ -78,21 +133,28 @@ export const GLOBAL_WEBSITE_SCHEMA = {
   },
 };
 
-export const GLOBAL_SOFTWARE_APP_SCHEMA = {
-  '@type': 'SoftwareApplication',
-  '@id': `${BASE_URL}/#software`,
-  name: 'FeraSetu',
-  alternateName: ['Fera Setu', 'FeraSetu Commerce', 'erasetu'],
-  applicationCategory: 'BusinessApplication',
-  operatingSystem: 'Web',
+export const GLOBAL_SERVICE_SCHEMA = {
+  '@type': 'Service',
+  '@id': `${BASE_URL}/#service`,
+  name: 'FeraSetu Commerce Platform',
+  serviceType: 'Omnichannel Commerce & POS Software',
+  provider: {
+    '@id': `${BASE_URL}/#organization`,
+  },
   url: `${BASE_URL}/`,
+  areaServed: {
+    '@type': 'Place',
+    name: 'Worldwide',
+  },
   description:
-    'Sovereign B2B commerce infrastructure platform enabling independent retailers to operate branded online stores with 0% platform commission, direct payment settlement, unmasked customer relationships, and Cloudflare edge serverless performance.',
+    'Built for physical stores and independent shopkeepers to take offline walk-in counter bills, online website orders, and WhatsApp orders with one synced stock list, direct UPI, Razorpay, Stripe payments, GST invoices, and 0% platform commission.',
   offers: {
     '@type': 'Offer',
     price: '0',
     priceCurrency: 'INR',
-    category: 'Free Forever Tier',
+    availability: 'https://schema.org/InStock',
+    url: `${BASE_URL}/pricing/`,
+    description: 'Free forever tier with up to 25 products and 0% platform commission',
   },
 };
 
@@ -114,6 +176,7 @@ export default function SEOHead({
   const location = useLocation();
 
   const finalNoIndex = noindex ?? false;
+  const htmlLang = toValidBcp47Lang(language);
 
   // Compute final title & description
   const fallbackTitle = shopName ? shopName : translate('seo.landing.title');
@@ -130,44 +193,43 @@ export default function SEOHead({
   const finalDesc =
     description ||
     translate('seo.landing.desc') ||
-    'Run your own branded online store, receive direct customer orders, and keep what you make after payment processing. 0% FeraSetu platform commission.';
+    'Built for physical stores to manage offline counter sales, online orders, and WhatsApp checkout. Accept UPI, Razorpay, or Stripe with 0% commission.';
 
   const ogImage = image || DEFAULT_IMAGE;
+  const isDefaultLogo = ogImage === DEFAULT_IMAGE;
 
   // Normalized canonical URL with trailing slash convention
   const cleanPath = (canonicalPath || location.pathname).replace(/\/$/, '') || '/';
   const canonicalSubpath = cleanPath === '/' ? '/' : `${cleanPath}/`;
-  const currentUrl = url || `${BASE_URL}${canonicalSubpath}`;
+  const currentUrl = url ? normalizeTrailingSlashUrl(url) : `${BASE_URL}${canonicalSubpath}`;
 
-  // Bidirectional Hreflang alternates
+  // Only emit canonical hreflang self/x-default (localized URL prefixes currently redirect to canonical)
   const isPublicRoute =
     !cleanPath.includes('/dashboard') &&
     !cleanPath.includes('/admin') &&
     !cleanPath.includes('/settings') &&
     !cleanPath.includes('/onboarding');
-  const publishedLanguages = SUPPORTED_LANGUAGES.filter((l) => l.status === 'published');
-  const shouldGenerateLanguageAlternates = isPublicRoute && !finalNoIndex;
+  const shouldEmitHreflang = isPublicRoute && !finalNoIndex;
 
-  // Optional BreadcrumbList schema
+  // Optional BreadcrumbList schema (no nested @context, trailing-slash normalized URLs)
   const breadcrumbSchema =
     breadcrumbs && breadcrumbs.length > 0
       ? {
-          '@context': 'https://schema.org',
           '@type': 'BreadcrumbList',
           itemListElement: breadcrumbs.map((crumb, idx) => ({
             '@type': 'ListItem',
             position: idx + 1,
             name: crumb.name,
-            item: crumb.url.startsWith('http') ? crumb.url : `${BASE_URL}${crumb.url}`,
+            item: normalizeTrailingSlashUrl(crumb.url),
           })),
         }
       : null;
 
-  // Assemble graph of structured data
+  // Assemble flat graph of structured data
   const combinedGraph: Record<string, unknown>[] = [
     GLOBAL_ORGANIZATION_SCHEMA,
     GLOBAL_WEBSITE_SCHEMA,
-    GLOBAL_SOFTWARE_APP_SCHEMA,
+    GLOBAL_SERVICE_SCHEMA,
   ];
 
   if (breadcrumbSchema) {
@@ -175,11 +237,7 @@ export default function SEOHead({
   }
 
   if (structuredData) {
-    if (Array.isArray(structuredData)) {
-      combinedGraph.push(...structuredData);
-    } else {
-      combinedGraph.push(structuredData);
-    }
+    combinedGraph.push(...flattenSchemaNodes(structuredData));
   }
 
   const rootStructuredData = {
@@ -188,7 +246,7 @@ export default function SEOHead({
   };
 
   return (
-    <Helmet htmlAttributes={{ lang: language }}>
+    <Helmet htmlAttributes={{ lang: htmlLang }}>
       {/* Primary HTML Meta Tags */}
       <title>{fullTitle}</title>
       <meta name="description" content={finalDesc} />
@@ -204,8 +262,8 @@ export default function SEOHead({
       <meta property="og:description" content={finalDesc} />
       <meta property="og:url" content={currentUrl} />
       <meta property="og:image" content={ogImage} />
-      <meta property="og:image:width" content="1200" />
-      <meta property="og:image:height" content="630" />
+      {isDefaultLogo && <meta property="og:image:width" content="297" />}
+      {isDefaultLogo && <meta property="og:image:height" content="128" />}
 
       {/* Twitter Cards */}
       <meta name="twitter:card" content="summary_large_image" />
@@ -235,29 +293,12 @@ export default function SEOHead({
         </>
       )}
 
-      {/* Multi-region Hreflang alternates */}
-      {shouldGenerateLanguageAlternates &&
-        publishedLanguages.map((lang) => {
-          const langPath = getLanguagePath(cleanPath, lang.code);
-          const normalizedLangPath = langPath === '/' ? '/' : `${langPath.replace(/\/$/, '')}/`;
-          return (
-            <link
-              key={lang.code}
-              rel="alternate"
-              hrefLang={lang.code}
-              href={`${BASE_URL}${normalizedLangPath}`}
-            />
-          );
-        })}
-
-      {shouldGenerateLanguageAlternates && (
-        <link
-          rel="alternate"
-          hrefLang="x-default"
-          href={`${BASE_URL}${
-            getLanguagePath(cleanPath, 'en') === '/' ? '/' : `${getLanguagePath(cleanPath, 'en').replace(/\/$/, '')}/`
-          }`}
-        />
+      {/* Canonical Hreflang */}
+      {shouldEmitHreflang && (
+        <>
+          <link rel="alternate" hrefLang="en" href={currentUrl} />
+          <link rel="alternate" hrefLang="x-default" href={currentUrl} />
+        </>
       )}
 
       {/* JSON-LD Structured Data Schema */}

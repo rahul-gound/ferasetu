@@ -9,7 +9,7 @@ const dict: Dictionary = {
   "nav.signIn": "Kirjaudu sisään",
   "nav.startFree": "Aloita ilmaiseksi",
   "nav.dashboard": "Hallintapaneeli",
-  "seo.landing.title": "FeraSetu — Yksinkertainen verkkokauppasi ilman välityspalkkioita",
+  "seo.landing.title": "FeraSetu — Verkkokauppa ilman välityspalkkiota",
   "seo.landing.desc": "Luo oma verkkokauppasi muutamassa minuutissa FeraSetun avulla. Nolla välityspalkkiota, sisäänrakennettu tekoälyapu.",
   "hero.badge": "ITSENÄISILLE KAUPPIAILLE JA YRITTÄJILLE",
   "hero.title": "Vie myymäläsi verkkoon. Enemmän tilauksia, vähemmän vaivaa.",

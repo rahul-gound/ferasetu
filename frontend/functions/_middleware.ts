@@ -2,7 +2,7 @@
  * Cloudflare Pages Middleware for Edge SEO & Social Preview Pre-rendering.
  * Uses Cloudflare Pages' native HTMLRewriter to rewrite <head> meta tags and
  * JSON-LD structured data at the edge for non-JS crawlers, Googlebot, and social scrapers,
- * while ensuring static assets (sitemap.xml, robots.txt, images) pass untouched with correct MIME types.
+ * while ensuring static assets (sitemap.xml, robots.txt, llms.txt, images) pass untouched with correct MIME types.
  */
 
 interface RouteMeta {
@@ -16,25 +16,25 @@ const BASE_URL = 'https://ferasetu.com';
 
 const ROUTE_REGISTRY: Record<string, RouteMeta> = {
   '/': {
-    title: 'FeraSetu — Offline & Online Orders for Physical Stores (0% Commission)',
+    title: 'FeraSetu — Offline & Online Store (0% Commission)',
     description:
       'Built for physical stores to manage offline counter sales, online orders, and WhatsApp checkout. Accept UPI, Razorpay, or Stripe with 0% commission.',
     canonical: `${BASE_URL}/`,
   },
   '/pricing': {
-    title: 'Pricing — FeraSetu | Honest, Simple Pricing with Permanent Free Entry',
+    title: 'Pricing — ₹0 Free Plan & 0% Commission | FeraSetu',
     description:
-      'Start your online store for ₹0. Upgrade to Business (₹399/mo) or Pro (₹999/mo) as your catalog grows. Zero commissions, no hidden fees.',
+      'Start for ₹0 with 25 products, or upgrade to Pro (₹399/mo) or Business (₹999/mo). 0% FeraSetu platform commission and no hidden fees.',
     canonical: `${BASE_URL}/pricing/`,
   },
   '/compare': {
-    title: 'Compare E-Commerce Platforms & Alternatives | FeraSetu',
+    title: 'Compare E-Commerce Platforms | FeraSetu',
     description:
-      'Compare FeraSetu vs Shopify, WooCommerce, BigCommerce, Dukaan & Wix. 0% platform commission, direct settlements, and serverless edge speed.',
+      'Compare FeraSetu vs Shopify, WooCommerce, BigCommerce, Dukaan, Wix, and marketplaces. 0% platform commission and direct bank payouts.',
     canonical: `${BASE_URL}/compare/`,
   },
   '/compare/shopify-alternative': {
-    title: 'Shopify Alternative — 0% Commission Sovereign Commerce | FeraSetu',
+    title: 'Shopify Alternative — 0% Commission | FeraSetu',
     description:
       'Compare FeraSetu vs Shopify. 0% platform commission, direct bank settlement, native WhatsApp cart checkout, and zero 3rd-party transaction penalties.',
     canonical: `${BASE_URL}/compare/shopify-alternative/`,
@@ -45,14 +45,14 @@ const ROUTE_REGISTRY: Record<string, RouteMeta> = {
       },
       {
         q: 'Can I connect my existing custom domain (e.g. mybrand.com)?',
-        a: 'Yes. On FeraSetu Business (₹399/mo) and Pro (₹999/mo) plans, you can connect your existing domain with automated Cloudflare SSL.',
+        a: 'Yes. On FeraSetu Pro (₹399/mo) and Business (₹999/mo) plans, you can connect your existing domain with automated Cloudflare SSL.',
       },
     ],
   },
   '/compare/woocommerce-alternative': {
-    title: 'WooCommerce Alternative — Zero Server Maintenance & 0% Commission | FeraSetu',
+    title: 'WooCommerce Alternative — 0% Fee | FeraSetu',
     description:
-      'Compare FeraSetu vs WooCommerce. Eliminate server crashes, plugin updates, database bloat, and costly VPS maintenance with managed serverless edge commerce.',
+      'Compare FeraSetu vs WooCommerce. Eliminate server crashes, plugin updates, database bloat, and costly VPS maintenance with managed edge commerce.',
     canonical: `${BASE_URL}/compare/woocommerce-alternative/`,
     faqs: [
       {
@@ -62,27 +62,27 @@ const ROUTE_REGISTRY: Record<string, RouteMeta> = {
     ],
   },
   '/compare/bigcommerce-alternative': {
-    title: 'BigCommerce Alternative — Simple, Sovereign 0% Commission | FeraSetu',
+    title: 'BigCommerce Alternative — 0% Fee | FeraSetu',
     description:
-      'Compare FeraSetu vs BigCommerce. Avoid forced annual revenue tier upgrades and complex enterprise bloat with sovereign 0% commission commerce starting at ₹0.',
+      'Compare FeraSetu vs BigCommerce. Avoid forced annual revenue tier upgrades and enterprise bloat with 0% commission commerce starting at ₹0.',
     canonical: `${BASE_URL}/compare/bigcommerce-alternative/`,
   },
   '/compare/dukaan-alternative': {
-    title: 'Dukaan Alternative — Transparent 0% Commission Commerce | FeraSetu',
+    title: 'Dukaan Alternative — 0% Commission | FeraSetu',
     description:
-      'Compare FeraSetu vs Dukaan. Enjoy 100% data ownership, 0% platform commission, direct bank settlement, and sovereign custom domains with zero hidden fees.',
+      'Compare FeraSetu vs Dukaan. Enjoy 100% data ownership, 0% platform commission, direct bank settlement, and custom domains with zero hidden fees.',
     canonical: `${BASE_URL}/compare/dukaan-alternative/`,
   },
   '/compare/wix-squarespace-alternative': {
-    title: 'Wix & Squarespace Alternative — Modern Commerce Infrastructure | FeraSetu',
+    title: 'Wix & Squarespace Alternative | FeraSetu',
     description:
-      'Compare FeraSetu vs Wix and Squarespace. Fast mobile edge speed, native WhatsApp ordering, and sovereign commerce infrastructure with 0% platform commission.',
+      'Compare FeraSetu vs Wix and Squarespace. Fast mobile edge speed, native WhatsApp ordering, and 0% commission commerce built for real shops.',
     canonical: `${BASE_URL}/compare/wix-squarespace-alternative/`,
   },
   '/compare/marketplace-alternative': {
-    title: 'Online Marketplace Alternative — 0% Commission Direct Commerce | FeraSetu',
+    title: 'Marketplace Alternative — 0% Fee | FeraSetu',
     description:
-      'Compare FeraSetu vs online marketplaces. Keep 100% customer revenue, own direct buyer contact details, and stop paying 15-30% commissions on every sale.',
+      'Compare FeraSetu vs online marketplaces. Keep 100% customer revenue, own buyer contact details, and stop paying 15-30% commissions on sales.',
     canonical: `${BASE_URL}/compare/marketplace-alternative/`,
     faqs: [
       {
@@ -96,68 +96,68 @@ const ROUTE_REGISTRY: Record<string, RouteMeta> = {
     ],
   },
   '/docs': {
-    title: 'Documentation & Merchant Help Center | FeraSetu',
+    title: 'Docs & Merchant Help Center | FeraSetu',
     description:
-      'Official documentation and setup guides for independent merchants. Learn store setup, WhatsApp ordering, 0% commission UPI payments, and custom domains.',
+      'Official FeraSetu docs and guides for independent merchants: setup, offline billing, WhatsApp orders, UPI, Razorpay, Stripe, and custom domains.',
     canonical: `${BASE_URL}/docs/`,
   },
   '/docs/quickstart': {
-    title: 'Store Setup in Under 2 Minutes — Documentation | FeraSetu',
+    title: 'Store Setup in 2 Minutes — Docs | FeraSetu',
     description:
-      'Step-by-step walkthrough to register your merchant account, select your free shop domain, add initial stock, and start receiving customer orders.',
+      'Step-by-step walkthrough to register your merchant account, claim your free ferasetu.store link, add stock, and start taking customer orders.',
     canonical: `${BASE_URL}/docs/quickstart/`,
   },
   '/docs/whatsapp-ordering': {
-    title: 'WhatsApp 1-Click Ordering & Checkout — Documentation | FeraSetu',
+    title: 'WhatsApp 1-Click Checkout — Docs | FeraSetu',
     description:
-      'Turn familiar WhatsApp chats into high-converting storefronts. Learn how the persistent bottom cart bar lets shoppers assemble orders and send to WhatsApp.',
+      'Turn WhatsApp chats into direct sales. Learn how the persistent bottom cart bar formats orders and sends them straight to your WhatsApp chat.',
     canonical: `${BASE_URL}/docs/whatsapp-ordering/`,
   },
   '/docs/payments-zero-commission': {
-    title: 'Payments & 0% Platform Commission Guarantee — Documentation | FeraSetu',
+    title: 'UPI, Razorpay & Stripe (0% Fee) — Docs | FeraSetu',
     description:
-      'Keep 100% of your hard-earned revenue. Compare direct UPI routing with gateway card processing and explore the daily bank settlement ledger.',
+      'Keep 100% of your revenue. Set up direct UPI IDs, Razorpay for India, Stripe for international cards, or Cash / Counter Pay with 0% fee.',
     canonical: `${BASE_URL}/docs/payments-zero-commission/`,
   },
   '/docs/custom-domains': {
-    title: 'Custom Domains & 1-Click DNS Sync — Documentation | FeraSetu',
+    title: 'Custom Domains & DNS Sync — Docs | FeraSetu',
     description:
-      'Connect your own domain name (mystore.com) with automated Cloudflare edge SSL, Domain Connect v2, and sub-60ms global edge routing.',
+      'Connect your own domain name (mystore.com) with automated Cloudflare edge SSL, Domain Connect v2, and fast global routing on ferasetu.store.',
     canonical: `${BASE_URL}/docs/custom-domains/`,
   },
   '/docs/inventory-locations': {
-    title: 'Multi-Location Inventory & SKU Register — Documentation | FeraSetu',
+    title: 'Inventory & SKU Register — Docs | FeraSetu',
     description:
-      'Manage inventory across retail counters, backrooms, and central godowns. Prevent out-of-stock orders, scan EAN barcodes, and transfer stock with AI Sidekick.',
+      'Sync inventory across offline retail counters and online storefronts. Prevent out-of-stock orders, import CSV catalogs, and track variants.',
     canonical: `${BASE_URL}/docs/inventory-locations/`,
   },
   '/docs/orders-delivery-otp': {
-    title: 'Order Lifecycle, Delivery OTP & GST Invoices — Documentation | FeraSetu',
+    title: 'Orders, OTP & GST Invoices — Docs | FeraSetu',
     description:
-      'Secure orders from placement to doorstep handover. Use 4-digit customer delivery OTPs to prevent dispute claims and generate compliant PDF tax invoices.',
+      'Handle walk-in counter bills and online orders from checkout to handover. Verify with 4-digit delivery OTPs and download GST PDF invoices.',
     canonical: `${BASE_URL}/docs/orders-delivery-otp/`,
   },
   '/docs/ferasetu-ai-copilot': {
-    title: 'FeraSetu AI: Catalog-Grounded Intelligence — Documentation | FeraSetu',
+    title: 'FeraSetu AI Copilot Guide — Docs | FeraSetu',
     description:
-      'Discover how FeraSetu AI helps merchants. Grounded strictly in your live catalog data with voice recognition and 48 sovereign language localizations.',
+      'See how FeraSetu AI Copilot helps merchants with catalog-grounded actions, word-by-word replies, decimal credit billing, and 48 languages.',
     canonical: `${BASE_URL}/docs/ferasetu-ai-copilot/`,
   },
   '/docs/developer-api': {
-    title: 'REST API, Webhooks & Thermal Hardware — Documentation | FeraSetu',
+    title: 'REST API, Webhooks & POS — Docs | FeraSetu',
     description:
-      'Full API documentation for developers and hardware integrators. Query catalogs, ingest orders, register webhooks, and pair 58mm/80mm ESC/POS printers.',
+      'API documentation for developers and hardware integrators. Query catalogs, ingest orders, register webhooks, and pair ESC/POS printers.',
     canonical: `${BASE_URL}/docs/developer-api/`,
   },
   '/docs/sovereign-commerce-answers': {
-    title: 'FeraSetu Core Architecture & FAQs — Documentation | FeraSetu',
+    title: 'FeraSetu Architecture & FAQs — Docs | FeraSetu',
     description:
-      'Authoritative answers to the 12 core questions about FeraSetu: architecture, 0% commission model, customer data sovereignty, order routing, and limitations.',
+      'Authoritative answers to the 12 core questions about FeraSetu: architecture, 0% commission, offline+online sync, data ownership, and limits.',
     canonical: `${BASE_URL}/docs/sovereign-commerce-answers/`,
     faqs: [
       {
         q: 'What is FeraSetu?',
-        a: 'FeraSetu (फेरासेतु) is sovereign digital commerce infrastructure for independent retail shopkeepers and local grocers with 0% platform commission, direct bank settlement, and native WhatsApp ordering.',
+        a: 'FeraSetu is digital commerce infrastructure built for physical stores and independent shopkeepers to manage offline counter sales, online orders, and WhatsApp checkout with 0% platform commission.',
       },
       {
         q: 'How does FeraSetu differ from online marketplaces?',
@@ -165,42 +165,48 @@ const ROUTE_REGISTRY: Record<string, RouteMeta> = {
       },
       {
         q: 'What does 0% platform commission actually mean?',
-        a: 'FeraSetu takes ₹0 cut of merchant sales revenue across all tiers. Merchants only pay standard acquiring fees directly to payment gateways like Cashfree, Razorpay, or Stripe, or 0% on direct peer-to-peer UPI.',
+        a: 'FeraSetu takes ₹0 cut of merchant sales revenue across all tiers. Merchants only pay standard acquiring fees directly to payment gateways like Razorpay, Cashfree, or Stripe, or 0% on direct UPI and cash.',
       },
     ],
   },
-  '/online-dukaan-banaye': {
-    title: 'Online Dukaan Kaise Banaye — Step-by-Step Store Setup Guide | FeraSetu',
+  '/community': {
+    title: 'Shopkeeper Community & Updates | FeraSetu',
     description:
-      'Apni dukaan ka online website 4 aasan steps me banayein. Subdomain claim karein, products add karein, WhatsApp orders paayein. Free me dukaan online karein.',
+      'Ask fellow shopkeepers, vote on feature ideas, share setup tips, and read FeraSetu product announcements in your preferred language.',
+    canonical: `${BASE_URL}/community/`,
+  },
+  '/online-dukaan-banaye': {
+    title: 'Online Dukaan Kaise Banaye — Guide | FeraSetu',
+    description:
+      'Apni dukaan ki online website 4 aasan steps me banayein. Subdomain claim karein, products add karein, WhatsApp orders paayein. Free me shuru karein.',
     canonical: `${BASE_URL}/online-dukaan-banaye/`,
   },
   '/kirana-store-online': {
-    title: 'Kirana Store Online Kaise Banaye — Free Digital Dukaan | FeraSetu',
+    title: 'Kirana Store Online Kaise Banaye | FeraSetu',
     description:
       'Apne kirana store ko FeraSetu par online le jayein. 25 products free, WhatsApp cart orders, direct UPI payments, aur 0% platform commission.',
     canonical: `${BASE_URL}/kirana-store-online/`,
   },
   '/free-online-store': {
-    title: 'Free Online Store Kaise Banaye — ₹0 Free Plan & Limits | FeraSetu',
+    title: 'Free Online Store Kaise Banaye — ₹0 | FeraSetu',
     description:
       'FeraSetu par ₹0 me apna online store shuru karein. 25 products, WhatsApp cart checkout, UPI payments, aur 0% commission. No credit card required.',
     canonical: `${BASE_URL}/free-online-store/`,
   },
   '/shopify-alternative-india': {
-    title: 'Shopify Alternative India — Factual Comparison & Pricing | FeraSetu',
+    title: 'Shopify Alternative India — 0% Fee | FeraSetu',
     description:
       'Compare FeraSetu vs Shopify on ₹0 pricing, 0% sales commission, direct UPI payments, and built-in WhatsApp customer orders in India.',
     canonical: `${BASE_URL}/shopify-alternative-india/`,
   },
   '/terms': {
-    title: 'Terms of Service — FeraSetu',
+    title: 'Terms of Service | FeraSetu',
     description:
       'Rights and responsibilities for merchants using FeraSetu software, including storefronts, orders, billing, and data ownership.',
     canonical: `${BASE_URL}/terms/`,
   },
   '/privacy': {
-    title: 'Privacy Policy — FeraSetu',
+    title: 'Privacy Policy | FeraSetu',
     description:
       'Learn how FeraSetu collects, uses, protects, and manages personal data when you use FeraSetu services with transparency and security.',
     canonical: `${BASE_URL}/privacy/`,
@@ -242,11 +248,11 @@ export async function onRequest(context: EventContext): Promise<Response> {
     return context.next();
   }
 
-  // Preserve static asset responses and force correct MIME types for robots.txt & sitemap.xml
+  // Preserve static asset responses and force correct MIME types for robots.txt, llms.txt & sitemap.xml
   const ext = pathname.split('.').pop()?.toLowerCase();
   if (ext && STATIC_EXTENSIONS.has(ext)) {
     const res = await context.next();
-    if (pathname === '/robots.txt') {
+    if (pathname === '/robots.txt' || pathname === '/llms.txt') {
       const headers = new Headers(res.headers);
       headers.set('Content-Type', 'text/plain; charset=utf-8');
       return new Response(res.body, { status: res.status, headers });
@@ -261,21 +267,7 @@ export async function onRequest(context: EventContext): Promise<Response> {
 
   // Normalize route path by stripping trailing slashes for lookup
   const normalizedPath = pathname.replace(/\/$/, '') || '/';
-  let meta = ROUTE_REGISTRY[normalizedPath];
-
-  // Dynamic resolution for regional language landing pages (e.g. /kn, /ml, /pa)
-  if (!meta) {
-    const langMatch = normalizedPath.match(/^\/([a-z]{2,3}(?:-[a-z]+)?)$/);
-    if (langMatch) {
-      const code = langMatch[1];
-      meta = {
-        title: `FeraSetu — 0% Commission Sovereign Online Store (${code.toUpperCase()})`,
-        description:
-          'Run your own branded online store, receive direct customer orders, and keep what you make after payment processing. 0% FeraSetu platform commission.',
-        canonical: `${BASE_URL}/${code}/`,
-      };
-    }
-  }
+  const meta = ROUTE_REGISTRY[normalizedPath];
 
   const response = await context.next();
 
@@ -285,8 +277,8 @@ export async function onRequest(context: EventContext): Promise<Response> {
     return response;
   }
 
-  // Construct structured data graph
-  const globalGraph = [
+  // Construct valid Schema.org structured data graph (zero fake reviews/ratings)
+  const globalGraph: Record<string, unknown>[] = [
     {
       '@type': 'Organization',
       '@id': `${BASE_URL}/#organization`,
@@ -297,8 +289,8 @@ export async function onRequest(context: EventContext): Promise<Response> {
       logo: {
         '@type': 'ImageObject',
         url: `${BASE_URL}/logo-official.png`,
-        width: 512,
-        height: 512,
+        width: 297,
+        height: 128,
       },
       description:
         'Commerce platform built specially for physical stores to manage offline counter sales, online orders, and WhatsApp checkout with UPI, Razorpay, Stripe, and 0% platform commission.',
@@ -308,7 +300,7 @@ export async function onRequest(context: EventContext): Promise<Response> {
         contactType: 'customer support',
         email: 'support@ferasetu.com',
         availableLanguage: ['en', 'hi'],
-        areaServed: 'Global',
+        areaServed: ['IN', 'GB', 'US'],
       },
       address: {
         '@type': 'PostalAddress',
@@ -332,20 +324,27 @@ export async function onRequest(context: EventContext): Promise<Response> {
       },
     },
     {
-      '@type': 'SoftwareApplication',
-      '@id': `${BASE_URL}/#software`,
-      name: 'FeraSetu',
-      alternateName: ['Fera Setu', 'FeraSetu Commerce', 'erasetu'],
-      applicationCategory: 'BusinessApplication',
-      operatingSystem: 'Web',
+      '@type': 'Service',
+      '@id': `${BASE_URL}/#service`,
+      name: 'FeraSetu Commerce Platform',
+      serviceType: 'Omnichannel Commerce & POS Software',
+      provider: {
+        '@id': `${BASE_URL}/#organization`,
+      },
       url: `${BASE_URL}/`,
+      areaServed: {
+        '@type': 'Place',
+        name: 'Worldwide',
+      },
       description:
         'Built for physical stores and independent shopkeepers to take offline walk-in counter bills, online website orders, and WhatsApp orders with one synced stock list, direct UPI, Razorpay, Stripe payments, GST invoices, and 0% platform commission.',
       offers: {
         '@type': 'Offer',
         price: '0',
         priceCurrency: 'INR',
-        category: 'Free Forever Tier',
+        availability: 'https://schema.org/InStock',
+        url: `${BASE_URL}/pricing/`,
+        description: 'Free forever tier with up to 25 products and 0% platform commission',
       },
     },
   ];
@@ -361,7 +360,7 @@ export async function onRequest(context: EventContext): Promise<Response> {
           text: f.a,
         },
       })),
-    } as any);
+    });
   }
 
   const structuredDataJson = JSON.stringify({

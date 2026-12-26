@@ -78,6 +78,7 @@ const freeStoreArticleSchema = {
   description:
     'FeraSetu par ₹0 me apna online store shuru karein. 25 products, WhatsApp cart checkout, UPI payments, aur 0% commission. No credit card required.',
   url: 'https://ferasetu.com/free-online-store/',
+  image: 'https://ferasetu.com/logo-official.png',
   inLanguage: 'hi',
   author: {
     '@type': 'Organization',
@@ -91,10 +92,12 @@ const freeStoreArticleSchema = {
     logo: {
       '@type': 'ImageObject',
       url: 'https://ferasetu.com/logo-official.png',
+      width: 297,
+      height: 128,
     },
   },
   datePublished: '2026-10-15T00:00:00Z',
-  dateModified: '2026-11-10T00:00:00Z',
+  dateModified: '2026-12-26T00:00:00Z',
 };
 
 const freeStoreBreadcrumbSchema = {
@@ -105,13 +108,13 @@ const freeStoreBreadcrumbSchema = {
       '@type': 'ListItem',
       position: 1,
       name: 'Home',
-      item: 'https://ferasetu.com',
+      item: 'https://ferasetu.com/',
     },
     {
       '@type': 'ListItem',
       position: 2,
       name: 'Free Online Store',
-      item: 'https://ferasetu.com/free-online-store',
+      item: 'https://ferasetu.com/free-online-store/',
     },
   ],
 };
@@ -195,7 +198,7 @@ export default function FreeOnlineStore() {
   return (
     <PublicLayout>
       <SEO
-        title="Free Online Store Kaise Banaye — ₹0 Free Plan & Limits | FeraSetu"
+        title="Free Online Store Kaise Banaye — ₹0 | FeraSetu"
         description="FeraSetu par ₹0 me apna online store shuru karein. 25 products, WhatsApp cart checkout, UPI payments, aur 0% commission. No credit card required."
         type="article"
         structuredData={{

@@ -1,0 +1,35 @@
+# FeraSetu
+
+> FeraSetu is commerce infrastructure built for physical stores and independent shopkeepers. Manage offline walk-in counter billing, online website orders, and WhatsApp checkout from one synced stock list — with direct UPI, Razorpay, Stripe, or cash payments and 0% platform commission.
+
+## Core Facts
+- **Platform:** Official web platform at `https://ferasetu.com/`; merchant storefronts run on `*.ferasetu.store` or custom domains.
+- **Pricing (India):** Permanent Free tier (₹0/mo, up to 25 products), Pro (₹399/mo), Business (₹999/mo). 0% FeraSetu platform commission on every plan.
+- **Payments:** Direct UPI ID (straight to merchant bank), Razorpay (India cards, UPI, netbanking), Stripe (international cards), and Cash / Counter Pay.
+- **Offline + Online Sync:** Walk-in counter sales, WhatsApp orders, and website checkouts share one live inventory register with GST PDF invoices and 4-digit delivery OTPs.
+- **Data Ownership:** Merchants own 100% of customer names, phone numbers, addresses, and order histories, with CSV export anytime.
+- **AI & Localization:** FeraSetu AI Copilot is grounded in the merchant's live catalog and supports 48 regions/languages with decimal credit billing, feedback reviews, and support tickets.
+
+## Key Pages
+- [Home](https://ferasetu.com/): Offline counter & online orders for physical stores with 0% commission.
+- [Pricing](https://ferasetu.com/pricing/): Free ₹0 tier, Pro ₹399/mo, Business ₹999/mo, and global trial plans.
+- [Platform Comparisons](https://ferasetu.com/compare/): Side-by-side comparisons against Shopify, WooCommerce, BigCommerce, Dukaan, Wix, Squarespace, and online marketplaces.
+- [Shopify Alternative](https://ferasetu.com/compare/shopify-alternative/): 0% commission vs Shopify's up to 2% external gateway fee.
+- [WooCommerce Alternative](https://ferasetu.com/compare/woocommerce-alternative/): Managed edge commerce with zero server or plugin upkeep.
+- [BigCommerce Alternative](https://ferasetu.com/compare/bigcommerce-alternative/): Flat pricing with no forced revenue tier upgrades.
+- [Dukaan Alternative](https://ferasetu.com/compare/dukaan-alternative/): Direct bank payouts and full customer data ownership.
+- [Wix & Squarespace Alternative](https://ferasetu.com/compare/wix-squarespace-alternative/): Fast mobile checkout and native WhatsApp ordering.
+- [Marketplace Alternative](https://ferasetu.com/compare/marketplace-alternative/): Own customer relationships without 15%–30% marketplace cuts.
+- [Documentation](https://ferasetu.com/docs/): Setup guides, WhatsApp ordering, payments, custom domains, inventory, delivery OTPs, FeraSetu AI Copilot, and REST API.
+- [Architecture & FAQs](https://ferasetu.com/docs/sovereign-commerce-answers/): Authoritative answers to the 12 core questions about FeraSetu.
+- [Community](https://ferasetu.com/community/): Multilingual shopkeeper discussions, feature requests, and product updates.
+
+## Guides (Hindi / Hinglish)
+- [Free Online Store Kaise Banaye](https://ferasetu.com/free-online-store/): ₹0 free plan features and limits.
+- [Shopify Alternative India](https://ferasetu.com/shopify-alternative-india/): Honest cost and feature comparison for Indian retailers.
+- [Online Dukaan Kaise Banaye](https://ferasetu.com/online-dukaan-banaye/): 4-step guide to launching a digital storefront.
+- [Kirana Store Online Kaise Banaye](https://ferasetu.com/kirana-store-online/): Grocery variants, delivery/pickup, and UPI ordering.
+
+## Policies
+- [Terms of Service](https://ferasetu.com/terms/)
+- [Privacy Policy](https://ferasetu.com/privacy/)

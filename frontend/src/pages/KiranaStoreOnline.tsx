@@ -66,6 +66,7 @@ const kiranaArticleSchema = {
   description:
     'Apne kirana store ko FeraSetu par online le jayein. 25 products free, WhatsApp cart orders, direct UPI payments, aur 0% platform commission.',
   url: 'https://ferasetu.com/kirana-store-online/',
+  image: 'https://ferasetu.com/logo-official.png',
   inLanguage: 'hi',
   author: {
     '@type': 'Organization',
@@ -79,10 +80,12 @@ const kiranaArticleSchema = {
     logo: {
       '@type': 'ImageObject',
       url: 'https://ferasetu.com/logo-official.png',
+      width: 297,
+      height: 128,
     },
   },
   datePublished: '2026-10-15T00:00:00Z',
-  dateModified: '2026-11-10T00:00:00Z',
+  dateModified: '2026-12-26T00:00:00Z',
 };
 
 const kiranaBreadcrumbSchema = {
@@ -93,13 +96,13 @@ const kiranaBreadcrumbSchema = {
       '@type': 'ListItem',
       position: 1,
       name: 'Home',
-      item: 'https://ferasetu.com',
+      item: 'https://ferasetu.com/',
     },
     {
       '@type': 'ListItem',
       position: 2,
       name: 'Kirana Store Online',
-      item: 'https://ferasetu.com/kirana-store-online',
+      item: 'https://ferasetu.com/kirana-store-online/',
     },
   ],
 };
@@ -149,7 +152,7 @@ export default function KiranaStoreOnline() {
   return (
     <PublicLayout>
       <SEO
-        title="Kirana Store Online Kaise Banaye — Free Digital Dukaan | FeraSetu"
+        title="Kirana Store Online Kaise Banaye | FeraSetu"
         description="Apne kirana store ko FeraSetu par online le jayein. 25 products free, WhatsApp cart orders, direct UPI payments, home delivery & pickup options, 0% commission."
         type="article"
         structuredData={{

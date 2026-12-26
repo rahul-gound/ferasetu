@@ -622,24 +622,25 @@ export default function DocsPage() {
   return (
     <PublicLayout>
       <SEO
-        title={activeDoc ? `${activeDoc.title} — Guides & Documentation | FeraSetu` : "Documentation & Merchant Help Center | FeraSetu"}
-        description={activeDoc ? activeDoc.summary : "Official documentation, setup guides, WhatsApp checkout guides, 0% commission payment architecture, and API references for global shopkeepers."}
-        url={activeDoc ? `https://ferasetu.com/docs/${activeDoc.id}` : "https://ferasetu.com/docs"}
+        title={activeDoc ? `${activeDoc.title.slice(0, 42)} | FeraSetu` : "Docs & Merchant Help Center | FeraSetu"}
+        description={activeDoc ? activeDoc.summary : "Official FeraSetu docs and guides for independent merchants: setup, offline billing, WhatsApp orders, UPI, Razorpay, Stripe, and custom domains."}
+        url={activeDoc ? `https://ferasetu.com/docs/${activeDoc.id}/` : "https://ferasetu.com/docs/"}
         type="article"
         breadcrumbs={[
-          { name: 'Home', url: 'https://ferasetu.com' },
-          { name: 'Documentation', url: 'https://ferasetu.com/docs' },
-          ...(activeDoc ? [{ name: activeDoc.title, url: `https://ferasetu.com/docs/${activeDoc.id}` }] : [])
+          { name: 'Home', url: 'https://ferasetu.com/' },
+          { name: 'Documentation', url: 'https://ferasetu.com/docs/' },
+          ...(activeDoc ? [{ name: activeDoc.title, url: `https://ferasetu.com/docs/${activeDoc.id}/` }] : [])
         ]}
         structuredData={activeDoc ? [
           {
             '@type': 'TechArticle',
-            '@id': `https://ferasetu.com/docs/${activeDoc.id}#article`,
+            '@id': `https://ferasetu.com/docs/${activeDoc.id}/#article`,
             headline: activeDoc.title,
             description: activeDoc.summary,
-            url: `https://ferasetu.com/docs/${activeDoc.id}`,
-            datePublished: '2024-01-01',
-            dateModified: '2026-11-10',
+            url: `https://ferasetu.com/docs/${activeDoc.id}/`,
+            image: 'https://ferasetu.com/logo-official.png',
+            datePublished: '2024-01-01T00:00:00Z',
+            dateModified: '2026-12-26T00:00:00Z',
             author: {
               '@type': 'Organization',
               name: 'FeraSetu',
@@ -648,7 +649,13 @@ export default function DocsPage() {
             publisher: {
               '@type': 'Organization',
               name: 'FeraSetu',
-              url: 'https://ferasetu.com/'
+              url: 'https://ferasetu.com/',
+              logo: {
+                '@type': 'ImageObject',
+                url: 'https://ferasetu.com/logo-official.png',
+                width: 297,
+                height: 128
+              }
             }
           }
         ] : undefined}

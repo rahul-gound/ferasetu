@@ -133,7 +133,7 @@ export default function LandingPage() {
   return (
     <PublicLayout>
       <SEO
-        title="FeraSetu — Offline & Online Orders for Physical Stores (0% Commission)"
+        title="FeraSetu — Offline & Online Store (0% Commission)"
         description="Built for physical stores to manage offline counter sales, online orders, and WhatsApp checkout. Accept UPI, Razorpay, or Stripe with 0% commission."
         canonicalPath="/"
       />
@@ -205,7 +205,8 @@ export default function LandingPage() {
                   width={1200}
                   height={900}
                   loading="eager"
-                  decoding="sync"
+                  decoding="async"
+                  fetchPriority="high"
                   onError={(e) => {
                     const el = e.currentTarget;
                     if (!el.dataset.fallback) {

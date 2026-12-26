@@ -51,6 +51,8 @@ export default function PublicFooter() {
               <li><a href="/#how-it-works" className="hover:text-white transition-colors">How it works</a></li>
               <li><Link to={getLocalizedLink('/pricing')} className="hover:text-white transition-colors">Pricing</Link></li>
               <li><Link to={getLocalizedLink('/docs')} className="hover:text-white transition-colors">Documentation</Link></li>
+              <li><Link to={getLocalizedLink('/docs/payments-zero-commission')} className="hover:text-white transition-colors">UPI, Razorpay &amp; Stripe</Link></li>
+              <li><Link to={getLocalizedLink('/docs/sovereign-commerce-answers')} className="hover:text-white transition-colors">FAQs &amp; Architecture</Link></li>
               <li><Link to={getLocalizedLink('/community')} className="hover:text-white transition-colors">Community</Link></li>
             </ul>
           </div>
@@ -64,6 +66,8 @@ export default function PublicFooter() {
               <li><Link to={getLocalizedLink('/compare/woocommerce-alternative')} className="hover:text-white transition-colors">WooCommerce alternative</Link></li>
               <li><Link to={getLocalizedLink('/compare/bigcommerce-alternative')} className="hover:text-white transition-colors">BigCommerce alternative</Link></li>
               <li><Link to={getLocalizedLink('/compare/dukaan-alternative')} className="hover:text-white transition-colors">Dukaan alternative</Link></li>
+              <li><Link to={getLocalizedLink('/compare/wix-squarespace-alternative')} className="hover:text-white transition-colors">Wix &amp; Squarespace</Link></li>
+              <li><Link to={getLocalizedLink('/compare/marketplace-alternative')} className="hover:text-white transition-colors">Marketplace alternative</Link></li>
             </ul>
           </div>
 

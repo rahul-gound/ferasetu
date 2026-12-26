@@ -53,7 +53,7 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
     slug: 'shopify-alternative',
     competitorName: 'Shopify',
     competitorCategory: 'Proprietary App-Tax Commerce',
-    title: 'Shopify Alternative — 0% Sales Commission | FeraSetu',
+    title: 'Shopify Alternative — 0% Commission | FeraSetu',
     metaDescription:
       'Compare FeraSetu vs Shopify. 0% platform commission, direct bank settlement, native WhatsApp cart checkout, and zero 3rd-party transaction penalties.',
     h1: 'The 0% Commission Shopify Alternative for Independent Retailers',
@@ -234,7 +234,7 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
     slug: 'woocommerce-alternative',
     competitorName: 'WooCommerce',
     competitorCategory: 'Self-Hosted WordPress Plugin',
-    title: 'WooCommerce Alternative — Zero Server Maintenance & 0% Commission | FeraSetu',
+    title: 'WooCommerce Alternative — 0% Fee | FeraSetu',
     metaDescription:
       'Compare FeraSetu vs WooCommerce. Skip server maintenance, plugin conflicts, and monthly hosting upkeep with a managed online store.',
     h1: 'The Fast, Managed WooCommerce Alternative with Zero Plugin Bloat',
@@ -402,7 +402,7 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
     slug: 'bigcommerce-alternative',
     competitorName: 'BigCommerce',
     competitorCategory: 'Enterprise SaaS Commerce',
-    title: 'BigCommerce Alternative — Flat Plans, 0% Commission | FeraSetu',
+    title: 'BigCommerce Alternative — 0% Fee | FeraSetu',
     metaDescription:
       'Compare FeraSetu vs BigCommerce. Avoid forced annual sales-tier upgrades with simple flat monthly plans and 0% commission starting at ₹0.',
     h1: 'A Simpler BigCommerce Alternative Without Forced Sales-Tier Upgrades',
@@ -543,7 +543,7 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
     slug: 'dukaan-alternative',
     competitorName: 'Dukaan',
     competitorCategory: 'Storefront SaaS App',
-    title: 'Dukaan Alternative — Transparent 0% Commission Commerce | FeraSetu',
+    title: 'Dukaan Alternative — 0% Commission | FeraSetu',
     metaDescription:
       'Compare FeraSetu vs Dukaan. Keep ownership of your customer data, pay 0% sales commission, and receive direct bank payouts with clear monthly plans.',
     h1: 'The Independent Dukaan Alternative with 100% Data & Domain Ownership',
@@ -684,7 +684,7 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
     slug: 'wix-squarespace-alternative',
     competitorName: 'Wix & Squarespace',
     competitorCategory: 'Generic Website Builders',
-    title: 'Wix & Squarespace Alternative — Modern Commerce Infrastructure | FeraSetu',
+    title: 'Wix & Squarespace Alternative | FeraSetu',
     metaDescription:
       'Compare FeraSetu vs Wix and Squarespace. Practical mobile storefronts, built-in WhatsApp ordering, and 0% sales commission.',
     h1: 'The Fast, Commerce-Focused Wix & Squarespace Alternative',
@@ -824,7 +824,7 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
     slug: 'marketplace-alternative',
     competitorName: 'Traditional Marketplaces',
     competitorCategory: 'Centralized Toll Marketplaces (Amazon, Flipkart, Swiggy)',
-    title: 'Online Marketplace Alternative — 0% Commission Direct Commerce | FeraSetu',
+    title: 'Marketplace Alternative — 0% Fee | FeraSetu',
     metaDescription:
       'Compare FeraSetu vs online marketplaces. Keep 100% customer revenue, own direct buyer contact details, and stop paying 15-30% commissions on every sale.',
     h1: 'Keep Your Customers Instead of Paying 15%–30% Marketplace Fees',

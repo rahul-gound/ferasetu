@@ -47,7 +47,7 @@ export default {
   'nav.closeMenu': 'Close menu',
 
   // SEO
-  "seo.landing.title": "FeraSetu — Offline & Online Orders for Physical Stores (0% Commission)",
+  "seo.landing.title": "FeraSetu — Offline & Online Store (0% Commission)",
   "seo.landing.desc": "Built for physical stores to manage offline counter sales, online orders, and WhatsApp checkout. Accept UPI, Razorpay, or Stripe with 0% commission.",
 
   // Hero

@@ -872,8 +872,9 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
   return (
     <>
       <SEO
-        title="Community — FeraSetu"
-        description="Ask fellow shopkeepers, share feature ideas, and follow product updates in your language."
+        title="Shopkeeper Community & Updates | FeraSetu"
+        description="Ask fellow shopkeepers, vote on feature ideas, share setup tips, and read FeraSetu product announcements in your preferred language."
+        canonicalPath="/community"
       />
 
       <div className={`${containerClass} min-w-0 font-sans text-[#0F172A]`}>

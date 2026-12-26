@@ -81,13 +81,13 @@ const shopifyBreadcrumbSchema = {
       '@type': 'ListItem',
       position: 1,
       name: 'Home',
-      item: 'https://ferasetu.com',
+      item: 'https://ferasetu.com/',
     },
     {
       '@type': 'ListItem',
       position: 2,
       name: 'Shopify Alternative India',
-      item: 'https://ferasetu.com/shopify-alternative-india',
+      item: 'https://ferasetu.com/shopify-alternative-india/',
     },
   ],
 };
@@ -104,7 +104,7 @@ const FACTUAL_COMPARISON = [
     category: 'Software Cost',
     feature: 'Growth / Business Tier',
     shopify: '₹7,499 / mo (Shopify Plan)',
-    fera: '₹399 / mo (FeraSetu Business)',
+    fera: '₹399 / mo (FeraSetu Pro)',
     advantage: 'fera',
   },
   {
@@ -162,7 +162,7 @@ export default function ShopifyAlternativeIndia() {
   return (
     <PublicLayout>
       <SEO
-        title="Shopify Alternative India — Factual Comparison & Pricing | FeraSetu"
+        title="Shopify Alternative India — 0% Fee | FeraSetu"
         description="Compare FeraSetu vs Shopify on ₹0 pricing, 0% sales commission, direct UPI payments, and built-in WhatsApp customer orders in India."
         structuredData={{
           '@graph': [shopifyAlternativeFaqSchema, shopifyBreadcrumbSchema],

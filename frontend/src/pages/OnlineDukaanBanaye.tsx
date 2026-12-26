@@ -73,6 +73,7 @@ const dukaanArticleSchema = {
   description:
     'Apni dukaan ka online website 4 aasan steps me banayein. Subdomain claim karein, products add karein, WhatsApp orders paayein. Free me dukaan online karein.',
   url: 'https://ferasetu.com/online-dukaan-banaye/',
+  image: 'https://ferasetu.com/logo-official.png',
   inLanguage: 'hi',
   author: {
     '@type': 'Organization',
@@ -86,10 +87,12 @@ const dukaanArticleSchema = {
     logo: {
       '@type': 'ImageObject',
       url: 'https://ferasetu.com/logo-official.png',
+      width: 297,
+      height: 128,
     },
   },
   datePublished: '2026-10-15T00:00:00Z',
-  dateModified: '2026-11-10T00:00:00Z',
+  dateModified: '2026-12-26T00:00:00Z',
 };
 
 const dukaanBreadcrumbSchema = {
@@ -100,13 +103,13 @@ const dukaanBreadcrumbSchema = {
       '@type': 'ListItem',
       position: 1,
       name: 'Home',
-      item: 'https://ferasetu.com',
+      item: 'https://ferasetu.com/',
     },
     {
       '@type': 'ListItem',
       position: 2,
       name: 'Online Dukaan Banaye',
-      item: 'https://ferasetu.com/online-dukaan-banaye',
+      item: 'https://ferasetu.com/online-dukaan-banaye/',
     },
   ],
 };
@@ -161,7 +164,7 @@ export default function OnlineDukaanBanaye() {
   return (
     <PublicLayout>
       <SEO
-        title="Online Dukaan Kaise Banaye — Step-by-Step Store Setup Guide | FeraSetu"
+        title="Online Dukaan Kaise Banaye — Guide | FeraSetu"
         description="Apni dukaan ka online website 4 aasan steps me banayein. Subdomain claim karein, products add karein, WhatsApp orders paayein. Free me dukaan online karein."
         type="article"
         structuredData={{

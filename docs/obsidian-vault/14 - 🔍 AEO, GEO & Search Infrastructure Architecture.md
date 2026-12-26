@@ -57,7 +57,12 @@ All comparisons feature verified fee matrices, 3-step migration guides, and sche
 
 ## 5. Technical Validation & Edge Deployment
 - **Trailing Slash Invariant:** All sitemap URLs and edge canonicals end in `/` to prevent Cloudflare Pages 308 redirects.
-- **Meta Description Boundary:** All core prerendered descriptions strictly bounded between 100 and 160 characters.
-- **IndexNow Automated Ping:** 32-character hex key file (`c96b8e39f72b4c10a184e9d1bf7b9a2d.txt`) for instant search engine recrawl.
-- **Automated Verification:** Verified via `frontend/tests/seo-audit.test.ts` (9/9 tests passing).
-- **Positioning Update (2026-12-26):** Updated root title, meta description (148 chars), Open Graph/Twitter tags, `Organization` & `SoftwareApplication` JSON-LD schemas, `prerender-seo.mjs` semantic body, and `frontend/src/i18n/en.ts` to lead with **physical stores managing offline counter sales + online & WhatsApp orders**, **UPI / Razorpay / Stripe payments**, and **0% platform commission**.
+- **Title & Meta Description Boundaries:** All 26 canonical route titles strictly <= 60 characters; all descriptions strictly bounded between 100 and 160 characters.
+- **Valid Schema.org Graph:** Global `Organization` (exact `297x128` logo dimensions), `WebSite`, and `Service` (replaced ratingless `SoftwareApplication` to clear Google Rich Results validation errors across all pages with zero fabricated ratings). `SEOHead.tsx` recursively flattens nested `@graph` containers and strips nested `@context` keys.
+- **Zero Orphan Pages:** All 26 canonical URLs (including `/compare/marketplace-alternative/`, all 10 `/docs/*` pages, and `/community/`) are linked directly in the prerendered semantic header/footer and `PublicFooter.tsx`.
+- **HTML `lang` & Canonical Hreflang:** Canonical `lang` normalization (`toValidBcp47Lang`) maps internal codes (`hi-latn` → `hi-Latn`, `en-gb` → `en-GB`, `gom` → `kok`, etc.). Stopped emitting duplicate redirecting `/:lang/` prerender pages and hreflang links while `LanguageRouteGuard` redirects un-translated prefixes.
+- **Performance Optimizations:** Enabled `cssMinify: true` in Vite, eliminated duplicate Google Fonts `Inter` download, converted remaining Google Fonts CSS to non-blocking `preload`, added `fetchPriority="high"` to hero LCP image, and added long-term `Cache-Control` headers for `/assets/*` and images.
+- **GEO / AI Search Manifest:** Added `frontend/public/llms.txt` documenting offline+online physical store positioning, UPI/Razorpay/Stripe payments, 0% commission, and accurate pricing (Free ₹0, Pro ₹399/mo, Business ₹999/mo).
+- **IndexNow Automated Ping:** 32-character hex key file (`c96b8e39f72b4c10a184e9d1bf7b9a2d.txt`) + `npm run seo:sitemap` and `npm run seo:indexnow` (`--dry-run` verified).
+- **Automated Verification:** Verified via `frontend/tests/seo-audit.test.ts` (10/10 tests passing).
+- **Positioning Update (2026-12-26):** Updated root title, meta description, Open Graph/Twitter tags, `Organization` & `Service` JSON-LD schemas, `prerender-seo.mjs` semantic body, `functions/_middleware.ts`, `llms.txt`, and `frontend/src/i18n/en.ts` to lead with **physical stores managing offline counter sales + online & WhatsApp orders**, **UPI / Razorpay / Stripe payments**, and **0% platform commission**.

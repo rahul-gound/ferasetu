@@ -16,7 +16,7 @@ export default defineConfig({
     include: ['react-is']
   },
   build: {
-    cssMinify: false,
+    cssMinify: true,
     sourcemap: false,
     commonjsOptions: {
       include: [/node_modules/],
