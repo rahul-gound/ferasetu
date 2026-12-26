@@ -8,9 +8,17 @@
 
 import { OFFICIAL_API_PRICING_PER_1M_USD, TRANSLATION_CAPABILITIES } from './capabilities.js';
 
-// $0.001 of official reference API usage = 1 FeraSetu AI credit (whole integer deductions).
-export const CREDIT_UNIT_USD = 0.001;
-export const MAX_CREDITS_PER_MESSAGE = 25;
+// INTERNAL ONLY — NEVER disclose dollar-to-credit conversion to customers.
+// 20 credits = $2.00 USD internal value => 1 credit = $0.10 USD.
+export const CREDIT_UNIT_USD = 0.10;
+export const MIN_CREDITS_PER_MESSAGE = 0.01;
+export const MAX_CREDITS_PER_MESSAGE = 20;
+
+export function roundCredits(value) {
+  const num = Number(value);
+  if (!Number.isFinite(num) || num <= 0) return 0;
+  return Math.round(num * 1000) / 1000;
+}
 
 export const COMPLEXITY_MULTIPLIERS = {
   simple: 1.0,
@@ -99,11 +107,11 @@ export function calculateDynamicCredits({
   const normComplexity = COMPLEXITY_MULTIPLIERS[complexity] ? complexity : 'simple';
   const multiplier = COMPLEXITY_MULTIPLIERS[normComplexity];
   const rawCredits = (referenceCostUsd / CREDIT_UNIT_USD) * multiplier;
-  const minCredits = normComplexity === 'complex' ? 2 : 1;
 
-  const creditsToDeduct = Math.min(
-    MAX_CREDITS_PER_MESSAGE,
-    Math.max(minCredits, Math.ceil(rawCredits))
+  // Round UP to 3 decimal places (0.001 precision) so decimal credits accurately reflect token usage
+  const ceilToThousandth = Math.ceil(rawCredits * 1000) / 1000;
+  const creditsToDeduct = roundCredits(
+    Math.min(MAX_CREDITS_PER_MESSAGE, Math.max(MIN_CREDITS_PER_MESSAGE, ceilToThousandth))
   );
 
   return {

@@ -4037,13 +4037,14 @@ async function handleV1AIChat(request, env) {
     (shopCtx.user?.phone && ['+33', '+49', '+34', '+39', '+31', '+32', '+44', '+43', '+351'].some(p => shopCtx.user.phone.startsWith(p)));
 
   let reserved = false;
+  const RESERVED_CREDITS = 0.01;
   const now = new Date().toISOString();
 
   if (!isEUMarket) {
-    // Atomic credit reservation in D1 BEFORE calling AI to prevent concurrent overspending
+    // Atomic decimal credit reservation in D1 BEFORE calling AI to prevent concurrent overspending
     const reserveResult = await env.DB.prepare(
-      'UPDATE users SET ai_credits_balance = ai_credits_balance - 1, ai_credits_used_month = ai_credits_used_month + 1, updated_at = ? WHERE id = ? AND ai_credits_balance > 0'
-    ).bind(now, me.$id).run();
+      'UPDATE users SET ai_credits_balance = MAX(0, ROUND(ai_credits_balance - ?, 3)), ai_credits_used_month = ROUND(COALESCE(ai_credits_used_month, 0) + ?, 3), updated_at = ? WHERE id = ? AND ai_credits_balance > 0'
+    ).bind(RESERVED_CREDITS, RESERVED_CREDITS, now, me.$id).run();
 
     reserved = (reserveResult?.meta?.changes ?? reserveResult?.changes ?? 0) > 0;
     if (!reserved) {
@@ -4130,30 +4131,30 @@ async function handleV1AIChat(request, env) {
     if (isScheduledOrUnconfigured && reserved) {
       try {
         await env.DB.prepare(
-          'UPDATE users SET ai_credits_balance = ai_credits_balance + 1, ai_credits_used_month = MAX(0, ai_credits_used_month - 1), updated_at = ? WHERE id = ?'
-        ).bind(new Date().toISOString(), me.$id).run();
+          'UPDATE users SET ai_credits_balance = ROUND(ai_credits_balance + ?, 3), ai_credits_used_month = MAX(0, ROUND(COALESCE(ai_credits_used_month, 0) - ?, 3)), updated_at = ? WHERE id = ?'
+        ).bind(RESERVED_CREDITS, RESERVED_CREDITS, new Date().toISOString(), me.$id).run();
       } catch (refundErr) {
         console.error('[credits] Failed to refund reserved credit for EU/unconfigured response:', refundErr);
       }
     } else if (reserved) {
-      // Dynamic credit true-up: bill by complexity + model + official API pricing (Together AI ref),
-      // even when the upstream gateway (GrexLabs / Cheaper Inference) served the response for free.
-      const computedCredits = Math.max(1, Number(routerResponse.usage?.creditsToDeduct) || 1);
-      const extraToDeduct = Math.max(0, computedCredits - 1);
+      // Dynamic decimal credit true-up (internal rate stays strictly server-side; never exposed to client)
+      const round3 = (n) => Math.round(Number(n) * 1000) / 1000;
+      const computedCredits = Math.max(RESERVED_CREDITS, round3(routerResponse.usage?.creditsToDeduct || RESERVED_CREDITS));
+      const extraToDeduct = round3(Math.max(0, computedCredits - RESERVED_CREDITS));
       creditsDeducted = computedCredits;
 
       if (extraToDeduct > 0) {
         try {
           await env.DB.prepare(
-            'UPDATE users SET ai_credits_balance = MAX(0, ai_credits_balance - ?), ai_credits_used_month = ai_credits_used_month + ?, updated_at = ? WHERE id = ?'
+            'UPDATE users SET ai_credits_balance = MAX(0, ROUND(ai_credits_balance - ?, 3)), ai_credits_used_month = ROUND(COALESCE(ai_credits_used_month, 0) + ?, 3), updated_at = ? WHERE id = ?'
           ).bind(extraToDeduct, extraToDeduct, new Date().toISOString(), me.$id).run();
         } catch (trueUpErr) {
           console.error('[credits] Failed to apply dynamic credit true-up:', trueUpErr);
-          creditsDeducted = 1;
+          creditsDeducted = RESERVED_CREDITS;
         }
       }
 
-      // Record transparent usage log in D1
+      // Record internal usage & reference cost in D1 (visible only to admin analytics)
       try {
         await env.DB.prepare(`
           INSERT INTO ai_usage_logs (id, user_id, model, prompt_tokens, completion_tokens, cost, credits_used, usage_type, created_at)
@@ -4174,23 +4175,14 @@ async function handleV1AIChat(request, env) {
       }
     }
 
-    // Query remaining credit balance
+    // Query remaining credit balance (rounded cleanly to 3 decimals)
     const updatedUser = await env.DB.prepare('SELECT ai_credits_balance FROM users WHERE id = ?').bind(me.$id).first();
-    const currentBalance = updatedUser?.ai_credits_balance ?? 0;
+    const currentBalance = Math.round(Number(updatedUser?.ai_credits_balance ?? 0) * 1000) / 1000;
 
+    // Customer-safe summary ONLY — never expose dollar pricing, Together AI ref, or free-tier margin
     const creditBreakdown = {
-      model: routerResponse.model,
-      provider: routerResponse.provider,
       complexity: routerResponse.complexity || routerResponse.usage?.complexity || 'simple',
-      promptTokens: Number(routerResponse.usage?.promptTokens) || 0,
-      completionTokens: Number(routerResponse.usage?.completionTokens) || 0,
       totalTokens: Number(routerResponse.usage?.totalTokens) || 0,
-      officialPricingSource: routerResponse.usage?.officialPricingSource || 'together_ai',
-      officialModelRef: routerResponse.usage?.officialModelRef || 'deepseek-v4.1-flash',
-      referenceCostUsd: Number(routerResponse.usage?.estimatedCostUsd) || 0,
-      actualCostUsd: Number(routerResponse.usage?.actualCostUsd) || 0,
-      savedUsd: Number(routerResponse.usage?.savedUsd) || 0,
-      upstreamFree: Boolean(routerResponse.usage?.upstreamFree),
       creditsDeducted,
       remainingCredits: currentBalance,
     };
@@ -4218,7 +4210,6 @@ async function handleV1AIChat(request, env) {
       feedbackLogged,
       designGuidance: routerResponse.designGuidance || { designIntent: false, vagueWebsiteRequest: false },
       routing: routerResponse.routing,
-      usage: routerResponse.usage,
       degraded: routerResponse.degraded || false,
       translationBackFailed: routerResponse.translationBackFailed || false,
     });
@@ -4227,8 +4218,8 @@ async function handleV1AIChat(request, env) {
     if (reserved) {
       try {
         await env.DB.prepare(
-          'UPDATE users SET ai_credits_balance = ai_credits_balance + 1, ai_credits_used_month = MAX(0, ai_credits_used_month - 1), updated_at = ? WHERE id = ?'
-        ).bind(new Date().toISOString(), me.$id).run();
+          'UPDATE users SET ai_credits_balance = ROUND(ai_credits_balance + ?, 3), ai_credits_used_month = MAX(0, ROUND(COALESCE(ai_credits_used_month, 0) - ?, 3)), updated_at = ? WHERE id = ?'
+        ).bind(RESERVED_CREDITS, RESERVED_CREDITS, new Date().toISOString(), me.$id).run();
       } catch (refundErr) {
         console.error('[credits] Failed to refund reserved credit:', refundErr);
       }

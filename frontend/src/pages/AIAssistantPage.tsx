@@ -6,6 +6,7 @@ import api from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { SUPPORTED_LANGUAGES } from '../i18n';
+import { formatCredits, useWordByWordReveal } from '../components/ai/useWordByWordReveal';
 
 interface Message {
   id: string;
@@ -16,6 +17,7 @@ interface Message {
   isThinking?: boolean;
   creditsDeducted?: number;
   remainingCredits?: number;
+  animateReveal?: boolean;
 }
 
 const QUICK_CHIPS = [
@@ -39,6 +41,10 @@ function formatContent(text: string): ReactNode {
 function ChatMessage({ message }: { message: Message }) {
   const isUser = message.role === 'user';
   const contentStr = typeof message?.content === 'string' ? message.content : '';
+  const { displayedText, isRevealing, skip } = useWordByWordReveal(
+    contentStr,
+    Boolean(!isUser && message.animateReveal)
+  );
   const isWebsiteOnboarding = contentStr.includes('designed your website');
   const [showThoughts, setShowThoughts] = useState(false);
   
@@ -100,9 +106,27 @@ function ChatMessage({ message }: { message: Message }) {
           border: isUser ? 'none' : '1px solid var(--border)',
           fontSize: '14px', lineHeight: 1.6,
           boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
-          position: 'relative'
-        }}>
-          {formatContent(message.content)}
+          position: 'relative',
+          cursor: isRevealing ? 'pointer' : undefined
+        }}
+          onClick={isRevealing ? skip : undefined}
+          title={isRevealing ? 'Click to show full reply' : undefined}
+        >
+          {formatContent(displayedText)}
+          {isRevealing && (
+            <span
+              aria-hidden="true"
+              style={{
+                display: 'inline-block',
+                width: '6px',
+                height: '14px',
+                marginLeft: '3px',
+                background: '#0052FF',
+                verticalAlign: 'middle',
+                borderRadius: '2px',
+              }}
+            />
+          )}
           
           {isWebsiteOnboarding && (
             <button 
@@ -234,6 +258,7 @@ export default function AIAssistantPage() {
         model: data.model || 'fera-ai',
         creditsDeducted: data.creditsDeducted,
         remainingCredits: data.aiCreditsBalance,
+        animateReveal: true,
       }]);
       
       if (autoPlay) {
@@ -332,7 +357,7 @@ export default function AIAssistantPage() {
           </div>
           <div className="header-actions">
             <button onClick={() => window.location.href = '/ai-credits'} className="action-btn active" title="Buy AI credits">
-              {user?.ai_credits_balance ?? 0} credits left
+              {formatCredits(user?.ai_credits_balance ?? 0)} credits left
             </button>
             <button 
               onClick={() => setAutoPlay(!autoPlay)} 

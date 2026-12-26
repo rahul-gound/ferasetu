@@ -75,6 +75,7 @@ const AdminOrdersPage = lazy(() => import('./pages/AdminOrdersPage'));
 const AdminTicketsPage = lazy(() => import('./pages/AdminTicketsPage'));
 const AdminErrorLogsPage = lazy(() => import('./pages/AdminErrorLogsPage'));
 const AdminFeedbackPage = lazy(() => import('./pages/AdminFeedbackPage'));
+const AdminAiReviewsPage = lazy(() => import('./pages/AdminAiReviewsPage'));
 const AdminSystemPage = lazy(() => import('./pages/AdminSystemPage'));
 const AdminQAPage = lazy(() => import('./pages/AdminQAPage'));
 const AdminQARunDetailPage = lazy(() => import('./pages/AdminQARunDetailPage'));
@@ -344,6 +345,7 @@ function AppRoutes() {
           <Route path="orders" element={<AdminOrdersPage />} />
           <Route path="tickets" element={<AdminTicketsPage />} />
           <Route path="feedback" element={<AdminFeedbackPage />} />
+          <Route path="ai-reviews" element={<AdminAiReviewsPage />} />
           <Route path="community" element={<AdminCommunityPage />} />
           <Route path="broadcasts" element={<AdminBroadcastsPage />} />
           <Route path="errors" element={<AdminErrorLogsPage />} />

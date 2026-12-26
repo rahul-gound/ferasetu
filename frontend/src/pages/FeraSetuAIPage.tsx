@@ -50,6 +50,7 @@ import { SUPPORTED_LANGUAGES } from '../i18n';
 import { Button } from '../components/ui/button';
 import FeraStoreCanvas from '../components/ai/FeraStoreCanvas';
 import WebsiteDesignQuestionsCard from '../components/ai/WebsiteDesignQuestionsCard';
+import { formatCredits, useWordByWordReveal } from '../components/ai/useWordByWordReveal';
 import {
   applyPromptPatchToStore,
   type StoreCanvasState,
@@ -79,18 +80,8 @@ interface ProposedAction {
 }
 
 interface CreditBreakdown {
-  model?: string;
-  provider?: string;
   complexity?: 'simple' | 'standard' | 'complex';
-  promptTokens?: number;
-  completionTokens?: number;
   totalTokens?: number;
-  officialPricingSource?: string;
-  officialModelRef?: string;
-  referenceCostUsd?: number;
-  actualCostUsd?: number;
-  savedUsd?: number;
-  upstreamFree?: boolean;
   creditsDeducted?: number;
   remainingCredits?: number;
 }
@@ -114,6 +105,7 @@ interface Message {
   ticketCreated?: TicketCreatedInfo;
   feedbackLogged?: boolean;
   showDesignForm?: boolean;
+  animateReveal?: boolean;
   image?: string;
 }
 
@@ -347,6 +339,10 @@ function MessageTurn({
   const [copied, setCopied] = useState(false);
 
   const contentStr = typeof message.content === 'string' ? message.content : '';
+  const { displayedText, isRevealing, skip } = useWordByWordReveal(
+    contentStr,
+    Boolean(!isUser && message.animateReveal)
+  );
   const thoughtMatch = contentStr.match(/<think>([\s\S]*?)<\/think>/);
   const thoughts = thoughtMatch ? thoughtMatch[1].trim() : null;
   const plainText = contentStr
@@ -407,8 +403,20 @@ function MessageTurn({
         </div>
       )}
 
-      {/* Borderless Editorial Assistant Reply */}
-      <EditorialProse text={contentStr} />
+      {/* Borderless Editorial Assistant Reply (word-by-word reveal for new messages) */}
+      <div
+        onClick={isRevealing ? skip : undefined}
+        className={isRevealing ? 'cursor-pointer' : undefined}
+        title={isRevealing ? 'Click to show full reply' : undefined}
+      >
+        <EditorialProse text={displayedText} />
+        {isRevealing && (
+          <span
+            aria-hidden="true"
+            className="ml-0.5 inline-block h-4 w-1.5 animate-pulse rounded-xs bg-[#0052FF] align-middle"
+          />
+        )}
+      </div>
 
       {/* Claude-Style Inline Interactive Canvas Artifact Card */}
       {message.canvasPatch && (
@@ -514,14 +522,11 @@ function MessageTurn({
           <Volume2 size={13} strokeWidth={1.75} />
           <span>Listen</span>
         </button>
-        {message.creditBreakdown && typeof message.creditBreakdown.creditsDeducted === 'number' && (
-          <span
-            className="ml-auto inline-flex items-center gap-1.5 text-[11px] font-medium text-[#64748B] tabular-nums"
-            title={`Billed using ${message.creditBreakdown.officialPricingSource || 'official API'} pricing (${message.creditBreakdown.officialModelRef || message.creditBreakdown.model || 'AI'})`}
-          >
-            <span>{message.creditBreakdown.creditsDeducted} cr used</span>
+        {message.creditBreakdown && typeof message.creditBreakdown.creditsDeducted === 'number' && !isRevealing && (
+          <span className="ml-auto inline-flex items-center gap-1.5 text-[11px] font-medium text-[#64748B] tabular-nums">
+            <span>{formatCredits(message.creditBreakdown.creditsDeducted)} cr used</span>
             <span>·</span>
-            <span>{message.creditBreakdown.remainingCredits ?? 0} left</span>
+            <span>{formatCredits(message.creditBreakdown.remainingCredits)} left</span>
             {message.creditBreakdown.complexity && (
               <>
                 <span className="hidden sm:inline">·</span>
@@ -976,6 +981,7 @@ export default function FeraSetuAIPage() {
               ticketCreated: data.ticketCreated || undefined,
               feedbackLogged: Boolean(data.feedbackLogged),
               showDesignForm: Boolean(data.designGuidance?.vagueWebsiteRequest),
+              animateReveal: true,
             };
             setMessages((prev) => [...prev, assistantMsg]);
 
@@ -1256,7 +1262,7 @@ export default function FeraSetuAIPage() {
             title="AI credits remaining"
           >
             <Coins size={14} className="text-[#EA580C]" strokeWidth={1.75} />
-            <span>{credits} credits left</span>
+            <span>{formatCredits(credits)} credits left</span>
           </button>
 
           <button
