@@ -108,7 +108,7 @@ export const MONO_ELECTRONIC_PRODUCTS: ElectronicProduct[] = [
     reviews: 367,
     price: 599,
     stock: 'in',
-    img: '/products/ipad-air.jpg',
+    img: '/products/macbook-air-13.jpg',
     fit: 'contain',
     desc: 'Serious performance in a light, versatile design — M2 power, Apple Pencil Pro support and a beautiful Liquid Retina display.',
     specs: ['Apple M2 chip', '11" Liquid Retina', 'Apple Pencil Pro support', 'Landscape 12 MP camera'],
@@ -190,7 +190,7 @@ export const COMPARE_ROWS = [
 export const CATEGORIES = [
   { key: 'laptops', label: 'Laptops', img: '/products/macbook-pro-14.png' },
   { key: 'phones', label: 'Phones', img: '/products/iphone-15-pro.jpg' },
-  { key: 'tablets', label: 'Tablets', img: '/products/ipad-air.jpg' },
+  { key: 'tablets', label: 'Tablets', img: '/products/macbook-air-13.jpg' },
   { key: 'audio', label: 'Audio', img: '/products/wh-1000xm5.jpg' },
   { key: 'accessories', label: 'Accessories', img: '/products/watch-s12.png' },
 ];

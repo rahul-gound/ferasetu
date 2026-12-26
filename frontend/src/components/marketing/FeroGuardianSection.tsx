@@ -317,8 +317,8 @@ export default function FeroGuardianSection({ onStart, market = 'IN' }: FeroAgen
                 {/* Authentic Real Workbench UI Photo / Screenshot Container */}
                 <div className="relative rounded-xl border border-slate-200 overflow-hidden mb-4 shadow-xs group">
                   <img
-                    src="/hero/dashboard.webp"
-                    alt="Real FeraSetu Merchant Counter Register & Settlement Workbench"
+                    src="/redesign/merchant-studio.jpg"
+                    alt="Independent shopkeeper desk with laptop and phone"
                     className="w-full h-auto object-cover transform transition-transform duration-500 group-hover:scale-[1.02]"
                     loading="lazy"
                   />

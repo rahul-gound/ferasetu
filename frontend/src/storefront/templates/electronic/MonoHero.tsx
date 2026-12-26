@@ -69,8 +69,8 @@ export default function MonoHero() {
         style={{ rotateX, rotateY, transformPerspective: 1000, transformOrigin: '50% 85%' }}
       >
         <motion.img
-          src="/hero-laptop.jpg"
-          alt="MONO flagship laptop on a concrete pedestal"
+          src="/products/macbook-air-13.jpg"
+          alt="Flagship laptop preview"
           animate={{ y: [0, -9, 0] }}
           transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
           draggable={false}

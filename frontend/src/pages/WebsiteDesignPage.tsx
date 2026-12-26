@@ -33,9 +33,9 @@ const CURATED_THEMES: ThemeItem[] = [
     category: 'Indian Retail',
     tagline: 'Modern local storefront with GSTIN verification & direct UPI rails',
     description: 'Engineered for independent grocers, handlooms, apparel boutiques, and neighborhood electronics shops. Features 5 interconnected screens, pincode dispatch, and WhatsApp orders.',
-    badge: 'Stitch Design System',
+    badge: 'Local Retail',
     tags: ['Hanken + Manrope', 'GSTIN Verified', 'WhatsApp 1-Tap', 'UPI Rails', 'Chest Sizing Specs'],
-    imageUrl: '/templates/retail/screen-1-retail-home.png',
+    imageUrl: '/redesign/showcase-pantry.jpg',
     isActive: true,
   },
   {

@@ -78,10 +78,9 @@ export default function HeroProductVisual({
 
         <div className='relative bg-slate-100'>
           <picture>
-            <source srcSet='/hero/dashboard.webp' type='image/webp' />
             <img
-              src='/hero/dashboard.png'
-              alt='FeraSetu merchant dashboard showing orders, revenue, and product management'
+              src='/redesign/merchant-studio.jpg'
+              alt='Independent shopkeeper desk with laptop and phone'
               width={1200}
               height={675}
               loading='eager'

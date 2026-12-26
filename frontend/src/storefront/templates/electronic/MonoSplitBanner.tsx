@@ -44,7 +44,7 @@ export default function MonoSplitBanner() {
 
       <motion.div variants={fadeUp} className="relative min-h-[300px] overflow-hidden bg-slate-100">
         <motion.img
-          src={splitProduct?.img || '/earbuds.jpg'}
+          src={splitProduct?.img || '/products/airpods-pro-2.png'}
           alt={splitProduct?.name || 'Featured product'}
           initial={{ scale: 1.12 }}
           whileInView={{ scale: 1 }}

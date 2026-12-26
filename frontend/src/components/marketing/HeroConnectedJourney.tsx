@@ -170,8 +170,8 @@ export default function HeroConnectedJourney({ market = 'IN', onExplorePlans }: 
               {/* Real FeraSetu Workbench High-Res Visual */}
               <div className="relative rounded-b-xl overflow-hidden bg-slate-950 aspect-[16/10] max-h-[520px]">
                 <img
-                  src="/hero/dashboard.webp"
-                  alt="FeraSetu sovereign merchant dashboard interface showing sales, inventory, and order settlement"
+                  src="/redesign/merchant-studio.jpg"
+                  alt="Independent shopkeeper desk with laptop and phone"
                   className="w-full h-full object-cover object-top"
                   loading="lazy"
                 />

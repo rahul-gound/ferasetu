@@ -52,7 +52,7 @@ const CHAPTERS: Chapter[] = [
     title: 'How merchants manage their store in 60 seconds',
     desc: 'Add items with photos, update prices, and set inventory thresholds right from your phone or desktop. Fero automatically calculates daily sales velocity.',
     url: 'app.ferasetu.com/dashboard/products',
-    screenImage: '/hero/dashboard.webp',
+    screenImage: '/redesign/merchant-studio.jpg',
     annotation: {
       title: 'Merchant Sovereign Till',
       detail: 'Add products, update stock alerts & broadcast to WhatsApp with 1 tap.',
@@ -70,8 +70,8 @@ const CHAPTERS: Chapter[] = [
     label: 'Step 02 · Customer Direct Storefront',
     title: 'Customer browses & orders directly from you',
     desc: 'Customers open your branded link on Web or WhatsApp. No third-party app downloads, no aggressive competitor ads, and no rented marketplace space.',
-    url: 'sharma-kirana.ferasetu.com',
-    screenImage: '/templates/retail/screen-1-retail-home.png',
+    url: 'sharma-kirana.ferasetu.store',
+    screenImage: '/redesign/showcase-pantry.jpg',
     annotation: {
       title: 'Branded Retail Front',
       detail: 'Direct merchant-customer connection. Every repeat patron is 100% yours.',
@@ -89,8 +89,8 @@ const CHAPTERS: Chapter[] = [
     label: 'Step 03 · Direct UPI / Card Checkout',
     title: 'Payment flows straight to merchant bank',
     desc: 'Customer scans your direct UPI QR or enters their card. Zero intermediate escrow holds, zero 14-day delays, and 0% marketplace commission deduction.',
-    url: 'sharma-kirana.ferasetu.com/checkout',
-    screenImage: '/templates/retail/screen-4-cart-checkout.png',
+    url: 'sharma-kirana.ferasetu.store/checkout',
+    screenImage: '/redesign/counter-fulfillment.jpg',
     annotation: {
       title: 'Instant Bank UPI QR',
       detail: 'Customer pays merchant directly. 100% money deposited to your bank account.',
@@ -109,7 +109,7 @@ const CHAPTERS: Chapter[] = [
     title: 'Confirmed in your till with Fero 24/7 audit',
     desc: 'Order appears in your dashboard in <0.8 seconds. Fero confirms delivery with secure OTP, updates inventory ledger, and logs zero platform deductions.',
     url: 'app.ferasetu.com/dashboard/orders',
-    screenImage: '/hero/dashboard.webp',
+    screenImage: '/redesign/merchant-studio.jpg',
     annotation: {
       title: 'Settled to HDFC Bank',
       detail: 'Order #FS-9422 confirmed. ₹1,450.00 retained · ₹0.00 platform fee.',
