@@ -36,7 +36,7 @@ const EVIDENCE_TABS: EvidenceItem[] = [
     tabLabel: '1. Storefront',
     tagline: 'YOUR DIGITAL FRONT DOOR',
     title: 'A live, branded storefront at your own URL',
-    description: 'Customers browse your real catalog at your custom link (e.g. sharmageneral.ferasetu.com) without downloading an app or searching through a noisy marketplace.',
+    description: 'Customers browse your real catalog at your custom link (e.g. sharmageneral.ferasetu.store) without downloading an app or searching through a noisy marketplace.',
     icon: Store,
     badge: 'Live Storefront',
   },
@@ -170,7 +170,7 @@ export default function EvidenceShowcase() {
                 </div>
                 <div className="bg-white px-3 py-0.5 rounded-md border border-slate-200 text-slate-600 font-mono text-[11px] flex items-center gap-1.5 truncate max-w-[220px]">
                   <Lock size={11} className="text-emerald-600 shrink-0" aria-hidden="true" />
-                  <span className="truncate">sharmageneral.ferasetu.com</span>
+                  <span className="truncate">sharmageneral.ferasetu.store</span>
                 </div>
                 <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />

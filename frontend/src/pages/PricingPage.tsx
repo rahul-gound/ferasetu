@@ -209,10 +209,11 @@ export default function PricingPage() {
                                   ? 'text-[#E2E8F0]'
                                   : 'text-[#334155]'
                                 : isFeatured
-                                  ? 'text-[#94A3B8]'
-                                  : 'text-[#64748B]'
+                                  ? 'text-[#94A3B8] line-through'
+                                  : 'text-[#64748B] line-through'
                             }
                           >
+                            {!feat.included && <span className="sr-only">Not included: </span>}
                             {feat.label}
                             {feat.note ? ` (${feat.note})` : ''}
                           </span>

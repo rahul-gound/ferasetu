@@ -55,7 +55,7 @@ const dict: Dictionary = {
   "features.title": "Alles wat je nodig hebt om te groeien",
   "features.subtitle": "Doelgerichte, krachtige functies gebouwd voor moderne handelaars.",
   "features.domain.title": "Eigen winkellink & branding",
-  "features.domain.desc": "Ontvang je eigen unieke webadres (jouwwinkel.ferasetu.com) klaar om overal te delen.",
+  "features.domain.desc": "Ontvang je eigen unieke webadres (jouwwinkel.ferasetu.store) klaar om overal te delen.",
   "features.commission.title": "Geen commissie",
   "features.commission.desc": "Wij rekenen geen verkoopcommissie aan. Wat je verdient is volledig van jou.",
   "features.upi.title": "Directe betalingen",

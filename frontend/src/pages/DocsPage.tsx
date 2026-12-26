@@ -82,7 +82,7 @@ const DOCS_DATA: DocSection[] = [
           {
             step: 2,
             title: 'Claim Your Free Subdomain',
-            desc: 'Choose your unique store handle (e.g., myshop.ferasetu.com). This link is immediately live worldwide with automatic free SSL security.'
+            desc: 'Choose your unique store handle (e.g., myshop.ferasetu.store). This link is immediately live worldwide with automatic free SSL security.'
           },
           {
             step: 3,
@@ -485,7 +485,7 @@ const DOCS_DATA: DocSection[] = [
       {
         heading: '4. How Does FeraSetu Work?',
         paragraphs: [
-          'Merchants sign up in under 2 minutes, choose a free store subdomain (e.g., myshop.ferasetu.com) or connect their custom domain, upload products with images, variants, and HSN codes, and immediately begin receiving customer orders.',
+          'Merchants sign up in under 2 minutes, choose a free store subdomain (e.g., myshop.ferasetu.store) or connect their custom domain, upload products with images, variants, and HSN codes, and immediately begin receiving customer orders.',
           'Orders arrive via high-performance web storefronts, dynamic counter UPI QR codes, or native 1-click WhatsApp cart checkout. Inventory across physical locations and customer delivery OTP handshakes are managed from a real-time dashboard.'
         ]
       },
@@ -535,7 +535,7 @@ const DOCS_DATA: DocSection[] = [
         heading: '11. What Are the Limitations of the Platform?',
         paragraphs: [
           'FeraSetu maintains complete transparency regarding platform constraints:',
-          '1. The Free plan has a catalog limit of 25 products and operates on a .ferasetu.com subdomain (custom domains require the ₹399/mo Business tier).',
+          '1. The Free plan has a catalog limit of 25 products and operates on a .ferasetu.store subdomain (custom domains require the ₹399/mo Pro tier).',
           '2. FeraSetu is commerce software infrastructure, not a logistics fleet—merchants manage their own local delivery or integrate their existing third-party couriers (e.g. Shiprocket, Dunzo, or Porter).',
           '3. FeraSetu does not provide aggregated buyer marketplace traffic—merchants build and own their direct customer audience via local reputation, WhatsApp, social channels, and search engines.'
         ]
@@ -855,8 +855,8 @@ export default function DocsPage() {
                 </p>
               </div>
 
-              {/* Visual Media Requirement Callout (When image/video is needed) */}
-              {activeDoc.mediaRequirements && activeDoc.mediaRequirements.length > 0 && (
+              {/* Visual Media Requirement Callout (DEV only — never expose internal TODOs in production) */}
+              {import.meta.env.DEV && activeDoc.mediaRequirements && activeDoc.mediaRequirements.length > 0 && (
                 <div className="mb-10 space-y-4">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">

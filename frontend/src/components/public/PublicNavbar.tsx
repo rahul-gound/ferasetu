@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, LayoutDashboard, Menu, X } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import MarketSelector from '../marketing/MarketSelector';
 import { Button } from '../ui/button';
 
 export default function PublicNavbar() {
@@ -82,7 +83,10 @@ export default function PublicNavbar() {
         </nav>
 
         {/* Actions */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div className="hidden md:block">
+            <MarketSelector variant="compact" />
+          </div>
           {user ? (
             <Button asChild size="default" className="px-4 sm:px-5">
               <Link to="/dashboard">
@@ -151,16 +155,22 @@ export default function PublicNavbar() {
             )}
           </nav>
 
-          {!user && (
-            <div className="mt-4 pt-4 border-t border-[#E5EAF2] flex flex-col gap-2.5">
-              <Button asChild variant="outline" size="lg" className="w-full">
-                <Link to={getLocalizedLink('/login')}>Sign in</Link>
-              </Button>
-              <Button asChild variant="brand" size="lg" className="w-full">
-                <Link to={getLocalizedLink('/register')}>Open free store</Link>
-              </Button>
+          <div className="mt-4 pt-4 border-t border-[#E5EAF2] flex flex-col gap-3">
+            <div className="flex items-center justify-between px-1">
+              <span className="text-xs font-medium text-[#526077]">Region &amp; currency</span>
+              <MarketSelector variant="compact" />
             </div>
-          )}
+            {!user && (
+              <div className="flex flex-col gap-2.5">
+                <Button asChild variant="outline" size="lg" className="w-full">
+                  <Link to={getLocalizedLink('/login')}>Sign in</Link>
+                </Button>
+                <Button asChild variant="brand" size="lg" className="w-full">
+                  <Link to={getLocalizedLink('/register')}>Open free store</Link>
+                </Button>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </header>

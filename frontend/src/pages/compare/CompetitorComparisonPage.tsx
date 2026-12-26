@@ -111,24 +111,24 @@ export default function CompetitorComparisonPage() {
             <button
               type="button"
               onClick={() => register()}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#0052FF] text-white font-semibold text-sm shadow-sm hover:bg-[#0045d8] transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+              className="btn-tactile inline-flex min-h-[48px] items-center justify-center gap-2 px-6 rounded-2xl bg-[#EA580C] text-white font-semibold text-sm shadow-orange-btn hover:bg-[#C2410C] transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2"
             >
-              <span>Build My Store for ₹0</span>
+              <span>Open free store</span>
               <ArrowRight size={16} />
             </button>
             <Link
               to="/pricing"
-              className="inline-flex items-center justify-center px-5 py-3.5 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold text-sm hover:bg-slate-50 hover:text-slate-900 transition-colors"
+              className="inline-flex min-h-[48px] items-center justify-center px-5 rounded-2xl border border-slate-300 bg-white text-slate-800 font-semibold text-sm hover:bg-slate-50 hover:text-slate-900 transition-colors"
             >
-              View Transparent Pricing
+              View pricing
             </Link>
           </div>
-          <div className="flex items-center gap-4 mt-3 text-xs text-slate-500 font-medium">
-            <span>✓ No credit card required</span>
+          <div className="flex flex-wrap items-center gap-4 mt-3 text-xs text-slate-600 font-medium">
+            <span>No credit card required</span>
             <span>·</span>
-            <span>✓ 0% platform commission</span>
+            <span>0% sales commission</span>
             <span>·</span>
-            <span>✓ Live in under 5 minutes</span>
+            <span>Direct bank payouts</span>
           </div>
         </div>
       </section>
@@ -158,22 +158,18 @@ export default function CompetitorComparisonPage() {
         </div>
       </section>
 
-      {/* Architectural & Economic Comparison Table */}
+      {/* Side-by-Side Comparison Table */}
       <section className="py-16 md:py-24 bg-white border-b border-slate-200">
         <div className="max-w-[1200px] mx-auto px-6">
           <div className="max-w-2xl mb-12">
             <div className="mb-3">
               <ComparisonVersusBadge slug={data.slug} competitorName={data.competitorName} size={30} />
             </div>
-            <div className="text-xs font-bold uppercase tracking-wider text-blue-600 mb-2">
-              Architectural &amp; Fee Matrix
-            </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-              Side-by-Side Architectural &amp; Fee Breakdown
+              Fees &amp; Features Side by Side
             </h2>
             <p className="text-sm text-slate-600 mt-2">
-              Every detail verified against current public pricing schedules, platform documentation,
-              and real-world merchant operating constraints.
+              Verified against published pricing pages and everyday store requirements.
             </p>
           </div>
 
@@ -246,13 +242,10 @@ export default function CompetitorComparisonPage() {
       <section className="py-16 md:py-24 bg-slate-50 border-b border-slate-200">
         <div className="max-w-[1200px] mx-auto px-6">
           <div className="max-w-2xl mb-12">
-            <div className="text-xs font-bold uppercase tracking-wider text-blue-600 mb-2">
-              Strategic Advantages
-            </div>
             <div className="flex items-center gap-3">
               {getCompetitorLogo(data.slug, 32)}
               <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                Why Independent Merchants Switch from {data.competitorName}
+                Why shopkeepers switch from {data.competitorName}
               </h2>
             </div>
           </div>
@@ -371,33 +364,27 @@ export default function CompetitorComparisonPage() {
       {/* Final Action CTA */}
       <section className="py-16 md:py-20 bg-slate-900 text-white">
         <div className="max-w-[900px] mx-auto px-6 text-center">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 text-xs font-semibold text-blue-400 mb-6 border border-slate-700">
-            <span className="w-1.5 h-1.5 rounded-full bg-blue-400" />
-            <span>0% Commission · Direct Settlement · Edge Speed</span>
-          </div>
-
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-4">
-            Own your customer relationships. Keep 100% of your earnings.
+            Own your customer list. Keep your sales revenue.
           </h2>
-          <p className="text-base text-slate-400 max-w-xl mx-auto mb-8">
-            Start on our permanent ₹0 plan today. Claim your branded storefront, connect direct
-            payments, and receive WhatsApp cart orders immediately.
+          <p className="text-base text-slate-300 max-w-xl mx-auto mb-8">
+            Start free on a <span className="font-mono text-white">ferasetu.store</span> link, connect direct payments, and take WhatsApp and web orders with 0% sales commission.
           </p>
 
           <div className="flex flex-wrap justify-center gap-4">
             <button
               type="button"
               onClick={() => register()}
-              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-lg bg-[#0052FF] text-white font-semibold text-sm shadow-md hover:bg-[#0045d8] transition-all cursor-pointer"
+              className="btn-tactile inline-flex min-h-[48px] items-center justify-center gap-2 px-7 rounded-2xl bg-[#EA580C] text-white font-semibold text-sm shadow-orange-btn hover:bg-[#C2410C] transition-all cursor-pointer"
             >
-              <span>Get Started for ₹0 Free</span>
+              <span>Open free store</span>
               <ArrowRight size={16} />
             </button>
             <Link
               to="/pricing"
-              className="inline-flex items-center justify-center px-6 py-3.5 rounded-lg border border-slate-700 bg-slate-800 text-slate-200 font-semibold text-sm hover:bg-slate-750 transition-colors"
+              className="inline-flex min-h-[48px] items-center justify-center px-6 rounded-2xl border border-slate-700 bg-slate-800 text-slate-100 font-semibold text-sm hover:bg-slate-700 transition-colors"
             >
-              Explore Pricing Plans
+              View pricing
             </Link>
           </div>
         </div>

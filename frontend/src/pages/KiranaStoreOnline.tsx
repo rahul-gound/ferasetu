@@ -21,7 +21,7 @@ const kiranaFaqSchema = {
       name: 'Kirana store ko FeraSetu par online kaise shuru karein?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'FeraSetu par apna free account banayein, apni dukaan ka naam aur location daalein. Aapko turant apna store link (yourshop.ferasetu.com) milta hai. Phir apne grocery items (jaise Atta, Chawal, Tel, Masale) photos aur prices ke saath add karein aur WhatsApp par share karein.',
+        text: 'FeraSetu par apna free account banayein, apni dukaan ka naam aur location daalein. Aapko turant apna store link (yourshop.ferasetu.store) milta hai. Phir apne grocery items (jaise Atta, Chawal, Tel, Masale) photos aur prices ke saath add karein aur WhatsApp par share karein.',
       },
     },
     {
@@ -221,7 +221,7 @@ export default function KiranaStoreOnline() {
                     <span className="w-2.5 h-2.5 rounded-full bg-green-400 animate-pulse" />
                     <div>
                       <p className="text-xs font-semibold text-slate-400">Live Kirana Storefront</p>
-                      <p className="text-sm font-bold text-white">sharmakirana.ferasetu.com</p>
+                      <p className="text-sm font-bold text-white">sharmakirana.ferasetu.store</p>
                     </div>
                   </div>
                   <span className="px-2.5 py-1 rounded bg-blue-500/20 text-blue-300 text-xs font-semibold border border-blue-400/30">

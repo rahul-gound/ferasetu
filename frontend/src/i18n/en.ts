@@ -89,7 +89,7 @@ export default {
   "features.title": "Everything you need to grow",
   "features.subtitle": "Simple, powerful features designed specifically for independent businesses.",
   "features.domain.title": "Custom Store Link & Branding",
-  "features.domain.desc": "Get your own branded storefront link (yourshop.ferasetu.com) to share anywhere.",
+  "features.domain.desc": "Get your own branded storefront link (yourshop.ferasetu.store) to share anywhere.",
   "features.commission.title": "Zero Commissions",
   "features.commission.desc": "We never take a cut of your sales. What you earn is entirely yours.",
   "features.upi.title": "Direct UPI Payments",

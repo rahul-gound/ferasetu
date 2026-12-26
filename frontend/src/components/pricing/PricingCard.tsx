@@ -232,8 +232,10 @@ export default function PricingCard({
             <span style={{
               fontSize: 13, fontWeight: feature.included ? 600 : 500,
               color: feature.included ? '#1e293b' : '#94a3b8',
+              textDecoration: feature.included ? 'none' : 'line-through',
               lineHeight: 1.4,
             }}>
+              {!feature.included && <span className="sr-only">Not included: </span>}
               {feature.label}
               {feature.note && (
                 <span style={{

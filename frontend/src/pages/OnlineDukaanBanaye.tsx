@@ -116,7 +116,7 @@ const STEPS_GUIDE = [
     step: '01',
     title: 'Dukaan Ka Naam & Subdomain Claim Karein',
     tag: '2 Minute Setup',
-    description: 'FeraSetu par register karein aur apni dukaan ka naam daalein. Aapko turant apna personalized store address milta hai — jaise radhafashion.ferasetu.com. Koi domain khareedne ka jhanjhat nahi.',
+    description: 'FeraSetu par register karein aur apni dukaan ka naam daalein. Aapko turant apna personalized store address milta hai — jaise radhafashion.ferasetu.store. Koi domain khareedne ka jhanjhat nahi.',
     action: 'Dukaan ka naam claim karein',
     details: ['Personalized clean subdomain', 'Zero domain purchase cost', 'Free SSL security included'],
   },

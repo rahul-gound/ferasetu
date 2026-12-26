@@ -849,6 +849,11 @@ async function createOrganizationHandler(request, env) {
   const plan = 'trial';
   const planExpiresAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString();
 
+  const rawLanguage = typeof (body.preferred_language ?? body.storefront_language ?? body.language) === 'string'
+    ? String(body.preferred_language ?? body.storefront_language ?? body.language).trim().toLowerCase()
+    : '';
+  const preferredLanguage = rawLanguage && /^[a-z]{2,3}(-[a-z0-9]{2,8})?$/.test(rawLanguage) ? rawLanguage : '';
+
   const isService = Boolean(body.isService || body.is_service || body.businessType === 'service' || body.business_type === 'service' || body.category === 'coaching');
   const businessType = isService ? 'service' : 'retail';
   const category = typeof body.category === 'string' && body.category.trim() ? body.category.trim() : (isService ? 'coaching' : 'grocery');
@@ -1255,6 +1260,7 @@ async function createOrganizationHandler(request, env) {
         business_type: businessType,
         businessType,
         category,
+        ...(preferredLanguage ? { language: preferredLanguage } : {}),
       }),
       JSON.stringify({ preset: isService ? 'clean-wellness' : 'clean-grocer' }),
       now,
@@ -1332,6 +1338,12 @@ async function createOrganizationHandler(request, env) {
       await env.DB.prepare("UPDATE users SET upi_id = ?, payment_method = ?, payment_settings = ? WHERE id = ?")
         .bind(upiId || null, paymentMethod, paymentSettingsJson, me.$id).run();
     } catch {}
+    if (preferredLanguage) {
+      try {
+        await env.DB.prepare("UPDATE users SET preferred_language = ? WHERE id = ?")
+          .bind(preferredLanguage, me.$id).run();
+      } catch {}
+    }
   } catch (uErr) {
     console.warn("Could not upsert user record in D1 with district/country, retrying fallback:", uErr);
     try {
@@ -4088,22 +4100,13 @@ async function handleV1AIChat(request, env) {
       });
     }
 
-    // 2. Check if merchant shared FeraSetu feedback (happy, unhappy, or leaving for Shopify/competitor)
+    // 2. Analyze merchant message locally (zero LLM call, zero customer AI credits charged)
+    // Actual save happens after routerResponse so the admin sees the full chat + AI reply.
     let feedbackLogged = null;
     const feedbackAnalysis = analyzeMerchantFeedback(message, conversationHistory);
-    if (feedbackAnalysis) {
-      feedbackLogged = await saveAiFeedbackReview(env.DB, {
-        userId: me.$id,
-        email: shopCtx.user?.email || me.email || null,
-        businessName: shopCtx.shopName || null,
-        message,
-        analysis: feedbackAnalysis,
-        conversationId: body.conversationId,
-      });
-    }
 
     // 3. Decide whether to occasionally ask how they like FeraSetu
-    const askSatisfactionCheckIn = !ticketCreated && !feedbackLogged && shouldAskSatisfactionCheckIn(conversationHistory, message);
+    const askSatisfactionCheckIn = !ticketCreated && !feedbackAnalysis && shouldAskSatisfactionCheckIn(conversationHistory, message);
 
     // Route request through the unified Fera Router
     const routerResponse = await feraRouter.respond({
@@ -4115,9 +4118,40 @@ async function handleV1AIChat(request, env) {
       shopContextLines: contextLines,
       env,
       askSatisfactionCheckIn,
-      feedbackLogged,
+      feedbackLogged: feedbackAnalysis ? { ...feedbackAnalysis, creditsCharged: 0 } : null,
       ticketCreated,
     });
+
+    // Save AI review report in the background with full chat snippet & AI reply
+    // STRICT INVARIANT: Never deducts or counts toward the customer's AI credit balance.
+    if (feedbackAnalysis) {
+      const priorSnippet = (Array.isArray(conversationHistory) ? conversationHistory : [])
+        .slice(-5)
+        .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && m.content)
+        .map((m) => ({
+          role: m.role === 'assistant' ? 'assistant' : 'user',
+          content: String(m.content).slice(0, 600),
+          flagged: false,
+        }));
+      const conversationSnippet = [
+        ...priorSnippet,
+        { role: 'user', content: String(message).slice(0, 600), flagged: feedbackAnalysis.sentiment === 'negative' },
+        ...(routerResponse?.content
+          ? [{ role: 'assistant', content: String(routerResponse.content).slice(0, 600), flagged: false }]
+          : []),
+      ];
+
+      feedbackLogged = await saveAiFeedbackReview(env.DB, {
+        userId: me.$id,
+        email: shopCtx.user?.email || me.email || null,
+        businessName: shopCtx.shopName || null,
+        message,
+        analysis: feedbackAnalysis,
+        conversationId: body.conversationId,
+        conversationSnippet,
+        aiReply: routerResponse?.content || '',
+      });
+    }
 
     // Bug 4 FIX: If AI strategy is reserved/scheduled (e.g. EU market) or unconfigured,
     // do not deduct AI credit — refund the reserved credit before responding.

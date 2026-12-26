@@ -43,7 +43,7 @@ const shopifyAlternativeFaqSchema = {
       name: 'Kya FeraSetu me custom domain (jaise mystore.com) lag sakta hai?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Haan! FeraSetu ke Business plan (₹399/month) me aap apna custom domain (jaise www.yourbrand.com) bina kisi extra charge ke connect kar sakte hain. Free plan me aapko yourshop.ferasetu.com subdomain milta hai.',
+        text: 'Haan! FeraSetu ke Pro plan (₹399/month) me aap apna custom domain (jaise www.yourbrand.com) bina kisi extra charge ke connect kar sakte hain. Free plan me aapko yourshop.ferasetu.store subdomain milta hai.',
       },
     },
     {

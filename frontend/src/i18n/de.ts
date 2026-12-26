@@ -55,7 +55,7 @@ const dict: Dictionary = {
   "features.title": "Alles, was Ihr Unternehmen zum Wachsen braucht",
   "features.subtitle": "Klare, leistungsfähige Werkzeuge für modernen Handel.",
   "features.domain.title": "Eigener Shop-Link & Branding",
-  "features.domain.desc": "Erhalten Sie Ihre eigene Marken-URL (ihrshop.ferasetu.com), die Sie überall teilen können.",
+  "features.domain.desc": "Erhalten Sie Ihre eigene Marken-URL (ihrshop.ferasetu.store), die Sie überall teilen können.",
   "features.commission.title": "Null Provision",
   "features.commission.desc": "Wir behalten keine Verkaufsprovisionen ein. Was Sie verdienen, gehört Ihnen.",
   "features.upi.title": "Direkte Zahlungsabwicklung",

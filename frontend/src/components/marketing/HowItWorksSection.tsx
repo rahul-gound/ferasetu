@@ -1,7 +1,7 @@
 /**
  * HowItWorksSection — 3-step workflow demonstrating the FeraSetu mechanism.
  *
- * Purple Cow moment: Shows the real yourshop.ferasetu.com URL pattern.
+ * Purple Cow moment: Shows the real yourshop.ferasetu.store URL pattern.
  * Psychology: Chunking (3 steps), specificity, time indicators reduce friction.
  * Reused on the landing page and any other public page needing this explanation.
  */
@@ -27,7 +27,7 @@ const STEPS = [
     number: '02',
     icon: <Share2 size={24} />,
     title: 'Share your store link',
-    desc: 'You get a permanent store link — yourshop.ferasetu.com. Share it on WhatsApp, Instagram, or print a QR code for your shop counter.',
+    desc: 'You get a permanent store link — yourshop.ferasetu.store. Share it on WhatsApp, Instagram, or print a QR code for your shop counter.',
     time: 'Share in seconds',
     color: 'bg-blue-600',
     lightBg: 'bg-blue-50',
@@ -119,7 +119,7 @@ export default function HowItWorksSection({
               {i === 1 && (
                 <div className="mt-4 inline-flex items-center gap-2 bg-blue-950 text-white px-3 py-1.5 rounded-lg text-xs font-mono">
                   <span className="w-2 h-2 rounded-full bg-green-400 flex-shrink-0" />
-                  yourshop.ferasetu.com
+                  yourshop.ferasetu.store
                 </div>
               )}
             </div>

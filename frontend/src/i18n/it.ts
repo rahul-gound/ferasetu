@@ -55,7 +55,7 @@ const dict: Dictionary = {
   "features.title": "Tutto ciò di cui hai bisogno per crescere",
   "features.subtitle": "Funzionalità essenziali e potenti per il commercio moderno.",
   "features.domain.title": "Link negozio personalizzato",
-  "features.domain.desc": "Ottieni il tuo indirizzo web personalizzato (tuonegozio.ferasetu.com) pronto da condividere.",
+  "features.domain.desc": "Ottieni il tuo indirizzo web personalizzato (tuonegozio.ferasetu.store) pronto da condividere.",
   "features.commission.title": "Zero commissioni",
   "features.commission.desc": "Non tratteniamo alcuna percentuale sulle tue vendite. Ciò che guadagni è tuo al 100%.",
   "features.upi.title": "Pagamenti diretti e rapidi",

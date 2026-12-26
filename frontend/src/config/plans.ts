@@ -15,6 +15,12 @@
 
 import { MARKET_CONFIGS, type Market, DEFAULT_MARKET } from './pricing';
 
+export const STORE_DOMAIN = 'ferasetu.store';
+
+export function getStoreSubdomainExample(slug = 'yourshop'): string {
+  return `${slug}.${STORE_DOMAIN}`;
+}
+
 export type PlanId = 'free' | 'starter' | 'business' | 'pro';
 
 /**

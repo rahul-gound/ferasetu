@@ -1287,7 +1287,7 @@ export const CORE_TRANSLATIONS: Record<string, Partial<Dictionary>> = {
     'empty.expectedOutcome': 'What happens next:',
     'auth.backToHome': 'Back to Home',
     'auth.register.freeTitle': 'Create Your Free Store',
-    'auth.register.subtitle': 'Bring your business online and start taking orders. No credit card required.',
+    'auth.register.subtitle': 'Open your online store and start taking orders. No credit card required.',
     'auth.button.register': 'Proceed to Secure Sign Up',
     'auth.login.title': 'Welcome Back',
     'auth.login.subtitle': 'Sign in to manage your online store, orders, and products.',

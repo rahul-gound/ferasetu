@@ -52,7 +52,7 @@ export default function OnboardingProgress({
   onDismiss,
   onSetupPayment,
 }: OnboardingProgressProps) {
-  const displayUrl = storeUrl || (storeSlug ? `https://${storeSlug}.ferasetu.com` : 'Store link reserved');
+  const displayUrl = storeUrl || (storeSlug ? `https://${storeSlug}.ferasetu.store` : 'Store link reserved');
 
   const steps: OnboardingStep[] = [
     {

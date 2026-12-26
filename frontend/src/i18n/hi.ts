@@ -44,7 +44,7 @@ const dict: Dictionary = {
   "features.title": "व्यापार बढ़ाने के लिए हर जरूरी सुविधा",
   "features.subtitle": "भारतीय व्यापारियों के लिए विशेष रूप से तैयार की गई सरल और शक्तिशाली सुविधाएं।",
   "features.domain.title": "कस्टम स्टोर लिंक और ब्रांडिंग",
-  "features.domain.desc": "अपने ब्रांड नाम का स्टोर लिंक (yourshop.ferasetu.com) पाएं और कहीं भी शेयर करें।",
+  "features.domain.desc": "अपने ब्रांड नाम का स्टोर लिंक (yourshop.ferasetu.store) पाएं और कहीं भी शेयर करें।",
   "features.commission.title": "ज़ीरो कमीशन",
   "features.commission.desc": "हम आपकी बिक्री से कभी कोई कमीशन नहीं लेते। जो कमाते हैं, वह पूरा आपका है।",
   "features.upi.title": "सीधा UPI पेमेंट",

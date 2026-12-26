@@ -897,7 +897,7 @@ export default function CreateGiftCardPage() {
                 <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs space-y-1">
                   <div className="flex items-center gap-2 text-xs text-slate-600">
                     <span className="font-mono text-[11px] text-slate-500">
-                      https://{storeSlug}.ferasetu.com/products/digital-gift-card
+                      https://{storeSlug}.ferasetu.store/products/digital-gift-card
                     </span>
                   </div>
                   <h4 className="text-base font-medium text-[#1a0dab] hover:underline cursor-pointer">

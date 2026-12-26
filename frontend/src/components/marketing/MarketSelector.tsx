@@ -20,7 +20,7 @@ export const MARKET_OPTIONS: MarketOption[] = [
 ];
 
 interface MarketSelectorProps {
-  variant?: 'light' | 'dark' | 'pills' | 'header' | 'footer';
+  variant?: 'light' | 'dark' | 'pills' | 'header' | 'footer' | 'compact';
   className?: string;
 }
 
@@ -81,6 +81,9 @@ export default function MarketSelector({ variant = 'light', className = '' }: Ma
 
   const isDark = variant === 'dark';
   const isFooter = variant === 'footer';
+  const isCompact = variant === 'compact';
+
+  const shortCode = current.id === 'GLOBAL' ? 'GL' : current.id;
 
   return (
     <div ref={containerRef} className={`relative inline-block text-left ${className}`}>
@@ -89,23 +92,25 @@ export default function MarketSelector({ variant = 'light', className = '' }: Ma
         onClick={() => setOpen(prev => !prev)}
         aria-expanded={open}
         aria-haspopup="listbox"
-        aria-label={`Select market. Currently selected: ${current.label} (${current.currency})`}
-        className={`group flex items-center gap-2 rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
-          isFooter
+        aria-label={`Select region and currency. Currently: ${current.label} (${current.currency})`}
+        className={`group flex items-center gap-1.5 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052FF] cursor-pointer ${
+          isCompact
+            ? 'min-h-[38px] px-3 py-1.5 text-xs font-semibold border border-[#E5EAF2] bg-[#F7F9FC] text-[#091124] hover:border-[#CBD5E1] hover:bg-white'
+            : isFooter
             ? 'px-3 py-1.5 text-xs text-slate-600 hover:text-slate-900 border border-slate-200 bg-white hover:bg-slate-50 shadow-sm'
             : isDark
             ? 'px-3.5 py-1.5 text-xs font-semibold border border-white/15 bg-white/10 text-white hover:bg-white/15'
             : 'px-3.5 py-1.5 text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 shadow-sm'
         }`}
       >
-        <Globe size={14} strokeWidth={1.75} className={isDark ? 'text-slate-300' : 'text-slate-500'} aria-hidden="true" />
-        <span className="font-semibold text-slate-800">
-          {current.label} · {current.currency} {current.symbol}
+        <Globe size={14} strokeWidth={1.75} className={isDark ? 'text-slate-300' : 'text-[#526077]'} aria-hidden="true" />
+        <span className={isDark ? 'font-semibold text-white' : 'font-semibold text-slate-800'}>
+          {isCompact ? `${shortCode} · ${current.symbol}` : `${current.label} · ${current.currency} ${current.symbol}`}
         </span>
         <ChevronDown
           size={13}
           aria-hidden="true"
-          className={`text-slate-400 transition-transform duration-200 ${open ? 'rotate-180 text-blue-600' : 'group-hover:text-slate-600'}`}
+          className={`text-slate-400 transition-transform duration-200 ${open ? 'rotate-180 text-[#0052FF]' : 'group-hover:text-slate-600'}`}
         />
       </button>
 

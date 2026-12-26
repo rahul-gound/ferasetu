@@ -40,13 +40,13 @@ export const SUPPORTED_LANGUAGES: LanguageConfig[] = [
   { code: 'te', nativeName: 'తెలుగు', englishName: 'Telugu', locale: 'te-IN', status: 'published', direction: 'ltr', region: 'in', flag: '🇮🇳' },
   { code: 'ur', nativeName: 'اردو', englishName: 'Urdu', locale: 'ur-IN', status: 'published', direction: 'rtl', region: 'in', flag: '🇮🇳' },
 
-  // All 24 Official European Union (EU) Languages (24)
+  // All 24 Official European Union (EU) Languages (24) — English (UK / Europe) uses en-GB
   { code: 'bg', nativeName: 'Български', englishName: 'Bulgarian', locale: 'bg-BG', status: 'published', direction: 'ltr', region: 'eu', flag: '🇧🇬' },
   { code: 'hr', nativeName: 'Hrvatski', englishName: 'Croatian', locale: 'hr-HR', status: 'published', direction: 'ltr', region: 'eu', flag: '🇭🇷' },
   { code: 'cs', nativeName: 'Čeština', englishName: 'Czech', locale: 'cs-CZ', status: 'published', direction: 'ltr', region: 'eu', flag: '🇨🇿' },
   { code: 'da', nativeName: 'Dansk', englishName: 'Danish', locale: 'da-DK', status: 'published', direction: 'ltr', region: 'eu', flag: '🇩🇰' },
   { code: 'nl', nativeName: 'Nederlands', englishName: 'Dutch', locale: 'nl-NL', status: 'published', direction: 'ltr', region: 'eu', flag: '🇳🇱' },
-  { code: 'en-gb', nativeName: 'English (EU)', englishName: 'English (Europe)', locale: 'en-GB', status: 'published', direction: 'ltr', region: 'eu', flag: '🇪🇺' },
+  { code: 'en-gb', nativeName: 'English (UK)', englishName: 'English (United Kingdom & Europe)', locale: 'en-GB', status: 'published', direction: 'ltr', region: 'eu', flag: '🇬🇧' },
   { code: 'et', nativeName: 'Eesti', englishName: 'Estonian', locale: 'et-EE', status: 'published', direction: 'ltr', region: 'eu', flag: '🇪🇪' },
   { code: 'fi', nativeName: 'Suomi', englishName: 'Finnish', locale: 'fi-FI', status: 'published', direction: 'ltr', region: 'eu', flag: '🇫🇮' },
   { code: 'fr', nativeName: 'Français', englishName: 'French', locale: 'fr-FR', status: 'published', direction: 'ltr', region: 'eu', flag: '🇫🇷' },
@@ -79,6 +79,7 @@ export const LANGUAGE_ALIASES: Record<string, string> = {
   'en-in': 'en',
   'en-eu': 'en-gb',
   'en-uk': 'en-gb',
+  'en-gb': 'en-gb',
   kok: 'gom',
   'kok-in': 'gom',
   'bn-in': 'bn',
@@ -123,12 +124,16 @@ export function resolveLanguageCode(code: string | null | undefined): string {
   if (LANGUAGE_ALIASES[clean]) {
     return LANGUAGE_ALIASES[clean];
   }
+  const exactMatch = SUPPORTED_LANGUAGES.find(l => l.code.toLowerCase() === clean);
+  if (exactMatch) {
+    return exactMatch.code;
+  }
   const prefix = clean.split('-')[0];
   if (LANGUAGE_ALIASES[prefix]) {
     return LANGUAGE_ALIASES[prefix];
   }
-  const match = SUPPORTED_LANGUAGES.find(l => l.code.toLowerCase() === clean || l.code.toLowerCase() === prefix);
-  return match ? match.code : 'en';
+  const prefixMatch = SUPPORTED_LANGUAGES.find(l => l.code.toLowerCase() === prefix);
+  return prefixMatch ? prefixMatch.code : 'en';
 }
 
 export const PUBLIC_ROUTES = [

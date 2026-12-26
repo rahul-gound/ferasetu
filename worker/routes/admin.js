@@ -1520,19 +1520,57 @@ export async function handleAdminRoutes(request, env) {
         }
 
         const sourceFilter = (url.searchParams.get("source") || "").trim().toLowerCase();
+        const userIdFilter = (url.searchParams.get("user_id") || "").trim();
+
+        const deriveScore = (parsedSummary, parsedAnswers, rating) => {
+          if (typeof parsedSummary?.feeling_score === 'number') return Math.max(0, Math.min(100, Math.round(parsedSummary.feeling_score)));
+          if (typeof parsedAnswers?.feeling_score === 'number') return Math.max(0, Math.min(100, Math.round(parsedAnswers.feeling_score)));
+          const sent = String(parsedSummary?.sentiment || '').toLowerCase();
+          if (parsedSummary?.going_to_competitor || parsedAnswers?.going_to_competitor) return 15;
+          if (sent.includes('pos')) return rating && rating >= 5 ? 92 : 80;
+          if (sent.includes('neg')) return rating && rating <= 1 ? 15 : 28;
+          if (typeof rating === 'number') return Math.max(10, Math.min(95, Math.round(rating * 20)));
+          return 55;
+        };
+
+        const deriveFeeling = (parsedSummary, parsedAnswers, score) => {
+          if (parsedSummary?.feeling) return String(parsedSummary.feeling);
+          if (parsedAnswers?.feeling) return String(parsedAnswers.feeling);
+          if (score >= 85) return 'Delighted';
+          if (score >= 65) return 'Happy';
+          if (score >= 40) return 'Neutral';
+          if (score >= 22) return 'Unhappy';
+          return 'Angry';
+        };
+
         const mappedFeedback = feedbackList.map((row) => {
           let parsedSummary = null;
           let parsedAnswers = null;
           try { parsedSummary = row.ai_summary_json ? JSON.parse(row.ai_summary_json) : null; } catch {}
           try { parsedAnswers = row.answers_json ? JSON.parse(row.answers_json) : null; } catch {}
+          const rating = parsedSummary?.rating ?? parsedAnswers?.rating ?? undefined;
+          const feelingScore = deriveScore(parsedSummary, parsedAnswers, rating);
+          const feeling = deriveFeeling(parsedSummary, parsedAnswers, feelingScore);
+          const snippet = Array.isArray(parsedAnswers?.conversation_snippet)
+            ? parsedAnswers.conversation_snippet
+            : [];
           return {
             ...row,
             email: row.user_email || row.contact || 'No email',
             feedback_text: row.feedback || '',
             answers: parsedAnswers,
-            ai_sentiment: parsedSummary?.sentiment || null,
+            ai_sentiment: parsedSummary?.sentiment || (feelingScore >= 65 ? 'positive' : feelingScore < 40 ? 'negative' : 'neutral'),
+            feeling,
+            feeling_score: feelingScore,
+            flag_type: parsedSummary?.flag_type || parsedAnswers?.flag_type || parsedSummary?.category || parsedAnswers?.category || 'ai_review',
+            reported_by: parsedSummary?.reported_by || parsedAnswers?.reported_by || 'FeraSetu AI',
+            credits_charged: 0,
+            zero_credit_report: true,
+            conversation_id: parsedAnswers?.conversationId || null,
+            conversation_snippet: snippet,
+            ai_reply: parsedAnswers?.ai_reply || null,
             ai_summary: parsedSummary?.summary || null,
-            rating: parsedSummary?.rating ?? parsedAnswers?.rating ?? undefined,
+            rating,
             category: parsedSummary?.category || parsedAnswers?.category || 'survey',
             source: parsedSummary?.source || parsedAnswers?.source || 'survey',
             churn_risk: parsedSummary?.churn_risk || null,
@@ -1541,15 +1579,90 @@ export async function handleAdminRoutes(request, env) {
             reason: parsedSummary?.reason || parsedAnswers?.reason || null,
           };
         });
-        const filteredFeedback = sourceFilter
+
+        let filteredFeedback = sourceFilter
           ? mappedFeedback.filter((item) => String(item.source || '').toLowerCase() === sourceFilter)
           : mappedFeedback;
 
+        if (userIdFilter) {
+          filteredFeedback = filteredFeedback.filter((item) => String(item.user_id || '') === userIdFilter);
+        }
+
+        // Build per-customer rollups & chronological sentiment trend series (for up/down graph)
+        const customerMap = new Map();
+        for (const item of filteredFeedback) {
+          const key = item.user_id || item.email || item.id;
+          const existing = customerMap.get(key);
+          const isBad = item.ai_sentiment === 'negative' || item.feeling_score < 40 || item.going_to_competitor;
+          const isHappy = item.ai_sentiment === 'positive' || item.feeling_score >= 65;
+          if (!existing) {
+            customerMap.set(key, {
+              key,
+              user_id: item.user_id || null,
+              user_name: item.user_name || 'Shopkeeper',
+              business_name: item.business_name || 'Shop',
+              email: item.email || 'No email',
+              user_phone: item.user_phone || null,
+              total_reports: 1,
+              bad_count: isBad ? 1 : 0,
+              happy_count: isHappy ? 1 : 0,
+              score_sum: item.feeling_score,
+              latest_score: item.feeling_score,
+              latest_feeling: item.feeling,
+              latest_sentiment: item.ai_sentiment,
+              latest_at: item.created_at,
+            });
+          } else {
+            existing.total_reports += 1;
+            if (isBad) existing.bad_count += 1;
+            if (isHappy) existing.happy_count += 1;
+            existing.score_sum += item.feeling_score;
+            if (item.created_at && (!existing.latest_at || item.created_at > existing.latest_at)) {
+              existing.latest_at = item.created_at;
+              existing.latest_score = item.feeling_score;
+              existing.latest_feeling = item.feeling;
+              existing.latest_sentiment = item.ai_sentiment;
+            }
+          }
+        }
+
+        const customers = Array.from(customerMap.values())
+          .map((c) => ({
+            ...c,
+            avg_score: Math.round(c.score_sum / Math.max(1, c.total_reports)),
+          }))
+          .sort((a, b) => (b.bad_count - a.bad_count) || (a.avg_score - b.avg_score));
+
+        const trend_series = [...filteredFeedback]
+          .filter((item) => item.created_at)
+          .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)))
+          .map((item) => ({
+            id: item.id,
+            created_at: item.created_at,
+            score: item.feeling_score,
+            feeling: item.feeling,
+            sentiment: item.ai_sentiment,
+            user_name: item.user_name || 'Shopkeeper',
+            business_name: item.business_name || 'Shop',
+            flag_type: item.flag_type,
+            excerpt: String(item.feedback_text || item.reason || '').slice(0, 90),
+          }));
+
+        const avg_feeling_score = filteredFeedback.length
+          ? Math.round(filteredFeedback.reduce((sum, i) => sum + (Number(i.feeling_score) || 55), 0) / filteredFeedback.length)
+          : null;
+
         return json({
           feedback: filteredFeedback,
-          total: sourceFilter ? filteredFeedback.length : total,
+          total: sourceFilter || userIdFilter ? filteredFeedback.length : total,
           page,
           limit,
+          summary: {
+            avg_feeling_score,
+            customers,
+            trend_series,
+            credits_charged_total: 0,
+          },
         });
       } catch (err) {
         console.warn("Could not load feedback:", err);

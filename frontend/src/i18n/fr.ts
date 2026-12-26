@@ -56,7 +56,7 @@ const dict: Dictionary = {
   "features.title": "Tout ce dont vous avez besoin pour grandir",
   "features.subtitle": "Des fonctionnalités claires et performantes, conçues pour les commerçants indépendants.",
   "features.domain.title": "Lien de boutique personnalisé",
-  "features.domain.desc": "Obtenez votre propre lien de vitrine (votrecommerce.ferasetu.com) prêt à être partagé partout.",
+  "features.domain.desc": "Obtenez votre propre lien de vitrine (votrecommerce.ferasetu.store) prêt à être partagé partout.",
   "features.commission.title": "Zéro commission sur vos ventes",
   "features.commission.desc": "Nous ne prélevons aucun pourcentage sur vos ventes. Vos bénéfices vous appartiennent entièrement.",
   "features.upi.title": "Paiements directs et rapides",

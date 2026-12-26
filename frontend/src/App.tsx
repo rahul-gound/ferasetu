@@ -134,14 +134,17 @@ function CommunityPageWrapper() {
 
 function LanguageRouteGuard() {
   const { lang } = useParams<{ lang: string }>();
-  if (lang === 'en') {
-    return <Navigate to="/" replace />;
-  }
-  const isValidLang = Boolean(lang && ENABLED_LANGUAGES.some((l) => l.code === lang));
-  if (!isValidLang) {
+  const location = useLocation();
+  const isKnownLang = Boolean(lang && (lang === 'en' || ENABLED_LANGUAGES.some((l) => l.code === lang)));
+  if (!isKnownLang) {
     return <NotFoundPage />;
   }
-  return <Outlet />;
+  // Redirect localized URL prefixes to the canonical path until full-page translated copy exists
+  const prefix = `/${lang}`;
+  const canonicalPath = location.pathname.startsWith(`${prefix}/`)
+    ? location.pathname.slice(prefix.length) || '/'
+    : '/';
+  return <Navigate to={`${canonicalPath}${location.search}${location.hash}`} replace />;
 }
 
 function ReferralRedirect() {

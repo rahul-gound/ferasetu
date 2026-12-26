@@ -52,7 +52,7 @@ export default function StorefrontPreviewCard({
 
       <div className='mb-5 flex items-center gap-2 rounded-xl bg-slate-900/60 px-4 py-3 text-xs font-semibold text-blue-200'>
         <Globe size={14} />
-        {slugify(businessName)}.ferasetu.com
+        {slugify(businessName)}.ferasetu.store
       </div>
 
       <div className='mb-5'>

@@ -82,7 +82,7 @@ const dict: Dictionary = {
   "features.title": "Dukaan badhane ke liye har zaroori feature",
   "features.subtitle": "Small retailers aur local shopkeepers ke liye banaye gaye simple aur powerful tools.",
   "features.domain.title": "Custom Store Link aur Branding",
-  "features.domain.desc": "Apna branded link paayein (yourshop.ferasetu.com) aur customers me trust banayein.",
+  "features.domain.desc": "Apna branded link paayein (yourshop.ferasetu.store) aur customers me trust banayein.",
   "features.commission.title": "Zero Commission",
   "features.commission.desc": "Hum aapki sales par 0% commission lete hain. Jo kamate hain wo poora aapka hai.",
   "features.upi.title": "Direct UPI Payments",

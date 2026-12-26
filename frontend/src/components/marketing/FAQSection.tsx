@@ -26,7 +26,7 @@ export const LANDING_FAQS: FAQItem[] = [
   {
     question: 'How does an order reach me from the customer?',
     answer:
-      'A customer opens your custom store URL (e.g. yourshop.ferasetu.com), selects products into a cart, and submits their order. You receive an organized order in your dashboard with item details, delivery choice, and customer contact information.',
+      'A customer opens your custom store URL (e.g. yourshop.ferasetu.store), selects products into a cart, and submits their order. You receive an organized order in your dashboard with item details, delivery choice, and customer contact information.',
   },
   {
     question: 'Does FeraSetu charge a commission on my sales?',

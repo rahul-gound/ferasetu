@@ -266,12 +266,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const getLocalizedLink = useCallback((path: string) => {
     const normalizedPath = path.startsWith('/') ? path : `/${path}`;
-    const cleanLinkPath = getCleanPath(normalizedPath);
-    if (!PUBLIC_ROUTES.includes(cleanLinkPath) || activeLanguage === 'en') {
-      return cleanLinkPath;
-    }
-    return getLanguagePath(cleanLinkPath, activeLanguage);
-  }, [activeLanguage]);
+    return getCleanPath(normalizedPath);
+  }, []);
 
   const contextValue = useMemo(() => ({
     language: activeLanguage,

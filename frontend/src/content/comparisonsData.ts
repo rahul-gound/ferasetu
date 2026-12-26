@@ -53,12 +53,12 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
     slug: 'shopify-alternative',
     competitorName: 'Shopify',
     competitorCategory: 'Proprietary App-Tax Commerce',
-    title: 'Shopify Alternative — 0% Commission Sovereign Commerce | FeraSetu',
+    title: 'Shopify Alternative — 0% Sales Commission | FeraSetu',
     metaDescription:
       'Compare FeraSetu vs Shopify. 0% platform commission, direct bank settlement, native WhatsApp cart checkout, and zero 3rd-party transaction penalties.',
     h1: 'The 0% Commission Shopify Alternative for Independent Retailers',
     subheading:
-      'Stop paying a 2% penalty on every customer sale and hundreds of dollars per month on mandatory third-party apps. FeraSetu gives you a fast, sovereign online storefront with direct payment settlement and native WhatsApp ordering.',
+      'Stop paying a 2% penalty on every customer sale and extra monthly fees for basic apps. FeraSetu gives you a direct online store with direct bank payouts and built-in WhatsApp ordering.',
     badge: '0% Platform Commission vs. Shopify 2% Surcharge',
     targetQueries: [
       'Shopify alternative',
@@ -148,9 +148,9 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
         notes: 'Compliant tax invoices generated automatically upon order fulfillment.',
       },
       {
-        feature: 'Hosting Infrastructure & Edge Speed',
-        category: 'Architecture & Speed',
-        ferasetu: 'Global Cloudflare edge network (<50ms TTFB)',
+        feature: 'Hosting & Mobile Page Speed',
+        category: 'Performance',
+        ferasetu: 'Managed fast mobile hosting included',
         competitor: 'Proprietary cloud infrastructure (fast, but heavy JS runtime)',
         isFeraAdvantage: true,
         notes: 'FeraSetu storefronts load instantly even on low-bandwidth 4G mobile devices.',
@@ -178,9 +178,9 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
         takeaway: 'Predictable, flat monthly pricing without unexpected plugin bills.',
       },
       {
-        title: 'Mobile-First Edge Architecture for High Conversion',
+        title: 'Fast Mobile Storefronts Built for Everyday Shoppers',
         description:
-          'Over 80% of retail transactions in emerging and global markets happen on mobile devices under variable network speeds. While heavy Shopify themes burdened by app scripts can take 4-6 seconds to become interactive, FeraSetu’s serverless Cloudflare edge architecture renders storefronts in under 500ms.',
+          'Most local buyers browse on mobile over 4G connections. Instead of stacking heavy app scripts onto store pages, FeraSetu keeps storefronts lightweight so product photos and carts open quickly.',
         takeaway: 'Faster mobile load speeds translate directly to lower bounce rates and higher checkout conversion.',
       },
     ],
@@ -193,7 +193,7 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
       {
         step: 2,
         title: 'Claim Your FeraSetu Subdomain or Domain',
-        detail: 'Create your account in 30 seconds for ₹0 and choose your permanent store handle (e.g. brand.ferasetu.com).',
+        detail: 'Create your account in seconds for ₹0 and claim your store link (e.g. brand.ferasetu.store).',
       },
       {
         step: 3,
@@ -210,7 +210,7 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
       {
         question: 'Can I connect my existing custom domain (e.g. mybrand.com)?',
         answer:
-          'Yes. On FeraSetu Pro (₹399/mo) and Business (₹999/mo) plans, you can connect your existing domain from GoDaddy, Namecheap, Cloudflare, or any registrar. We provision an automated SSL certificate on Cloudflare Edge at zero extra charge.',
+          'Yes. On FeraSetu Pro (₹399/mo) and Business (₹999/mo) plans, you can connect your existing domain from GoDaddy, Namecheap, Cloudflare, or any registrar. SSL security is set up automatically at no extra charge.',
       },
       {
         question: 'How do WhatsApp cart orders work without paid plugins?',
@@ -236,10 +236,10 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
     competitorCategory: 'Self-Hosted WordPress Plugin',
     title: 'WooCommerce Alternative — Zero Server Maintenance & 0% Commission | FeraSetu',
     metaDescription:
-      'Compare FeraSetu vs WooCommerce. Eliminate server crashes, plugin updates, database bloat, and costly VPS maintenance with managed serverless edge commerce.',
+      'Compare FeraSetu vs WooCommerce. Skip server maintenance, plugin conflicts, and monthly hosting upkeep with a managed online store.',
     h1: 'The Fast, Managed WooCommerce Alternative with Zero Plugin Bloat',
     subheading:
-      'Tired of broken WordPress plugin updates, slow MySQL databases, expensive managed VPS hosting, and PHP fatal errors? FeraSetu offers modern serverless commerce that runs on Cloudflare Edge with zero maintenance.',
+      'Tired of broken plugin updates, slow hosting, and paid developer fixes? FeraSetu runs as a fully managed online store with built-in WhatsApp ordering and zero server upkeep.',
     badge: 'Zero Maintenance Serverless vs. Self-Hosted WordPress',
     targetQueries: [
       'WooCommerce alternative',
@@ -248,13 +248,13 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
       'WordPress ecommerce alternative',
     ],
     summaryQuote:
-      'WooCommerce appears free, but hosting, caching, security firewalls, premium plugins, and developer retainers cost \$50-\$300/mo. FeraSetu delivers edge-hosted speed, built-in WhatsApp carts, and 0% commission with zero server management.',
+      'WooCommerce is free to download, but reliable hosting, security plugins, backups, and developer upkeep add up fast. FeraSetu includes hosting, built-in WhatsApp carts, and 0% commission with no servers to maintain.',
     pillarHighlights: [
       {
         title: 'Zero Server Maintenance',
         description:
-          'No PHP updates, no MySQL crashes, and no security vulnerabilities like Wordfence alerts. Everything is managed serverless at the edge.',
-        metric: '99.99%',
+          'No server maintenance, plugin updates, or security patches to babysit. Hosting and updates are handled for you.',
+        metric: 'Managed',
         metricLabel: 'Serverless Uptime',
       },
       {
@@ -265,11 +265,11 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
         metricLabel: 'Platform Commission',
       },
       {
-        title: 'Edge Performance Out of the Box',
+        title: 'Fast Mobile Checkout Out of the Box',
         description:
-          'WooCommerce requires Redis object caches, Varnish, and Cloudflare APO plugins just to get decent TTFB. FeraSetu runs natively on global edge workers in <50ms.',
-        metric: '<50ms',
-        metricLabel: 'Edge TTFB Speed',
+          'No need to configure caching plugins just to keep product pages responsive. Storefronts are tuned for quick mobile browsing by default.',
+        metric: 'Included',
+        metricLabel: 'Managed Hosting',
       },
       {
         title: 'Unified Admin Dashboard',
@@ -284,9 +284,9 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
         feature: 'Server & Hosting Maintenance',
         category: 'Architecture & Speed',
         ferasetu: 'Fully managed serverless (zero maintenance)',
-        competitor: 'Self-managed (requires VPS, cPanel, PHP & MySQL upkeep)',
+        competitor: 'Self-managed (requires separate hosting & plugin upkeep)',
         isFeraAdvantage: true,
-        notes: 'FeraSetu handles scaling, security patches, and edge routing automatically.',
+        notes: 'FeraSetu handles hosting, security updates, and scaling automatically.',
       },
       {
         feature: 'Plugin Conflicts & Broken Updates',
@@ -307,7 +307,7 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
       {
         feature: 'True Hosting & Maintenance Cost',
         category: 'Economics & Fees',
-        ferasetu: '₹0 Free plan, ₹399/mo Business (all-inclusive)',
+        ferasetu: '₹0 Free plan, ₹399/mo Pro (all-inclusive)',
         competitor: '₹1,500 – ₹8,000/mo (VPS + premium plugins + backups)',
         isFeraAdvantage: true,
         notes: 'Managed WP hosting (Kinsta, WP Engine) starts at $30–$35/month.',
@@ -315,7 +315,7 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
       {
         feature: 'Security & Vulnerability Patches',
         category: 'Architecture & Speed',
-        ferasetu: 'Enterprise Cloudflare WAF & ISO-grade edge isolation',
+        ferasetu: 'Managed SSL & store isolation included',
         competitor: 'Frequent target for SQL injection & plugin CVE exploits',
         isFeraAdvantage: true,
         notes: 'Over 90% of WordPress vulnerabilities stem from outdated third-party plugins.',
@@ -347,13 +347,13 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
       {
         title: 'Drastically Lower Total Cost of Ownership',
         description:
-          'While WooCommerce software is open source, running a reliable store requires high-memory VPS hosting ($25–$100/mo), security suites like Wordfence ($99/yr), backup tools like UpdraftPlus, and premium payment gateway extensions. FeraSetu bundles edge hosting, automatic backups, and SSL into simple plans starting at ₹0.',
+          'While WooCommerce software is open source, running a reliable store requires paid hosting, security tools, backups, and payment plugins. FeraSetu bundles hosting, automatic backups, and SSL into simple plans starting at ₹0.',
         takeaway: 'Save thousands of dollars annually while gaining higher reliability.',
       },
       {
-        title: 'Global Edge Speed Without Complex Caching Rules',
+        title: 'Quick Checkout Without Caching Setup',
         description:
-          'WooCommerce dynamic cart fragments frequently bypass caching layers, causing sluggish TTFB on mobile checkouts. FeraSetu uses modern React and Cloudflare Worker microservices to deliver sub-second cart operations globally.',
+          'WooCommerce shopping carts often need extra setup to stay fast under load. FeraSetu handles mobile browsing and cart updates automatically without plugins.',
         takeaway: 'Buttery smooth checkout that converts higher on mobile devices.',
       },
     ],
@@ -383,12 +383,12 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
       {
         question: 'Will I still own my customer data on FeraSetu?',
         answer:
-          'Yes, 100%. You maintain sovereign ownership of your catalog, customer list, order histories, and domains. You can export your data to standard CSV format at any time without fees or lock-in.',
+          'Yes. You keep full ownership of your catalog, customer list, order history, and domain. You can export your records as CSV anytime with no exit fee.',
       },
       {
         question: 'How does FeraSetu perform under traffic spikes compared to WooCommerce?',
         answer:
-          'WooCommerce servers often crash when traffic spikes because each visitor executes heavy PHP scripts and MySQL database queries. FeraSetu runs on Cloudflare Edge serverless workers, scaling automatically to handle thousands of concurrent visits with zero server configuration.',
+          'Self-hosted stores often slow down during festival sales or WhatsApp broadcasts. FeraSetu manages scaling automatically so your catalog stays responsive with no server setup.',
       },
       {
         question: 'Can I use custom domains and email notifications?',
@@ -402,21 +402,21 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
     slug: 'bigcommerce-alternative',
     competitorName: 'BigCommerce',
     competitorCategory: 'Enterprise SaaS Commerce',
-    title: 'BigCommerce Alternative — Simple, Sovereign 0% Commission | FeraSetu',
+    title: 'BigCommerce Alternative — Flat Plans, 0% Commission | FeraSetu',
     metaDescription:
-      'Compare FeraSetu vs BigCommerce. Avoid forced annual revenue tier upgrades and complex enterprise bloat with sovereign 0% commission commerce starting at ₹0.',
-    h1: 'The Sovereign BigCommerce Alternative Without Forced Revenue Penalties',
+      'Compare FeraSetu vs BigCommerce. Avoid forced annual sales-tier upgrades with simple flat monthly plans and 0% commission starting at ₹0.',
+    h1: 'A Simpler BigCommerce Alternative Without Forced Sales-Tier Upgrades',
     subheading:
       'BigCommerce forces merchants into expensive \$299/mo tiers as sales grow, locking you into enterprise complexity. FeraSetu keeps commerce simple, accessible, and 0% commission regardless of your store size.',
     badge: 'No Forced Tier Upgrades vs. BigCommerce Revenue Caps',
     targetQueries: [
       'BigCommerce alternative',
-      'sovereign commerce platform',
+      'independent online store builder',
       'FeraSetu vs BigCommerce',
       'affordable BigCommerce competitor',
     ],
     summaryQuote:
-      'BigCommerce punishes growing stores with mandatory upgrades to \$79-\$299+/mo based on gross sales thresholds. FeraSetu believes in sovereign growth: flat SaaS pricing, 0% platform commission, and full merchant autonomy.',
+      'BigCommerce pushes growing stores into higher plans based on annual sales thresholds. FeraSetu keeps pricing flat and predictable with 0% sales commission.',
     pillarHighlights: [
       {
         title: 'No Revenue Penalties',
@@ -433,11 +433,11 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
         metricLabel: 'Platform Cut',
       },
       {
-        title: 'Modern Lightweight Stack',
+        title: 'Simple Store Setup',
         description:
-          'Built with modern React and Cloudflare Edge rather than legacy Stencil template engines from a decade ago.',
-        metric: '100%',
-        metricLabel: 'Modern Edge Stack',
+          'Clean storefront editor designed for shopkeepers — no coding toolchain or complex template CLI required.',
+        metric: 'No code',
+        metricLabel: 'Simple Store Setup',
       },
       {
         title: 'Setup in 5 Minutes',
@@ -459,7 +459,7 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
       {
         feature: 'Monthly Starting Price',
         category: 'Economics & Fees',
-        ferasetu: '₹0 Free plan; ₹399/mo Business tier',
+        ferasetu: '₹0 Free plan; ₹399/mo Pro tier',
         competitor: '~$39/mo Standard tier',
         isFeraAdvantage: true,
         notes: 'FeraSetu allows testing and initial launch with zero financial risk.',
@@ -468,7 +468,7 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
         feature: 'Template Customization Complexity',
         category: 'Architecture & Speed',
         ferasetu: 'Clean visual controls & Fera AI content assistant',
-        competitor: 'Complex Stencil CLI & Handlebars developer toolchain',
+        competitor: 'Technical template CLI & developer setup required',
         isFeraAdvantage: true,
         notes: 'BigCommerce theme customization often requires dedicated front-end developers.',
       },
@@ -545,7 +545,7 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
     competitorCategory: 'Storefront SaaS App',
     title: 'Dukaan Alternative — Transparent 0% Commission Commerce | FeraSetu',
     metaDescription:
-      'Compare FeraSetu vs Dukaan. Enjoy 100% data ownership, 0% platform commission, direct bank settlement, and sovereign custom domains with zero hidden fees.',
+      'Compare FeraSetu vs Dukaan. Keep ownership of your customer data, pay 0% sales commission, and receive direct bank payouts with clear monthly plans.',
     h1: 'The Independent Dukaan Alternative with 100% Data & Domain Ownership',
     subheading:
       'Looking for an alternative to Dukaan? FeraSetu offers independent storefronts, direct bank settlements via your own payment gateway, 0% platform commission, and full customer relationship ownership.',
@@ -557,7 +557,7 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
       'free dukaan online store alternative',
     ],
     summaryQuote:
-      'Dukaan charges platform commissions or transaction cuts and controls payment routing. FeraSetu is sovereign infrastructure: you own your customer contacts, connect your own payment gateway, and pay 0% platform commission.',
+      'Dukaan can add transaction fees or control payment routing depending on plan. With FeraSetu, you own your customer contacts, connect your own payment account, and pay 0% platform commission.',
     pillarHighlights: [
       {
         title: '100% Direct Settlement',
@@ -583,7 +583,7 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
       {
         title: 'Modern High-Craft UI',
         description:
-          'Sleek, lightning-fast storefronts designed to Apple and Stripe aesthetic standards with zero clutter.',
+          'Clean, easy-to-browse mobile storefronts focused on product clarity and quick checkout.',
         metric: 'Premium',
         metricLabel: 'Modern Craftsmanship',
       },
@@ -635,7 +635,7 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
         title: 'Protect Your Cash Flow with Direct Settlements',
         description:
           'When platforms act as payment intermediaries, your funds can be delayed by verification holds, platform settlement batching, or dispute freezes. FeraSetu connects directly to your own verified merchant gateway (like Cashfree), so funds settle straight into your business bank account according to your direct banking schedule.',
-        takeaway: 'Total financial sovereignty and predictable working capital.',
+        takeaway: 'Predictable monthly costs and direct payouts.',
       },
       {
         title: 'Build Your Own Brand, Not a Closed Network Node',
@@ -653,7 +653,7 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
       {
         step: 2,
         title: 'Set Up Your Free FeraSetu Store',
-        detail: 'Claim your store handle (yourname.ferasetu.com) in 30 seconds.',
+        detail: 'Claim your store link (yourname.ferasetu.store) in seconds.',
       },
       {
         step: 3,
@@ -686,7 +686,7 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
     competitorCategory: 'Generic Website Builders',
     title: 'Wix & Squarespace Alternative — Modern Commerce Infrastructure | FeraSetu',
     metaDescription:
-      'Compare FeraSetu vs Wix and Squarespace. Fast mobile edge speed, native WhatsApp ordering, and sovereign commerce infrastructure with 0% platform commission.',
+      'Compare FeraSetu vs Wix and Squarespace. Practical mobile storefronts, built-in WhatsApp ordering, and 0% sales commission.',
     h1: 'The Fast, Commerce-Focused Wix & Squarespace Alternative',
     subheading:
       'Generic website builders make commerce an afterthought, slowing down mobile pages with bloated code and charging high monthly fees. FeraSetu is purpose-built commerce infrastructure that loads in milliseconds.',
@@ -701,7 +701,7 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
       'Wix and Squarespace charge \$27-\$65/mo for basic commerce plans and load slow, heavy JavaScript on mobile phones. FeraSetu is purpose-built for fast buying: instant mobile loads, native WhatsApp ordering, and 0% commission.',
     pillarHighlights: [
       {
-        title: 'Built for Commerce, Not Portfolios',
+        title: 'Focused on Everyday Selling',
         description:
           'Generic builders treat shopping carts as an add-on. FeraSetu is engineered specifically for inventory, checkout conversion, and order fulfillment.',
         metric: '100%',
@@ -711,7 +711,7 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
         title: 'Blazing Fast Mobile Speeds',
         description:
           'Wix sites routinely score poorly on Google PageSpeed due to heavy drag-and-drop runtime DOMs. FeraSetu delivers pristine Core Web Vitals.',
-        metric: '95+',
+        metric: 'Fast',
         metricLabel: 'Mobile Speed Score',
       },
       {
@@ -733,7 +733,7 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
       {
         feature: 'Monthly Starting Cost for Selling',
         category: 'Economics & Fees',
-        ferasetu: '₹0 Free plan; ₹399/mo Business tier',
+        ferasetu: '₹0 Free plan; ₹399/mo Pro tier',
         competitor: '$27 – $36/month minimum to accept online payments',
         isFeraAdvantage: true,
         notes: 'Wix and Squarespace block checkout functionality on their basic tiers.',
@@ -749,7 +749,7 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
       {
         feature: 'Mobile PageSpeed & Core Web Vitals',
         category: 'Architecture & Speed',
-        ferasetu: 'Sub-second edge rendering (<500ms LCP on 4G)',
+        ferasetu: 'Lightweight mobile storefront pages built for 4G',
         competitor: 'Heavy DOM bloat and slow script execution (3–7s LCP)',
         isFeraAdvantage: true,
         notes: 'Drag-and-drop builders generate thousands of unnecessary nested DOM wrappers.',
@@ -827,7 +827,7 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
     title: 'Online Marketplace Alternative — 0% Commission Direct Commerce | FeraSetu',
     metaDescription:
       'Compare FeraSetu vs online marketplaces. Keep 100% customer revenue, own direct buyer contact details, and stop paying 15-30% commissions on every sale.',
-    h1: 'The Sovereign Alternative to Commission-Heavy Online Marketplaces',
+    h1: 'Keep Your Customers Instead of Paying 15%–30% Marketplace Fees',
     subheading:
       'Stop losing 18% to 30% of your retail margin on every sale and being forbidden from contacting your own buyers. FeraSetu gives you a branded digital storefront with 0% platform commission and direct customer relationships.',
     badge: '0% Platform Fee vs. 15%–30% Marketplace Toll',
@@ -839,7 +839,7 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
       'independent commerce infrastructure',
     ],
     summaryQuote:
-      'Centralized marketplaces treat merchants as replaceable inventory suppliers, masking customer contact info and charging 15%-30% commissions. FeraSetu provides sovereign commerce infrastructure: you keep 100% of your earnings, own your customer records, and build your own brand.',
+      'Online marketplaces hide customer contact details and charge 15%–30% on every sale. FeraSetu gives you your own store link, direct payouts, and full access to your customer list.',
     pillarHighlights: [
       {
         title: '0% Platform Commission',
@@ -863,7 +863,7 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
         metricLabel: 'Direct Bank Payout',
       },
       {
-        title: 'Sovereign Brand Identity',
+        title: 'Your Own Brand & Store Link',
         description:
           'Build lasting equity under your own domain handle or custom domain. No competing sponsored ads or algorithmic private-label clones placed above your products.',
         metric: 'Your Brand',
@@ -944,7 +944,7 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
       {
         title: 'Protect Your Business from Arbitrary Account Bans',
         description:
-          'Marketplaces frequently suspend seller accounts or suppress listings without human recourse. With FeraSetu sovereign infrastructure, your store, product catalog, customer list, and custom domain remain 100% under your ownership.',
+          'Marketplaces can pause seller listings without notice. With FeraSetu, your store, catalog, customer list, and custom domain stay under your control.',
         takeaway: 'Your business is yours. The internet should be too.',
       },
     ],
@@ -964,7 +964,7 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
       {
         title: 'Protect Your Business from Arbitrary Account Bans',
         description:
-          'Marketplaces frequently suspend seller accounts or suppress listings without human recourse. With FeraSetu sovereign infrastructure, your store, product catalog, customer list, and custom domain remain 100% under your ownership.',
+          'Marketplaces can pause seller listings without notice. With FeraSetu, your store, catalog, customer list, and custom domain stay under your control.',
         takeaway: 'Your business is yours. The internet should be too.',
       },
     ],
@@ -976,7 +976,7 @@ export const COMPARISONS_DATA: Record<string, CompetitorComparisonData> = {
       },
       {
         step: 2,
-        title: 'Launch Your Sovereign FeraSetu Store',
+        title: 'Open Your Own FeraSetu Store',
         detail: 'Register in 2 minutes for ₹0, claim your free handle, and upload your products with variants and pricing.',
       },
       {

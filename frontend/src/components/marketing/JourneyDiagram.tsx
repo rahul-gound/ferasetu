@@ -40,7 +40,7 @@ const JOURNEY_STEPS: JourneyStep[] = [
     role: 'Digital Storefront',
     actor: 'FeraSetu System',
     badge: 'Unique URL',
-    description: 'Opens your fast, responsive store at your unique link (yourshop.ferasetu.com).',
+    description: 'Opens your fast, responsive store at your unique link (yourshop.ferasetu.store).',
     icon: Store,
   },
   {

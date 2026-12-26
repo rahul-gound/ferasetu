@@ -292,7 +292,7 @@ export default function StaffPage() {
   // Handle Copy / Share WhatsApp Invite Link
   const handleShareWhatsApp = (staff: StaffItem) => {
     const storeSlug = user?.store_slug || 'store';
-    const storeUrl = `https://${storeSlug}.ferasetu.com`;
+    const storeUrl = `https://${storeSlug}.ferasetu.store`;
     const message = `Namaste ${staff.name}! You are invited to join our store billing desk on FeraSetu as ${staff.roleLabel}. Open this link to sign in: ${storeUrl}/login`;
     
     // Copy to clipboard

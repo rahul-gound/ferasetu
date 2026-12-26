@@ -18,6 +18,11 @@ import {
 } from 'lucide-react';
 import SEO from '../components/SEO';
 import PublicLayout from '../components/public/PublicLayout';
+import { getPlan, STORE_DOMAIN } from '../config/plans';
+
+const freeTier = getPlan('free', undefined, 'IN');
+const proTier = getPlan('pro', undefined, 'IN');
+const STORE_EXAMPLE = `yourshop.${STORE_DOMAIN}`;
 
 const freeStoreFaqSchema = {
   '@context': 'https://schema.org',
@@ -36,7 +41,7 @@ const freeStoreFaqSchema = {
       name: 'Free plan me kaun-kaun se features shamil hain?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Free plan me 25 products limit, 20 FeraSetu AI credits/month, FeraSetu subdomain (yourshop.ferasetu.com), mobile-responsive storefront, WhatsApp 1-click cart drawer, direct UPI payment acceptance, order management dashboard, aur automatic PDF tax invoices shamil hain.',
+        text: `Free plan me ${freeTier.limits.products} products limit, ${freeTier.limits.aiCreditsPerMonth} FeraSetu AI credits/month, FeraSetu subdomain (${STORE_EXAMPLE}), mobile-responsive storefront, WhatsApp 1-click cart drawer, direct UPI payment acceptance, order management dashboard, aur automatic PDF tax invoices shamil hain.`,
       },
     },
     {
@@ -52,7 +57,7 @@ const freeStoreFaqSchema = {
       name: 'Free plan me kya limitations hain?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Free plan me अधिकतम 25 products add ho sakte hain, 1 staff account milta hai, aur 50MB storage milti hai. Custom domain (jaise yourshop.com), advanced analytics, aur low-stock automation ke liye Business plan (₹399/month) me upgrade karna hota hai.',
+        text: `Free plan me maximum ${freeTier.limits.products} products add ho sakte hain, ${freeTier.limits.staffAccounts} staff account milta hai, aur 50MB storage milti hai. Custom domain (jaise yourshop.com), advanced analytics, aur low-stock automation ke liye ${proTier.displayName} plan (₹${proTier.price.monthly}/month) me upgrade karna hota hai.`,
       },
     },
     {
@@ -60,7 +65,7 @@ const freeStoreFaqSchema = {
       name: 'Jab 25 se zyada products ho jayein toh kya hota hai?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Aap asani se Business plan me upgrade kar sakte hain jo sirf ₹399/month me 500 products, 200 AI credits, custom domain connection, aur low-stock inventory alerts provide karta hai.',
+        text: `Aap asani se ${proTier.displayName} plan me upgrade kar sakte hain jo sirf ₹${proTier.price.monthly}/month me ${proTier.limits.products} products, ${proTier.limits.aiCreditsPerMonth} AI credits, custom domain connection, aur low-stock inventory alerts provide karta hai.`,
       },
     },
   ],
@@ -114,74 +119,74 @@ const freeStoreBreadcrumbSchema = {
 const PLAN_COMPARISON = [
   {
     feature: 'Monthly Software Cost',
-    free: '₹0 / Month (Permanent)',
-    business: '₹399 / Month (₹3,990/yr)',
+    free: `₹${freeTier.price.monthly} / Month (Permanent)`,
+    pro: `₹${proTier.price.monthly} / Month (₹${proTier.price.yearly.toLocaleString('en-IN')}/yr)`,
     highlight: true,
   },
   {
     feature: 'Product Catalog Limit',
-    free: '25 Active Products',
-    business: '500 Active Products',
+    free: `${freeTier.limits.products} Active Products`,
+    pro: `${proTier.limits.products} Active Products`,
     highlight: true,
   },
   {
     feature: 'Platform Sales Commission',
     free: '0% (You keep 100%)',
-    business: '0% (You keep 100%)',
+    pro: '0% (You keep 100%)',
     highlight: false,
   },
   {
     feature: 'Storefront Subdomain',
-    free: 'yourshop.ferasetu.com',
-    business: 'yourshop.ferasetu.com',
+    free: STORE_EXAMPLE,
+    pro: STORE_EXAMPLE,
     highlight: false,
   },
   {
     feature: 'Custom Domain (yourshop.com)',
     free: 'Not Included',
-    business: 'Included (Connect custom domain)',
+    pro: 'Included (Connect custom domain)',
     highlight: false,
   },
   {
     feature: 'WhatsApp Cart Checkout',
     free: 'Built-in 1-Click Drawer',
-    business: 'Built-in 1-Click Drawer',
+    pro: 'Built-in 1-Click Drawer',
     highlight: false,
   },
   {
     feature: 'FeraSetu AI Operations Copilot',
-    free: '20 Credits / Month',
-    business: '200 Credits / Month',
+    free: `${freeTier.limits.aiCreditsPerMonth} Credits / Month`,
+    pro: `${proTier.limits.aiCreditsPerMonth} Credits / Month`,
     highlight: false,
   },
   {
     feature: 'Automatic Tax Invoices (PDF)',
     free: 'Included for every order',
-    business: 'Included for every order',
+    pro: 'Included for every order',
     highlight: false,
   },
   {
     feature: 'Low Stock Alerts & Inventory Tracking',
     free: 'Basic stock display',
-    business: 'Automated warnings & restock insight',
+    pro: 'Automated warnings & restock insight',
     highlight: false,
   },
   {
     feature: 'Staff & Team Logins',
-    free: '1 Admin Account',
-    business: '2 Staff Accounts',
+    free: `${freeTier.limits.staffAccounts} Admin Account`,
+    pro: `${proTier.limits.staffAccounts} Staff Accounts`,
     highlight: false,
   },
   {
     feature: 'Media & File Storage',
     free: '50 MB',
-    business: '1 GB',
+    pro: '1 GB',
     highlight: false,
   },
   {
     feature: 'Remove FeraSetu Branding',
     free: 'Powered by FeraSetu footer',
-    business: '100% White-label storefront',
+    pro: 'Remove FeraSetu branding',
     highlight: false,
   },
 ];
@@ -221,7 +226,7 @@ export default function FreeOnlineStore() {
                 to="/register"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-base shadow-lg shadow-blue-600/25 transition-all hover:-translate-y-0.5"
               >
-                <span>Free Account Banayein (₹0)</span>
+                <span>Open free store</span>
                 <ArrowRight size={18} />
               </Link>
               <Link
@@ -282,7 +287,7 @@ export default function FreeOnlineStore() {
                 </li>
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 size={18} className="text-emerald-600 shrink-0 mt-0.5" />
-                  <span><strong>Store Subdomain:</strong> Aapki dukaan ka permanent address: <code className="text-xs bg-white px-1.5 py-0.5 rounded border">yourshop.ferasetu.com</code>.</span>
+                  <span><strong>Store Subdomain:</strong> Aapki dukaan ka permanent address: <code className="text-xs bg-white px-1.5 py-0.5 rounded border">{STORE_EXAMPLE}</code>.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 size={18} className="text-emerald-600 shrink-0 mt-0.5" />
@@ -314,19 +319,19 @@ export default function FreeOnlineStore() {
               <ul className="space-y-3.5 text-sm sm:text-base text-slate-700">
                 <li className="flex items-start gap-2.5">
                   <XCircle size={18} className="text-slate-400 shrink-0 mt-0.5" />
-                  <span><strong>Custom Domain:</strong> <code className="text-xs bg-white px-1.5 py-0.5 rounded border">yourshop.com</code> connect karne ke liye Business plan chahiye.</span>
+                  <span><strong>Custom Domain:</strong> <code className="text-xs bg-white px-1.5 py-0.5 rounded border">yourshop.com</code> connect karne ke liye {proTier.displayName} plan chahiye.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <XCircle size={18} className="text-slate-400 shrink-0 mt-0.5" />
-                  <span><strong>More Than 25 Products:</strong> 26 se 500 products ke liye Business plan (₹399/mo) lagta hai.</span>
+                  <span><strong>More Than {freeTier.limits.products} Products:</strong> 26 se {proTier.limits.products} products ke liye {proTier.displayName} plan (₹{proTier.price.monthly}/mo) lagta hai.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <XCircle size={18} className="text-slate-400 shrink-0 mt-0.5" />
-                  <span><strong>Multiple Staff Logins:</strong> Free me 1 admin login hota hai (Business me 2 staff).</span>
+                  <span><strong>Multiple Staff Logins:</strong> Free me {freeTier.limits.staffAccounts} admin login hota hai ({proTier.displayName} me {proTier.limits.staffAccounts} staff).</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <XCircle size={18} className="text-slate-400 shrink-0 mt-0.5" />
-                  <span><strong>Automated Low-Stock Alerts:</strong> Advanced inventory warning Business tier me aati hai.</span>
+                  <span><strong>Automated Low-Stock Alerts:</strong> Advanced inventory warning {proTier.displayName} tier me aati hai.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <XCircle size={18} className="text-slate-400 shrink-0 mt-0.5" />
@@ -344,10 +349,10 @@ export default function FreeOnlineStore() {
           <div className="text-center mb-12">
             <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">Side-by-Side Breakdown</span>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-2">
-              Free Plan (₹0) vs Business Plan (₹399) Comparison
+              {freeTier.displayName} Plan (₹{freeTier.price.monthly}) vs {proTier.displayName} Plan (₹{proTier.price.monthly}) Comparison
             </h2>
             <p className="text-slate-600 text-sm sm:text-base mt-2">
-              Aap kisi bhi waqt Free plan se shuru kar sakte hain aur jarurat padne par Business plan par switch kar sakte hain.
+              Aap kisi bhi waqt {freeTier.displayName} plan se shuru kar sakte hain aur jarurat padne par {proTier.displayName} plan par switch kar sakte hain.
             </p>
           </div>
 
@@ -355,8 +360,8 @@ export default function FreeOnlineStore() {
             {/* Table Header */}
             <div className="grid grid-cols-12 bg-slate-900 text-white font-bold text-xs sm:text-sm p-4 sm:p-5">
               <div className="col-span-6 sm:col-span-6">Feature & Capability</div>
-              <div className="col-span-3 sm:col-span-3 text-center text-emerald-400">Free (₹0)</div>
-              <div className="col-span-3 sm:col-span-3 text-center text-blue-300">Business (₹399)</div>
+              <div className="col-span-3 sm:col-span-3 text-center text-emerald-400">{freeTier.displayName} (₹{freeTier.price.monthly})</div>
+              <div className="col-span-3 sm:col-span-3 text-center text-blue-300">{proTier.displayName} (₹{proTier.price.monthly})</div>
             </div>
 
             {/* Table Rows */}
@@ -375,7 +380,7 @@ export default function FreeOnlineStore() {
                     {row.free}
                   </div>
                   <div className="col-span-3 sm:col-span-3 text-center text-blue-700 font-bold">
-                    {row.business}
+                    {row.pro}
                   </div>
                 </div>
               ))}
@@ -491,15 +496,15 @@ export default function FreeOnlineStore() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               to="/register"
-              className="w-full sm:w-auto px-8 py-4 rounded-xl bg-white text-emerald-800 font-bold text-base shadow-lg transition-all hover:bg-emerald-50 hover:-translate-y-0.5"
+              className="w-full sm:w-auto px-8 py-4 rounded-xl bg-white text-[#0052FF] font-bold text-base shadow-lg transition-all hover:bg-blue-50 hover:-translate-y-0.5"
             >
-              Free Store Create Karein →
+              Open free store
             </Link>
             <Link
               to="/pricing"
               className="w-full sm:w-auto px-6 py-4 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-base transition-colors border border-white/20"
             >
-              Business Plan (₹399) Dekhein
+              {proTier.displayName} Plan (₹{proTier.price.monthly}) Dekhein
             </Link>
           </div>
         </div>

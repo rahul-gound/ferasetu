@@ -4,8 +4,11 @@ import {
   ArrowRight,
   Check,
   ChevronDown,
-  Globe,
+  Download,
+  FileSpreadsheet,
   Lock,
+  MessageCircle,
+  Plus,
   ShieldCheck,
   Store,
   Wallet,
@@ -400,20 +403,53 @@ export default function LandingPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <article className="flex flex-col">
-              <div className="overflow-hidden rounded-2xl border border-[#E5EAF2] bg-white mb-5">
-                <img
-                  src="/redesign/showcase-pantry.jpg"
-                  alt="Fresh produce arranged neatly inside a neighborhood grocery store display"
-                  loading="lazy"
-                  className="aspect-[4/3] w-full object-cover transition-transform duration-500 hover:scale-[1.02]"
-                />
+              {/* Coded Add Product / CSV Upload Preview (avoids duplicate grocery photo) */}
+              <div className="rounded-2xl border border-[#E5EAF2] bg-white p-5 mb-5 aspect-[4/3] flex flex-col justify-between">
+                <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                  <span className="text-xs font-semibold text-slate-900">Add catalog item</span>
+                  <span className="inline-flex items-center gap-1 rounded-md bg-[#EFF5FF] px-2 py-0.5 text-[11px] font-medium text-[#0052FF]">
+                    <FileSpreadsheet className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
+                    CSV upload
+                  </span>
+                </div>
+
+                <div className="space-y-2.5 my-3">
+                  <div>
+                    <span className="block text-[11px] font-medium text-slate-500 mb-1">Product name</span>
+                    <div className="h-8 rounded-lg border border-slate-200 bg-slate-50 px-2.5 flex items-center text-xs font-medium text-slate-800">
+                      Basmati Rice 5kg
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <span className="block text-[11px] font-medium text-slate-500 mb-1">Price</span>
+                      <div className="h-8 rounded-lg border border-slate-200 bg-slate-50 px-2.5 flex items-center text-xs font-semibold text-slate-900 tabular-nums">
+                        {formatPrice(market === 'IN' ? 480 : 12)}
+                      </div>
+                    </div>
+                    <div>
+                      <span className="block text-[11px] font-medium text-slate-500 mb-1">In stock</span>
+                      <div className="h-8 rounded-lg border border-slate-200 bg-slate-50 px-2.5 flex items-center text-xs font-semibold text-slate-900 tabular-nums">
+                        24 units
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+                  <span className="text-[11px] text-slate-500">Syncs to counter &amp; web</span>
+                  <span className="inline-flex items-center gap-1 rounded-lg bg-[#0052FF] px-2.5 py-1 text-[11px] font-semibold text-white">
+                    <Plus className="h-3 w-3" strokeWidth={2.2} aria-hidden="true" />
+                    Save item
+                  </span>
+                </div>
               </div>
               <p className="text-xs font-bold text-[#0052FF] mb-1.5">Step 1</p>
               <h3 className="font-display text-xl font-bold text-[#091124] mb-2">
-                Add your shop &amp; payment method
+                Add your catalog &amp; payment method
               </h3>
               <p className="text-sm text-[#334155] leading-relaxed">
-                Enter your shop name and save your UPI ID, Razorpay, or Stripe account during setup so customers can pay you directly.
+                Add items one by one or import a CSV sheet, and save your UPI ID, Razorpay, or Stripe account so customers can pay you directly.
               </p>
             </article>
 
@@ -541,6 +577,9 @@ export default function LandingPage() {
                     <p className="font-display text-xl font-bold text-[#60A5FA] tabular-nums mt-1">
                       {formatPrice(0)}/mo
                     </p>
+                    <p className="text-xs text-[#CBD5E1] mt-1">
+                      + standard UPI/gateway fee
+                    </p>
                   </div>
                 </div>
 
@@ -586,20 +625,81 @@ export default function LandingPage() {
                 <Button asChild size="lg" variant="default">
                   <Link to={user ? '/dashboard' : getLocalizedLink('/register')}>
                     <Store className="h-4 w-4" strokeWidth={2} />
-                    <span>{user ? 'Go to dashboard' : 'Open merchant workspace'}</span>
+                    <span>{user ? 'Go to dashboard' : 'Open free store'}</span>
                   </Link>
                 </Button>
               </div>
             </div>
 
+            {/* Coded Merchant Workspace Preview (replaces generic desk stock photo) */}
             <div className="lg:col-span-7 order-1 lg:order-2">
-              <div className="overflow-hidden rounded-3xl border border-[#E5EAF2] shadow-ambient-lg bg-[#F7F9FC]">
-                <img
-                  src="/redesign/merchant-studio.jpg"
-                  alt="Wooden merchant desk with open laptop, white coffee mug, notepad, and smartphone"
-                  loading="lazy"
-                  className="aspect-[16/10] w-full object-cover"
-                />
+              <div className="rounded-3xl border border-[#E5EAF2] bg-[#F7F9FC] p-4 sm:p-6 shadow-ambient-lg">
+                {/* Preview chrome header */}
+                <div className="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-[#E5EAF2]">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 shrink-0" aria-hidden="true" />
+                    <span className="text-xs sm:text-sm font-semibold text-[#091124] truncate">
+                      Merchant counter &amp; web overview
+                    </span>
+                  </div>
+                  <span className="text-xs font-medium text-[#526077] shrink-0">
+                    Example preview
+                  </span>
+                </div>
+
+                {/* Top KPI Strip */}
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 mb-4">
+                  <div className="rounded-2xl bg-white p-4 sm:p-5 border border-[#E5EAF2]">
+                    <p className="text-xs font-medium text-[#526077]">Today&rsquo;s sales</p>
+                    <p className="font-display text-2xl sm:text-3xl font-bold text-[#091124] tabular-nums mt-1">
+                      {formatPrice(market === 'IN' ? 14850 : 620)}
+                    </p>
+                    <p className="text-xs text-emerald-700 font-medium mt-1">
+                      0% platform commission
+                    </p>
+                  </div>
+                  <div className="rounded-2xl bg-white p-4 sm:p-5 border border-[#E5EAF2]">
+                    <p className="text-xs font-medium text-[#526077]">Synced stock count</p>
+                    <p className="font-display text-2xl sm:text-3xl font-bold text-[#091124] tabular-nums mt-1">
+                      142 items
+                    </p>
+                    <p className="text-xs text-[#526077] mt-1">
+                      Counter &amp; web live
+                    </p>
+                  </div>
+                </div>
+
+                {/* Incoming WhatsApp Order Card */}
+                <div className="rounded-2xl bg-white p-4 sm:p-5 border border-[#E5EAF2] space-y-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="flex items-start gap-3 min-w-0">
+                      <span className="h-10 w-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                        <MessageCircle className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-[#091124]">
+                          Incoming WhatsApp order
+                        </p>
+                        <p className="text-xs text-[#526077] mt-0.5 tabular-nums">
+                          3 items · {formatPrice(market === 'IN' ? 1240 : 48)} · Pickup today
+                        </p>
+                      </div>
+                    </div>
+                    <span className="inline-flex items-center rounded-lg bg-[#EFF5FF] px-2.5 py-1 text-xs font-semibold text-[#0052FF] tabular-nums shrink-0">
+                      Code: 4829
+                    </span>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-100">
+                    <span className="text-xs text-[#526077]">
+                      Confirm delivery handshake code before closing order.
+                    </span>
+                    <span className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#091124] px-3.5 py-2 text-xs font-semibold text-white shrink-0">
+                      <Download className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                      Download GST invoice
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -668,23 +768,29 @@ export default function LandingPage() {
                     </p>
 
                     <ul className="space-y-3 text-sm mb-8">
-                      {plan.features
-                        .filter((feature) => feature.included)
-                        .slice(0, 5)
-                        .map((feature) => (
-                          <li key={feature.label} className="flex items-start gap-2.5">
-                            <Check
-                              className={`h-4 w-4 shrink-0 mt-0.5 ${
-                                isFeatured ? 'text-[#60A5FA]' : 'text-[#0052FF]'
-                              }`}
-                              strokeWidth={2.2}
-                              aria-hidden="true"
-                            />
-                            <span className={isFeatured ? 'text-[#E2E8F0]' : 'text-[#334155]'}>
-                              {feature.label}
-                            </span>
-                          </li>
-                        ))}
+                      {(plan.id === 'pro'
+                        ? [
+                            market === 'IN' ? 'Everything in Free' : 'Everything in Starter',
+                            `Up to ${plan.limits.products} products`,
+                            'Connect custom domain',
+                            `${plan.limits.staffAccounts} staff accounts`,
+                            `${plan.limits.aiCreditsPerMonth} FeraSetu AI credits/month`,
+                          ]
+                        : plan.features.filter((feature) => feature.included).slice(0, 5).map((f) => f.label)
+                      ).map((label) => (
+                        <li key={label} className="flex items-start gap-2.5">
+                          <Check
+                            className={`h-4 w-4 shrink-0 mt-0.5 ${
+                              isFeatured ? 'text-[#60A5FA]' : 'text-[#0052FF]'
+                            }`}
+                            strokeWidth={2.2}
+                            aria-hidden="true"
+                          />
+                          <span className={isFeatured ? 'text-[#E2E8F0]' : 'text-[#334155]'}>
+                            {label}
+                          </span>
+                        </li>
+                      ))}
                     </ul>
                   </div>
 

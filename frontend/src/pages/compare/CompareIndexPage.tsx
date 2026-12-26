@@ -19,8 +19,8 @@ export default function CompareIndexPage() {
   return (
     <PublicLayout>
       <SEOHead
-        title="Compare E-Commerce Platforms & Alternatives | FeraSetu"
-        description="Factual, data-driven comparisons of FeraSetu with Shopify, WooCommerce, BigCommerce, Dukaan, and Wix/Squarespace. 0% platform commission, direct settlements, and serverless edge speed."
+        title="Compare Online Store Builders | FeraSetu"
+        description="Compare monthly software fees, sales commissions, payout speed, and customer data ownership across FeraSetu, Shopify, WooCommerce, BigCommerce, Dukaan, and Wix/Squarespace."
         breadcrumbs={breadcrumbs}
       />
 
@@ -35,15 +35,19 @@ export default function CompareIndexPage() {
               Home
             </Link>
             <ChevronRight size={12} className="text-slate-400" />
-            <span className="text-slate-900 font-semibold">Compare Platforms</span>
+            <span className="text-slate-900 font-semibold">Compare</span>
           </nav>
 
+          <p className="text-xs font-semibold text-[#0052FF] tracking-wide mb-3">
+            Platform Comparison
+          </p>
+
           <h1 className="font-display text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#091124] tracking-[-0.03em] leading-[1.1] max-w-3xl mb-5">
-            Compare FeraSetu against legacy e-commerce platforms
+            See how FeraSetu compares to other store builders
           </h1>
 
           <p className="text-lg text-[#334155] leading-relaxed max-w-2xl mb-8">
-            See how 0% platform commission, direct payment settlements, and Cloudflare edge performance stack up side by side.
+            Compare monthly software fees, sales commissions, payout speed, and customer data ownership side by side.
           </p>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -85,23 +89,23 @@ export default function CompareIndexPage() {
                       <ComparisonVersusBadge slug={comp.slug} competitorName={comp.competitorName} size={42} />
                     </div>
                   </div>
-                  <h3 className="text-base font-bold text-slate-900 mb-2">
+                  <h2 className="text-base font-bold text-slate-900 mb-2">
                     {comp.competitorName} Alternative
-                  </h3>
+                  </h2>
                   <p className="text-sm text-slate-600 leading-relaxed mb-6">
                     {comp.subheading}
                   </p>
-                  <ul className="space-y-2 mb-8 text-xs font-medium text-slate-700">
+                  <div className="flex flex-wrap gap-2 mb-8">
                     {comp.pillarHighlights.slice(0, 2).map((h, i) => (
-                      <li key={i} className="flex items-start gap-2">
-                        <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
-                        <span>
-                          <strong className="text-slate-900">{h.title}:</strong> {h.metric} (
-                          {h.metricLabel})
-                        </span>
-                      </li>
+                      <div
+                        key={i}
+                        className="inline-flex items-baseline gap-1.5 rounded-lg bg-slate-50 border border-slate-200/80 px-3 py-1.5"
+                      >
+                        <span className="text-sm font-bold text-[#0052FF] tabular-nums">{h.metric}</span>
+                        <span className="text-xs text-slate-600">{h.metricLabel.toLowerCase()}</span>
+                      </div>
                     ))}
-                  </ul>
+                  </div>
                 </div>
 
                 <div className="pt-4 border-t border-slate-100">

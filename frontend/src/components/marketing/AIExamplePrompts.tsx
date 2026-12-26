@@ -36,7 +36,7 @@ export const AI_EXAMPLES = [
     title: 'Festive Promo Generator',
     prompt: 'Write a high-converting festive offer broadcast for our top customers.',
     response:
-      '🪔 Exclusive Festive Offer from Sharma Kirana! Get 15% off premium sweets, dry fruits, and festive hampers. Order directly on our store: sharmakirana.ferasetu.com/diwali — Free instant delivery above ₹499. Valid till Sunday!',
+      '🪔 Exclusive Festive Offer from Sharma Kirana! Get 15% off premium sweets, dry fruits, and festive hampers. Order directly on our store: sharmakirana.ferasetu.store/diwali — Free instant delivery above ₹499. Valid till Sunday!',
     accentColor: 'border-orange-400/40',
     tagColor: 'text-orange-300 bg-orange-400/15 border-orange-400/30',
     iconBg: 'bg-orange-400/20 border-orange-400/30 text-orange-300',

@@ -50,12 +50,12 @@ const STORY_SCENES: StoryScene[] = [
     step: 2,
     label: 'STEP 2: DISCOVERY',
     headline: 'Customer visits the merchant’s storefront',
-    summary: 'A neighborhood customer clicks the store link (sharmageneral.ferasetu.com) from a WhatsApp status or counter QR code. No app download needed.',
+    summary: 'A neighborhood customer clicks the store link (sharmageneral.ferasetu.store) from a WhatsApp status or counter QR code. No app download needed.',
     actor: 'Customer',
     icon: Eye,
     visual: {
       title: 'Storefront Opened',
-      sub: 'sharmageneral.ferasetu.com',
+      sub: 'sharmageneral.ferasetu.store',
       details: [
         { label: 'Load Time', value: '< 1 second' },
         { label: 'Device', value: 'Mobile Responsive' },

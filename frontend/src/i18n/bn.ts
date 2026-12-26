@@ -51,7 +51,7 @@ const dict: Dictionary = {
   "features.title": "ব্যবসা বাড়ানোর প্রতিটি প্রয়োজনীয় সুবিধা",
   "features.subtitle": "বাস্তব সমস্যার দ্রুত সমাধানের জন্য তৈরি সহজ এবং নির্ভরযোগ্য ফিচার।",
   "features.domain.title": "কাস্টম স্টোর লিংক ও ব্র্যান্ডিং",
-  "features.domain.desc": "আপনার নিজস্ব ব্র্যান্ডের স্টোর লিংক (yourshop.ferasetu.com) তৈরি করুন এবং সব জায়গায় শেয়ার করুন।",
+  "features.domain.desc": "আপনার নিজস্ব ব্র্যান্ডের স্টোর লিংক (yourshop.ferasetu.store) তৈরি করুন এবং সব জায়গায় শেয়ার করুন।",
   "features.commission.title": "জিরো কমিশন",
   "features.commission.desc": "আমরা আপনার বিক্রির ওপর কোনো কমিশন নিই না। আপনি যা উপার্জন করেন, তা সম্পূর্ণ আপনার।",
   "features.upi.title": "সরাসরি পেমেন্ট সুবিধা",

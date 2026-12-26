@@ -515,7 +515,7 @@ export default function AdminErrorLogsPage() {
                     <div>
                       <div className="text-[11px] uppercase font-bold text-slate-400">Merchant Store</div>
                       <div className="font-mono text-slate-800 truncate">
-                        {selectedLog.store_slug ? `${selectedLog.store_slug}.ferasetu.com` : '—'}
+                        {selectedLog.store_slug ? `${selectedLog.store_slug}.ferasetu.store` : '—'}
                       </div>
                     </div>
                   </div>

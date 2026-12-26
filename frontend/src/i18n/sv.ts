@@ -37,7 +37,7 @@ const dict: Dictionary = {
   "features.title": "Allt du behöver för att växa",
   "features.subtitle": "Enkla och kraftfulla funktioner för självständiga butiksägare.",
   "features.domain.title": "Egen butikslänk",
-  "features.domain.desc": "Få din egen butiksadress (dinbutik.ferasetu.com) redo att delas.",
+  "features.domain.desc": "Få din egen butiksadress (dinbutik.ferasetu.store) redo att delas.",
   "features.commission.title": "Ingen provision",
   "features.commission.desc": "Vi tar ingen avgift på din försäljning. Det du tjänar är helt ditt.",
   "pricingPreview.title": "Enkel och ärlig prissättning",

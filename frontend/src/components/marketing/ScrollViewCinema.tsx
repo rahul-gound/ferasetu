@@ -258,7 +258,7 @@ export default function ScrollViewCinema({ market, onStart }: ScrollViewCinemaPr
               {isMusicPlaying ? (
                 <>
                   <Volume2 size={16} className="text-emerald-600" />
-                  <span>Meditative Calm: On</span>
+                  <span>Calm Mode: On</span>
                   {/* Visualizer Soundwave Bars */}
                   <span className="flex items-center gap-0.5 ml-1">
                     <span className="w-1 h-3 bg-emerald-500 rounded-full animate-pulse" />

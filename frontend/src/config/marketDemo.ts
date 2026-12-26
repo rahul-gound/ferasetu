@@ -38,8 +38,8 @@ export const MARKET_DEMO_CONFIGS: Record<Market, MarketDemoConfig> = {
     storeName: 'Sharma Kirana & General Store',
     storeCategory: 'Daily Essentials & Groceries',
     storeSlug: 'sharmakirana',
-    storeUrl: 'https://sharmakirana.ferasetu.com',
-    displayUrl: 'sharmakirana.ferasetu.com',
+    storeUrl: 'https://sharmakirana.ferasetu.store',
+    displayUrl: 'sharmakirana.ferasetu.store',
     products: [
       {
         name: 'Sharbati Whole Wheat Atta (5kg)',
@@ -74,8 +74,8 @@ export const MARKET_DEMO_CONFIGS: Record<Market, MarketDemoConfig> = {
     storeName: 'Apex Specialty Goods',
     storeCategory: 'Artisan Roasts & Pantry Provisions',
     storeSlug: 'apexstore',
-    storeUrl: 'https://apexstore.ferasetu.com',
-    displayUrl: 'apexstore.ferasetu.com',
+    storeUrl: 'https://apexstore.ferasetu.store',
+    displayUrl: 'apexstore.ferasetu.store',
     products: [
       {
         name: 'Single Origin Espresso Beans (500g)',
@@ -110,8 +110,8 @@ export const MARKET_DEMO_CONFIGS: Record<Market, MarketDemoConfig> = {
     storeName: 'Apex Specialty Goods',
     storeCategory: 'Artisan Roasts & Pantry Provisions',
     storeSlug: 'apexstore',
-    storeUrl: 'https://apexstore.ferasetu.com',
-    displayUrl: 'apexstore.ferasetu.com',
+    storeUrl: 'https://apexstore.ferasetu.store',
+    displayUrl: 'apexstore.ferasetu.store',
     products: [
       {
         name: 'Single Origin Espresso Beans (12oz)',
@@ -146,8 +146,8 @@ export const MARKET_DEMO_CONFIGS: Record<Market, MarketDemoConfig> = {
     storeName: 'Apex Specialty Goods',
     storeCategory: 'Artisan Roasts & Pantry Provisions',
     storeSlug: 'apexstore',
-    storeUrl: 'https://apexstore.ferasetu.com',
-    displayUrl: 'apexstore.ferasetu.com',
+    storeUrl: 'https://apexstore.ferasetu.store',
+    displayUrl: 'apexstore.ferasetu.store',
     products: [
       {
         name: 'Single Origin Espresso Beans (500g)',
@@ -182,8 +182,8 @@ export const MARKET_DEMO_CONFIGS: Record<Market, MarketDemoConfig> = {
     storeName: 'Apex Specialty Goods',
     storeCategory: 'Artisan Roasts & Pantry Provisions',
     storeSlug: 'apexstore',
-    storeUrl: 'https://apexstore.ferasetu.com',
-    displayUrl: 'apexstore.ferasetu.com',
+    storeUrl: 'https://apexstore.ferasetu.store',
+    displayUrl: 'apexstore.ferasetu.store',
     products: [
       {
         name: 'Single Origin Espresso Beans (12oz)',

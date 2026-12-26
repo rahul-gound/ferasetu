@@ -241,7 +241,7 @@ export default function HeroConnectedJourney({ market = 'IN', onExplorePlans }: 
                       </div>
                       <div>
                         <div className="text-xs font-bold text-slate-900 leading-tight">Sharma Heritage Kirana</div>
-                        <div className="text-[9px] text-slate-400 font-mono">sharma.ferasetu.com</div>
+                        <div className="text-[9px] text-slate-400 font-mono">sharma.ferasetu.store</div>
                       </div>
                     </div>
                     <span className="inline-flex items-center gap-1 text-[9px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">

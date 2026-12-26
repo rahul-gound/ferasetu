@@ -1120,7 +1120,6 @@ export default function AICreditsPage() {
                 <tr className="border-b border-slate-200/80 bg-slate-100/60 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   <th className="py-3 px-6">Timestamp</th>
                   <th className="py-3 px-4">AI Feature</th>
-                  <th className="py-3 px-4">Model Engine</th>
                   <th className="py-3 px-4 text-center">Cost Deducted</th>
                   <th className="py-3 px-6 text-right">Tokens Processed</th>
                 </tr>
@@ -1149,9 +1148,6 @@ export default function AICreditsPage() {
                             : 'FeraSetu AI'}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 font-mono text-slate-600">
-                        {log.model || 'fera-ai'}
-                      </td>
                       <td className="py-3.5 px-4 text-center">
                         <span className="font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-md border border-orange-100 text-[11px]">
                           -{log.credits_used || 1} cr
@@ -1164,7 +1160,7 @@ export default function AICreditsPage() {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={5} className="py-10 text-center text-slate-600">
+                    <td colSpan={4} className="py-10 text-center text-slate-600">
                       <Bot size={28} className="mx-auto text-slate-300 mb-2" />
                       <div className="font-bold text-xs text-slate-600">No AI usage recorded yet</div>
                       <p className="text-[11px] text-slate-600 mt-0.5">

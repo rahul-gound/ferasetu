@@ -165,7 +165,7 @@ export default function MerchantStorySpotlight() {
                   </p>
 
                   <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-                    <span>Direct Store: sharma.ferasetu.com</span>
+                    <span>Direct Store: sharma.ferasetu.store</span>
                     <span className="text-emerald-700 font-bold">100% Payout Kept</span>
                   </div>
                 </div>

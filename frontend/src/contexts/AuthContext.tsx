@@ -17,7 +17,7 @@ export interface Organization {
   id: string;
   name: string;
   workos_organization_id?: string;
-  market: 'IN' | 'US' | 'EU' | 'OTHER';
+  market: 'IN' | 'UK' | 'US' | 'EU' | 'OTHER';
   plan: 'free' | 'premium' | 'trial' | 'beta' | 'basic' | 'standard' | 'business' | 'pro' | 'starter';
   address?: string | null;
   city?: string | null;
@@ -40,7 +40,7 @@ interface User {
   business_name?: string;
   profile_picture?: string;
   plan: 'free' | 'premium' | 'trial' | 'beta' | 'basic' | 'standard' | 'business' | 'pro' | 'starter';
-  market?: 'IN' | 'US' | 'EU' | 'OTHER';
+  market?: 'IN' | 'UK' | 'US' | 'EU' | 'OTHER';
   trial_started_at?: string;
   trial_ends_at?: string;
   cancel_at_period_end?: number | boolean;

@@ -273,7 +273,7 @@ export default function FeroGuardianSection({ onStart, market = 'IN' }: FeroAgen
                         <span>Sharma General Store</span>
                       </div>
                       <div className="text-xs text-slate-500 font-medium">
-                        sharma.ferasetu.com · Karol Bagh
+                        sharma.ferasetu.store · Karol Bagh
                       </div>
                     </div>
                   </div>

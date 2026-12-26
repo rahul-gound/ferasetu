@@ -51,7 +51,7 @@ export default function MeditativeSanctuaryPill() {
             </div>
             <div className="text-left pr-1 hidden sm:block">
               <div className="text-[11px] font-bold text-slate-800 leading-none">
-                Meditative Calm
+                Calm Mode
               </div>
               <span className="text-[9px] text-slate-500">Tap for peace</span>
             </div>

@@ -21,10 +21,19 @@ const CHURN_INTENT_PATTERN =
   /\b(going to|moving to|switching to|switch to|leaving for|leave ferasetu|cancel(l?ing)? my|quit(ting)?|migrate to|moving back to|better than ferasetu|prefer shopify|use shopify instead|trying shopify)\b/i;
 
 const NEGATIVE_SENTIMENT_PATTERN =
-  /\b(not satisfied|unsatisfied|unhappy|disappointed|frustrated|angry|terrible|worst|bad experience|hate|annoyed|useless|broken|too hard|confusing|not working|doesn'?t work|slow|expensive|missing feature|fed up|waste of time|poor support|bakwas|bekar|kharab|pareshan|pasand nahi)\b/i;
+  /\b(not satisfied|unsatisfied|unhappy|disappointed|frustrated|angry|terrible|worst|bad experience|hate|annoyed|useless|broken|too hard|confusing|not working|doesn'?t work|slow|expensive|missing feature|fed up|waste of time|poor support|scam|fraud|cheat|rip ?off|horrible|pathetic|disgusting|stupid|idiot|trash|rubbish|sucks|shit|fuck|damn|refund|crash(ed|ing)?|bug|stuck|not happy|bad app|very bad|bad service|no reply|worst app|bakwas|bekar|bekaar|kharab|pareshan|pasand nahi|ganda|faltu|dhoka|loot|naraz|gussa|band karo|bekar app|chutiya|bewakoof)\b/i;
+
+const ANGRY_SENTIMENT_PATTERN =
+  /\b(scam|fraud|cheat|rip ?off|hate|worst|terrible|horrible|pathetic|disgusting|stupid|idiot|shit|fuck|trash|rubbish|sucks|bakwas|dhoka|loot|chutiya|bewakoof|gussa|band karo|waste of time|fed up)\b/i;
+
+const ISSUE_COMPLAINT_PATTERN =
+  /\b(not working|doesn'?t work|broken|bug|error|crash(ed|ing)?|stuck|failed|problem|issue|can'?t login|cannot login|payment failed|invoice wrong|order missing|slow|refund)\b/i;
 
 const POSITIVE_SENTIMENT_PATTERN =
-  /\b(love (it|ferasetu|this)|really like|very happy|super happy|satisfied|great app|awesome|amazing|helpful|easy to use|best platform|thank you so much|working great|bahut accha|badhiya|mast|khush)\b/i;
+  /\b(love (it|ferasetu|this)|really like|very happy|super happy|satisfied|great app|awesome|amazing|helpful|easy to use|best platform|thank you so much|thanks a lot|working great|works great|perfect|excellent|fantastic|bahut accha|bahut achha|badhiya|mast|khush|shukriya|badiya)\b/i;
+
+const DELIGHTED_SENTIMENT_PATTERN =
+  /\b(love (it|ferasetu|this)|awesome|amazing|best platform|super happy|fantastic|excellent|thank you so much|bahut accha|bahut achha|mast)\b/i;
 
 const FEEDBACK_CONTEXT_PATTERN =
   /\b(ferasetu|this app|this platform|your app|your platform|review|feedback|experience|overall|so far)\b/i;
@@ -67,8 +76,11 @@ export function analyzeMerchantFeedback(message = '', conversationHistory = []) 
 
   const matchedCompetitor = COMPETITORS.find((c) => c.pattern.test(text))?.name || null;
   const hasChurnIntent = CHURN_INTENT_PATTERN.test(text) || Boolean(matchedCompetitor && /\b(because|reason|switch|move|go|leave|cancel|better|instead)\b/i.test(text));
-  const hasNegative = NEGATIVE_SENTIMENT_PATTERN.test(text);
-  const hasPositive = POSITIVE_SENTIMENT_PATTERN.test(text);
+  const hasAngry = ANGRY_SENTIMENT_PATTERN.test(text);
+  const hasNegative = NEGATIVE_SENTIMENT_PATTERN.test(text) || hasAngry;
+  const hasIssue = ISSUE_COMPLAINT_PATTERN.test(text);
+  const hasDelighted = DELIGHTED_SENTIMENT_PATTERN.test(text);
+  const hasPositive = POSITIVE_SENTIMENT_PATTERN.test(text) || hasDelighted;
   const hasFeedbackContext = FEEDBACK_CONTEXT_PATTERN.test(text);
 
   // Also treat any direct reply right after FeraSetu AI's satisfaction check-in as feedback
@@ -80,33 +92,80 @@ export function analyzeMerchantFeedback(message = '', conversationHistory = []) 
     /how are you liking ferasetu|how is ferasetu working|enjoying ferasetu/i.test(String(lastAssistant.content || ''))
   );
 
-  // Skip ordinary non-feedback messages
-  if (!hasChurnIntent && !hasNegative && !(hasPositive && (hasFeedbackContext || replyingToCheckIn)) && !replyingToCheckIn) {
+  // Skip ordinary non-feedback messages (no bad chat, no issue, no churn, no feedback/check-in)
+  if (
+    !hasChurnIntent &&
+    !hasNegative &&
+    !hasIssue &&
+    !(hasPositive && (hasFeedbackContext || replyingToCheckIn || hasDelighted)) &&
+    !replyingToCheckIn
+  ) {
     return null;
   }
 
   let sentiment = 'neutral';
+  let feeling = 'Neutral';
+  let feelingScore = 55;
+  let flagType = 'feedback';
   let churnRisk = 'none';
   let rating = 3;
   let category = 'ai_review';
 
   if (hasChurnIntent || (matchedCompetitor && hasNegative)) {
     sentiment = 'negative';
+    feeling = 'At Risk';
+    feelingScore = 15;
+    flagType = 'churn_risk';
     churnRisk = 'high';
     rating = 1;
     category = 'churn_risk';
+  } else if (hasAngry) {
+    sentiment = 'negative';
+    feeling = 'Angry';
+    feelingScore = 10;
+    flagType = 'bad_chat';
+    churnRisk = 'high';
+    rating = 1;
+    category = 'bad_chat';
   } else if (hasNegative) {
     sentiment = 'negative';
-    churnRisk = matchedCompetitor ? 'high' : 'medium';
+    feeling = hasIssue ? 'Frustrated' : 'Unhappy';
+    feelingScore = hasIssue ? 30 : 30;
+    flagType = hasIssue && !/\b(hate|useless|terrible|worst|bad experience|not satisfied|unsatisfied|unhappy|disappointed|annoyed|fed up|poor support|bakwas|bekar|bekaar|kharab|pasand nahi|ganda|faltu|naraz|gussa)\b/i.test(text)
+      ? 'issue_report'
+      : 'bad_chat';
+    churnRisk = matchedCompetitor ? 'high' : flagType === 'issue_report' ? 'low' : 'medium';
     rating = 2;
-    category = 'unsatisfied';
+    category = flagType === 'issue_report' ? 'issue_report' : 'unsatisfied';
+  } else if (hasIssue && !hasPositive) {
+    sentiment = 'negative';
+    feeling = 'Frustrated';
+    feelingScore = 35;
+    flagType = 'issue_report';
+    churnRisk = 'low';
+    rating = 2;
+    category = 'issue_report';
+  } else if (hasDelighted && !hasNegative) {
+    sentiment = 'positive';
+    feeling = 'Delighted';
+    feelingScore = 95;
+    flagType = 'praise';
+    churnRisk = 'none';
+    rating = 5;
+    category = 'satisfied';
   } else if (hasPositive && !hasNegative) {
     sentiment = 'positive';
+    feeling = 'Happy';
+    feelingScore = 82;
+    flagType = 'praise';
     churnRisk = 'none';
     rating = 5;
     category = 'satisfied';
   } else {
     sentiment = 'neutral';
+    feeling = 'Neutral';
+    feelingScore = 55;
+    flagType = 'feedback';
     churnRisk = 'low';
     rating = 3;
     category = 'ai_review';
@@ -124,18 +183,25 @@ export function analyzeMerchantFeedback(message = '', conversationHistory = []) 
   let summary = '';
   if (churnRisk === 'high' && matchedCompetitor) {
     summary = `Churn risk: Merchant considering moving to ${matchedCompetitor}. Reason: "${reason}"`;
+  } else if (flagType === 'bad_chat' && feeling === 'Angry') {
+    summary = `Bad chat flagged (Angry): "${reason}"`;
+  } else if (flagType === 'bad_chat') {
+    summary = `Unhappy comment flagged (${feeling}): "${reason}"`;
+  } else if (flagType === 'issue_report') {
+    summary = `Issue reported in chat: "${reason}"`;
   } else if (churnRisk === 'high') {
     summary = `High churn risk: Merchant expressed intent to leave. Reason: "${reason}"`;
-  } else if (sentiment === 'negative') {
-    summary = `Unsatisfied merchant: "${reason}"`;
   } else if (sentiment === 'positive') {
-    summary = `Satisfied merchant: "${reason}"`;
+    summary = `Happy merchant (${feeling}): "${reason}"`;
   } else {
-    summary = `Merchant shared neutral feedback: "${reason}"`;
+    summary = `Merchant shared feedback: "${reason}"`;
   }
 
   return {
     sentiment,
+    feeling,
+    feelingScore,
+    flagType,
     churnRisk,
     competitor: matchedCompetitor,
     rating,
@@ -143,15 +209,21 @@ export function analyzeMerchantFeedback(message = '', conversationHistory = []) 
     reason,
     summary,
     source: 'ferasetu_ai',
+    reportedBy: 'FeraSetu AI',
+    creditsCharged: 0,
+    zeroCreditReport: true,
     isGoingToCompetitor: Boolean(matchedCompetitor && (hasChurnIntent || hasNegative)),
   };
 }
 
 /**
- * Save an AI-detected merchant feedback review into survey_submissions
- * so it immediately appears on the Admin Feedback & Surveys page.
+ * Save an AI-detected merchant feedback review / bad chat report into survey_submissions
+ * (100% free background report — never deducts from the merchant's AI credits).
  */
-export async function saveAiFeedbackReview(db, { userId, email, businessName, message, analysis, conversationId }) {
+export async function saveAiFeedbackReview(
+  db,
+  { userId, email, businessName, message, analysis, conversationId, conversationSnippet = [], aiReply = '' }
+) {
   if (!db || !analysis) return null;
 
   try {
@@ -170,19 +242,41 @@ export async function saveAiFeedbackReview(db, { userId, email, businessName, me
     const id = `aifb_${crypto.randomUUID()}`;
     const now = new Date().toISOString();
 
+    const safeSnippet = Array.isArray(conversationSnippet)
+      ? conversationSnippet
+          .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && m.content)
+          .slice(-8)
+          .map((m) => ({
+            role: m.role === 'assistant' ? 'assistant' : 'user',
+            content: String(m.content).slice(0, 600),
+            flagged: Boolean(m.flagged),
+          }))
+      : [];
+
     const answersPayload = {
       source: 'ferasetu_ai',
+      reported_by: 'FeraSetu AI',
+      credits_charged: 0,
+      zero_credit_report: true,
       conversationId: conversationId || null,
       category: analysis.category,
+      flag_type: analysis.flagType || analysis.category,
       rating: analysis.rating,
+      feeling: analysis.feeling || analysis.sentiment,
+      feeling_score: typeof analysis.feelingScore === 'number' ? analysis.feelingScore : 50,
       business_name: businessName || null,
       competitor: analysis.competitor || null,
       going_to_competitor: analysis.isGoingToCompetitor,
       reason: analysis.reason,
+      conversation_snippet: safeSnippet,
+      ai_reply: aiReply ? String(aiReply).slice(0, 800) : null,
     };
 
     const aiSummaryPayload = {
       sentiment: analysis.sentiment,
+      feeling: analysis.feeling || analysis.sentiment,
+      feeling_score: typeof analysis.feelingScore === 'number' ? analysis.feelingScore : 50,
+      flag_type: analysis.flagType || analysis.category,
       churn_risk: analysis.churnRisk,
       competitor: analysis.competitor || null,
       reason: analysis.reason,
@@ -190,6 +284,9 @@ export async function saveAiFeedbackReview(db, { userId, email, businessName, me
       rating: analysis.rating,
       category: analysis.category,
       source: 'ferasetu_ai',
+      reported_by: 'FeraSetu AI',
+      credits_charged: 0,
+      zero_credit_report: true,
       going_to_competitor: analysis.isGoingToCompetitor,
     };
 
@@ -209,6 +306,8 @@ export async function saveAiFeedbackReview(db, { userId, email, businessName, me
     return {
       id,
       ...aiSummaryPayload,
+      conversation_snippet: safeSnippet,
+      ai_reply: answersPayload.ai_reply,
       created_at: now,
     };
   } catch (err) {
