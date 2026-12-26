@@ -46,6 +46,13 @@ import {
 } from "./routes/communityRoutes.js";
 import { feraRouter } from "./ai/router.js";
 import {
+  shouldAskSatisfactionCheckIn,
+  analyzeMerchantFeedback,
+  saveAiFeedbackReview,
+  isTicketRequest,
+  createTicketFromAi,
+} from "./ai/assistantActions.js";
+import {
   classifyHostname,
   handleStorefrontRequest,
   proxyPagesAsset,
@@ -846,6 +853,39 @@ async function createOrganizationHandler(request, env) {
   const businessType = isService ? 'service' : 'retail';
   const category = typeof body.category === 'string' && body.category.trim() ? body.category.trim() : (isService ? 'coaching' : 'grocery');
 
+  // Optional initial payment setup (UPI ID, Razorpay, Stripe, or Cash/Later)
+  const rawPaymentMethod = typeof (body.payment_method ?? body.paymentMethod) === 'string'
+    ? String(body.payment_method ?? body.paymentMethod).trim().toLowerCase()
+    : '';
+  const paymentMethod = ['upi', 'razorpay', 'stripe', 'cod'].includes(rawPaymentMethod) ? rawPaymentMethod : 'cod';
+  const rawUpiId = typeof (body.upi_id ?? body.upiId) === 'string' ? String(body.upi_id ?? body.upiId).trim() : '';
+  const upiId = rawUpiId && /^[a-zA-Z0-9._-]{2,256}@[a-zA-Z]{2,64}$/.test(rawUpiId) ? rawUpiId : '';
+  const acceptCod = body.accept_cod === undefined && body.acceptCod === undefined
+    ? true
+    : Boolean(body.accept_cod ?? body.acceptCod);
+  const razorpayKeyId = typeof body.razorpay_key_id === 'string' ? body.razorpay_key_id.trim() : '';
+  const razorpayKeySecret = typeof body.razorpay_key_secret === 'string' ? body.razorpay_key_secret.trim() : '';
+  const stripePublishableKey = typeof body.stripe_publishable_key === 'string' ? body.stripe_publishable_key.trim() : '';
+  const stripeSecretKey = typeof body.stripe_secret_key === 'string' ? body.stripe_secret_key.trim() : '';
+  const hasRazorpayKeys = Boolean(razorpayKeyId && razorpayKeySecret);
+  const hasStripeKeys = Boolean(stripePublishableKey && stripeSecretKey);
+  const maskSecretVal = (val) => {
+    const clean = String(val || '').trim();
+    if (!clean) return '';
+    return clean.length > 8 ? `${clean.slice(0, 4)}••••${clean.slice(-4)}` : '••••••••';
+  };
+  const paymentSettingsObj = {
+    primary_method: paymentMethod,
+    upi_id: upiId || null,
+    accept_upi: Boolean(upiId),
+    accept_cod: acceptCod,
+    razorpay_configured: hasRazorpayKeys,
+    razorpay_key_id: hasRazorpayKeys ? razorpayKeyId : null,
+    stripe_configured: hasStripeKeys,
+    stripe_publishable_key: hasStripeKeys ? stripePublishableKey : null,
+  };
+  const paymentSettingsJson = JSON.stringify(paymentSettingsObj);
+
   // Check if user already owns an organization
   let existingOrg = null;
   try {
@@ -968,6 +1008,9 @@ async function createOrganizationHandler(request, env) {
   try { await env.DB.prepare("ALTER TABLE organizations ADD COLUMN is_service INTEGER NOT NULL DEFAULT 0").run(); } catch {}
   try { await env.DB.prepare("ALTER TABLE organizations ADD COLUMN business_type TEXT NOT NULL DEFAULT 'retail'").run(); } catch {}
   try { await env.DB.prepare("ALTER TABLE organizations ADD COLUMN category TEXT").run(); } catch {}
+  try { await env.DB.prepare("ALTER TABLE organizations ADD COLUMN upi_id TEXT").run(); } catch {}
+  try { await env.DB.prepare("ALTER TABLE organizations ADD COLUMN payment_method TEXT DEFAULT 'cod'").run(); } catch {}
+  try { await env.DB.prepare("ALTER TABLE organizations ADD COLUMN payment_settings TEXT").run(); } catch {}
 
   try {
     await env.DB.prepare(`
@@ -1079,6 +1122,78 @@ async function createOrganizationHandler(request, env) {
     console.warn("Warning inserting organization_member:", memInsertErr);
   }
 
+  // Persist payment preferences on organization record (non-secret metadata only)
+  try {
+    await env.DB.prepare(`
+      UPDATE organizations SET upi_id = ?, payment_method = ?, payment_settings = ?, updated_at = ? WHERE id = ?
+    `).bind(upiId || null, paymentMethod, paymentSettingsJson, now, orgId).run();
+  } catch (orgPayErr) {
+    console.warn("Warning persisting organization payment preferences:", orgPayErr?.message || orgPayErr);
+  }
+
+  // Persist masked gateway metadata in merchant_integrations if Razorpay or Stripe keys were provided
+  if (hasRazorpayKeys || hasStripeKeys) {
+    try {
+      await env.DB.prepare(`
+        CREATE TABLE IF NOT EXISTS merchant_integrations (
+          id TEXT PRIMARY KEY,
+          organization_id TEXT NOT NULL,
+          service_id TEXT NOT NULL,
+          name TEXT NOT NULL,
+          category TEXT NOT NULL,
+          status TEXT DEFAULT 'connected',
+          config TEXT DEFAULT '{}',
+          credentials_masked TEXT,
+          connected_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL,
+          UNIQUE(organization_id, service_id)
+        )
+      `).run();
+
+      if (hasRazorpayKeys) {
+        const masked = `keyId: ${maskSecretVal(razorpayKeyId)} • keySecret: ${maskSecretVal(razorpayKeySecret)}`;
+        await env.DB.prepare(`
+          INSERT INTO merchant_integrations (id, organization_id, service_id, name, category, status, config, credentials_masked, connected_at, updated_at)
+          VALUES (?, ?, 'razorpay-pg', 'Razorpay', 'payments', 'connected', ?, ?, ?, ?)
+          ON CONFLICT(organization_id, service_id) DO UPDATE SET
+            status = 'connected',
+            config = excluded.config,
+            credentials_masked = excluded.credentials_masked,
+            updated_at = excluded.updated_at
+        `).bind(
+          `int_${crypto.randomUUID()}`,
+          orgId,
+          JSON.stringify({ keyId: razorpayKeyId, source: 'onboarding' }),
+          masked,
+          now,
+          now
+        ).run();
+      }
+
+      if (hasStripeKeys) {
+        const masked = `publishableKey: ${maskSecretVal(stripePublishableKey)} • secretKey: ${maskSecretVal(stripeSecretKey)}`;
+        await env.DB.prepare(`
+          INSERT INTO merchant_integrations (id, organization_id, service_id, name, category, status, config, credentials_masked, connected_at, updated_at)
+          VALUES (?, ?, 'stripe-pg', 'Stripe', 'payments', 'connected', ?, ?, ?, ?)
+          ON CONFLICT(organization_id, service_id) DO UPDATE SET
+            status = 'connected',
+            config = excluded.config,
+            credentials_masked = excluded.credentials_masked,
+            updated_at = excluded.updated_at
+        `).bind(
+          `int_${crypto.randomUUID()}`,
+          orgId,
+          JSON.stringify({ publishableKey: stripePublishableKey, source: 'onboarding' }),
+          masked,
+          now,
+          now
+        ).run();
+      }
+    } catch (intErr) {
+      console.warn("Warning persisting gateway integration during onboarding:", intErr?.message || intErr);
+    }
+  }
+
   // E. Create/reserve merchant shop/store record using the same FeraSetu organization ID
   try {
     await env.DB.prepare(`
@@ -1186,6 +1301,9 @@ async function createOrganizationHandler(request, env) {
       try { await env.DB.prepare("ALTER TABLE users ADD COLUMN district TEXT").run(); } catch {}
       try { await env.DB.prepare("ALTER TABLE users ADD COLUMN country TEXT").run(); } catch {}
       try { await env.DB.prepare("ALTER TABLE users ADD COLUMN profile_picture TEXT").run(); } catch {}
+      try { await env.DB.prepare("ALTER TABLE users ADD COLUMN upi_id TEXT").run(); } catch {}
+      try { await env.DB.prepare("ALTER TABLE users ADD COLUMN payment_method TEXT DEFAULT 'cod'").run(); } catch {}
+      try { await env.DB.prepare("ALTER TABLE users ADD COLUMN payment_settings TEXT").run(); } catch {}
     }
     await env.DB.prepare(`
       INSERT INTO users (id, email, name, business_name, plan, plan_expires_at, market, subdomain, hostname, city, district, state, country, created_at, updated_at)
@@ -1210,6 +1328,10 @@ async function createOrganizationHandler(request, env) {
         await env.DB.prepare("UPDATE users SET profile_picture = ? WHERE id = ?").bind(body.profile_picture.trim(), me.$id).run();
       } catch {}
     }
+    try {
+      await env.DB.prepare("UPDATE users SET upi_id = ?, payment_method = ?, payment_settings = ? WHERE id = ?")
+        .bind(upiId || null, paymentMethod, paymentSettingsJson, me.$id).run();
+    } catch {}
   } catch (uErr) {
     console.warn("Could not upsert user record in D1 with district/country, retrying fallback:", uErr);
     try {
@@ -1302,9 +1424,13 @@ async function createOrganizationHandler(request, env) {
       business_type: businessType,
       businessType,
       category,
+      upi_id: upiId || null,
+      payment_method: paymentMethod,
+      payment_settings: paymentSettingsObj,
       ...(createdOrg || {}),
       role: 'owner',
     },
+    payment_setup: paymentSettingsObj,
     store_slug: storeSlug,
     store_url: `https://${hostname}`,
     invitations: invitationResults,
@@ -1925,7 +2051,8 @@ async function getProfile(request, env) {
   try {
     member = await env.DB.prepare(`
       SELECT om.*, o.name as org_name, o.workos_organization_id, o.market as org_market,
-             o.plan as org_plan, o.store_slug, o.address, o.city, o.district, o.state, o.country, o.created_at as org_created_at
+             o.plan as org_plan, o.store_slug, o.address, o.city, o.district, o.state, o.country,
+             o.upi_id, o.payment_method, o.payment_settings, o.created_at as org_created_at
       FROM organization_members om
       JOIN organizations o ON om.organization_id = o.id
       WHERE om.user_id = ?
@@ -1978,6 +2105,9 @@ async function getProfile(request, env) {
           district: targetOrg.district,
           state: targetOrg.state,
           country: targetOrg.country,
+          upi_id: targetOrg.upi_id || null,
+          payment_method: targetOrg.payment_method || null,
+          payment_settings: targetOrg.payment_settings || null,
         };
       }
     } catch (workosCheckErr) {
@@ -2005,6 +2135,13 @@ async function getProfile(request, env) {
     district: member.district,
     state: member.state,
     country: member.country,
+    upi_id: member.upi_id || null,
+    payment_method: member.payment_method || null,
+    payment_settings: (() => {
+      if (!member.payment_settings) return null;
+      if (typeof member.payment_settings === 'object') return member.payment_settings;
+      try { return JSON.parse(member.payment_settings); } catch { return null; }
+    })(),
     role: member.role,
   } : null;
 
@@ -2040,7 +2177,20 @@ async function getProfile(request, env) {
   const market = entitlements.market;
 
   return json({
-    user: { ...user, market, plan: entitlements.plan, entitlements },
+    user: {
+      ...user,
+      upi_id: user.upi_id || organization?.upi_id || null,
+      payment_method: user.payment_method || organization?.payment_method || null,
+      payment_settings: (() => {
+        const raw = user.payment_settings || organization?.payment_settings;
+        if (!raw) return null;
+        if (typeof raw === 'object') return raw;
+        try { return JSON.parse(raw); } catch { return null; }
+      })(),
+      market,
+      plan: entitlements.plan,
+      entitlements,
+    },
     organization,
     subscription: sub,
     entitlements,
@@ -2221,15 +2371,28 @@ async function updateProfile(request, env) {
 
   // Update existing
   const targetId = existing.id || me.$id;
+  if (typeof env.DB?.prepare === 'function') {
+    try { await env.DB.prepare("ALTER TABLE users ADD COLUMN upi_id TEXT").run(); } catch {}
+    try { await env.DB.prepare("ALTER TABLE users ADD COLUMN payment_method TEXT DEFAULT 'cod'").run(); } catch {}
+    try { await env.DB.prepare("ALTER TABLE users ADD COLUMN payment_settings TEXT").run(); } catch {}
+  }
   const updates = [];
   const values = [];
-  const allowed = ["name", "phone", "business_name", "profile_picture", "preferred_language", "subdomain", "hostname", "city", "district", "state"];
+  const allowed = ["name", "phone", "business_name", "profile_picture", "preferred_language", "subdomain", "hostname", "city", "district", "state", "upi_id", "payment_method", "payment_settings"];
   if (body.email && typeof body.email === 'string' && body.email.trim()) {
     allowed.push("email");
   }
 
   if (body.subdomain && !body.hostname) {
     body.hostname = `${body.subdomain}.ferasetu.store`;
+  }
+
+  if (body.payment_settings && typeof body.payment_settings === 'object') {
+    const safeSettings = { ...body.payment_settings };
+    delete safeSettings.razorpay_key_secret;
+    delete safeSettings.stripe_secret_key;
+    delete safeSettings.secret_key;
+    body.payment_settings = JSON.stringify(safeSettings);
   }
 
   for (const key of allowed) {
@@ -3906,6 +4069,41 @@ async function handleV1AIChat(request, env) {
   ].filter(Boolean).join('\n');
 
   try {
+    // 1. Check if merchant asked to open a real support ticket
+    let ticketCreated = null;
+    if (isTicketRequest(message)) {
+      let orgId = null;
+      try {
+        const memRow = await env.DB.prepare(
+          'SELECT organization_id FROM organization_members WHERE user_id = ? LIMIT 1'
+        ).bind(me.$id).first();
+        orgId = memRow?.organization_id || null;
+      } catch {}
+      ticketCreated = await createTicketFromAi(env.DB, {
+        userId: me.$id,
+        organizationId: orgId,
+        message,
+        conversationHistory,
+      });
+    }
+
+    // 2. Check if merchant shared FeraSetu feedback (happy, unhappy, or leaving for Shopify/competitor)
+    let feedbackLogged = null;
+    const feedbackAnalysis = analyzeMerchantFeedback(message, conversationHistory);
+    if (feedbackAnalysis) {
+      feedbackLogged = await saveAiFeedbackReview(env.DB, {
+        userId: me.$id,
+        email: shopCtx.user?.email || me.email || null,
+        businessName: shopCtx.shopName || null,
+        message,
+        analysis: feedbackAnalysis,
+        conversationId: body.conversationId,
+      });
+    }
+
+    // 3. Decide whether to occasionally ask how they like FeraSetu
+    const askSatisfactionCheckIn = !ticketCreated && !feedbackLogged && shouldAskSatisfactionCheckIn(conversationHistory, message);
+
     // Route request through the unified Fera Router
     const routerResponse = await feraRouter.respond({
       user: shopCtx.user,
@@ -3915,6 +4113,9 @@ async function handleV1AIChat(request, env) {
       conversationHistory,
       shopContextLines: contextLines,
       env,
+      askSatisfactionCheckIn,
+      feedbackLogged,
+      ticketCreated,
     });
 
     // Bug 4 FIX: If AI strategy is reserved/scheduled (e.g. EU market) or unconfigured,
@@ -3924,6 +4125,8 @@ async function handleV1AIChat(request, env) {
       routerResponse.routing?.status === 'not_configured' ||
       routerResponse.routing?.market === 'EU';
 
+    let creditsDeducted = 0;
+
     if (isScheduledOrUnconfigured && reserved) {
       try {
         await env.DB.prepare(
@@ -3932,22 +4135,88 @@ async function handleV1AIChat(request, env) {
       } catch (refundErr) {
         console.error('[credits] Failed to refund reserved credit for EU/unconfigured response:', refundErr);
       }
+    } else if (reserved) {
+      // Dynamic credit true-up: bill by complexity + model + official API pricing (Together AI ref),
+      // even when the upstream gateway (GrexLabs / Cheaper Inference) served the response for free.
+      const computedCredits = Math.max(1, Number(routerResponse.usage?.creditsToDeduct) || 1);
+      const extraToDeduct = Math.max(0, computedCredits - 1);
+      creditsDeducted = computedCredits;
+
+      if (extraToDeduct > 0) {
+        try {
+          await env.DB.prepare(
+            'UPDATE users SET ai_credits_balance = MAX(0, ai_credits_balance - ?), ai_credits_used_month = ai_credits_used_month + ?, updated_at = ? WHERE id = ?'
+          ).bind(extraToDeduct, extraToDeduct, new Date().toISOString(), me.$id).run();
+        } catch (trueUpErr) {
+          console.error('[credits] Failed to apply dynamic credit true-up:', trueUpErr);
+          creditsDeducted = 1;
+        }
+      }
+
+      // Record transparent usage log in D1
+      try {
+        await env.DB.prepare(`
+          INSERT INTO ai_usage_logs (id, user_id, model, prompt_tokens, completion_tokens, cost, credits_used, usage_type, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `).bind(
+          `aul_${crypto.randomUUID()}`,
+          me.$id,
+          routerResponse.model || 'auto:free',
+          Number(routerResponse.usage?.promptTokens) || 0,
+          Number(routerResponse.usage?.completionTokens) || 0,
+          Number(routerResponse.usage?.estimatedCostUsd) || 0,
+          creditsDeducted,
+          String(body.usageType || body.mode || 'shopkeeper_assistant').slice(0, 40),
+          new Date().toISOString()
+        ).run();
+      } catch (logErr) {
+        console.warn('[credits] Could not insert ai_usage_logs row:', logErr?.message || logErr);
+      }
     }
 
     // Query remaining credit balance
     const updatedUser = await env.DB.prepare('SELECT ai_credits_balance FROM users WHERE id = ?').bind(me.$id).first();
     const currentBalance = updatedUser?.ai_credits_balance ?? 0;
 
-    return json({
-      content: routerResponse.content,
+    const creditBreakdown = {
       model: routerResponse.model,
       provider: routerResponse.provider,
+      complexity: routerResponse.complexity || routerResponse.usage?.complexity || 'simple',
+      promptTokens: Number(routerResponse.usage?.promptTokens) || 0,
+      completionTokens: Number(routerResponse.usage?.completionTokens) || 0,
+      totalTokens: Number(routerResponse.usage?.totalTokens) || 0,
+      officialPricingSource: routerResponse.usage?.officialPricingSource || 'together_ai',
+      officialModelRef: routerResponse.usage?.officialModelRef || 'deepseek-v4.1-flash',
+      referenceCostUsd: Number(routerResponse.usage?.estimatedCostUsd) || 0,
+      actualCostUsd: Number(routerResponse.usage?.actualCostUsd) || 0,
+      savedUsd: Number(routerResponse.usage?.savedUsd) || 0,
+      upstreamFree: Boolean(routerResponse.usage?.upstreamFree),
+      creditsDeducted,
+      remainingCredits: currentBalance,
+    };
+
+    // Ensure ticket confirmation & check-in remain visible even if the LLM omits them
+    let responseContent = routerResponse.content || '';
+    if (ticketCreated && !responseContent.includes(ticketCreated.id.slice(0, 8))) {
+      responseContent = `${responseContent}\n\n**Support ticket opened:** #${ticketCreated.id.slice(0, 8)} — "${ticketCreated.subject}"\nTrack or reply anytime on the **Support** page (/support).`.trim();
+    }
+
+    return json({
+      content: responseContent,
+      model: routerResponse.model,
+      provider: routerResponse.provider,
+      complexity: creditBreakdown.complexity,
       skillsUsed: routerResponse.skillsUsed,
       hasProposedActions: false,
       proposedActions: [],
       requestId: routerResponse.requestId,
       latencyMs: routerResponse.latencyMs,
       aiCreditsBalance: currentBalance,
+      creditsDeducted,
+      creditBreakdown,
+      ticketCreated,
+      feedbackLogged,
+      designGuidance: routerResponse.designGuidance || { designIntent: false, vagueWebsiteRequest: false },
       routing: routerResponse.routing,
       usage: routerResponse.usage,
       degraded: routerResponse.degraded || false,
@@ -4746,6 +5015,9 @@ async function ensureTables(db) {
     await safeAddColumn('users', 'trial_used INTEGER NOT NULL DEFAULT 0');
     await safeAddColumn('users', 'cancel_at_period_end INTEGER DEFAULT 0');
     await safeAddColumn('users', 'site_changed_notice TEXT');
+    await safeAddColumn('users', 'upi_id TEXT');
+    await safeAddColumn('users', "payment_method TEXT DEFAULT 'cod'");
+    await safeAddColumn('users', 'payment_settings TEXT');
     await safeAddColumn('announcements', 'target_user_id TEXT');
 
     await safeAddColumn('organizations', 'district TEXT');
@@ -4757,6 +5029,9 @@ async function ensureTables(db) {
     await safeAddColumn('organizations', "plan TEXT DEFAULT 'free'");
     await safeAddColumn('organizations', 'trial_used INTEGER NOT NULL DEFAULT 0');
     await safeAddColumn('organizations', 'store_slug TEXT');
+    await safeAddColumn('organizations', 'upi_id TEXT');
+    await safeAddColumn('organizations', "payment_method TEXT DEFAULT 'cod'");
+    await safeAddColumn('organizations', 'payment_settings TEXT');
 
     // Products table schema migrations
     await safeAddColumn('products', 'user_id TEXT');

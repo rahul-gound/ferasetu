@@ -80,24 +80,24 @@ const STORE_PREVIEWS: StorePreview[] = [
 
 const FAQS = [
   {
+    q: 'Is FeraSetu built for physical shops and offline orders?',
+    a: 'Yes. FeraSetu is made specially for physical stores. Record walk-in counter bills, cash sales, and UPI QR payments fast — and every offline bill automatically updates the same stock used by your online store and WhatsApp orders.',
+  },
+  {
+    q: 'How do I receive payments from customers?',
+    a: 'During setup you can add your UPI ID (direct to your bank with 0% fee), connect Razorpay (India cards, UPI, netbanking), connect Stripe (international cards), or start with Cash / Counter Pay and add online payments anytime.',
+  },
+  {
     q: 'Does FeraSetu charge commission on orders?',
-    a: 'No. FeraSetu takes 0% platform commission on your sales. Standard payment gateway fees from providers like UPI, Cashfree, Razorpay, or Stripe apply when customers pay online.',
+    a: 'No. FeraSetu takes 0% platform commission on both offline counter sales and online orders. Standard gateway fees apply only if customers pay through Razorpay or Stripe.',
   },
   {
     q: 'Can I connect my own domain name?',
-    a: 'Yes. Every store starts free on a ferasetu.store address, and paid plans let you connect your own custom domain from the Domains section with guided DNS setup.',
+    a: 'Yes. Every shop starts free on a ferasetu.store link, and paid plans let you connect your own custom domain from the Domains section with guided setup.',
   },
   {
     q: 'Do I own my customer list and order history?',
-    a: 'Yes. Your customers, phone numbers, orders, and product catalog belong to your store. You can view and export records anytime with no exit penalty.',
-  },
-  {
-    q: 'Can I manage walk-in counter sales alongside online orders?',
-    a: 'Yes. Log counter and cash sales in the same dashboard as online orders so stock counts, receipts, and daily totals stay matched.',
-  },
-  {
-    q: 'How fast can I publish my store?',
-    a: 'Create your account, add your store name and first products, and share your link on WhatsApp or social media the same day.',
+    a: 'Yes. Your customers, phone numbers, offline bills, online orders, and products belong to you. View or export your records anytime with no exit fee.',
   },
 ];
 
@@ -130,8 +130,8 @@ export default function LandingPage() {
   return (
     <PublicLayout>
       <SEO
-        title="FeraSetu — Your business is yours. The internet should be too."
-        description="Run your own branded online store, receive direct customer orders, and keep what you make after payment processing. 0% FeraSetu platform commission."
+        title="FeraSetu — Offline & Online Orders for Physical Stores (0% Commission)"
+        description="Built for physical stores to manage offline counter sales, online orders, and WhatsApp checkout. Accept UPI, Razorpay, or Stripe with 0% commission."
         canonicalPath="/"
       />
 
@@ -140,17 +140,17 @@ export default function LandingPage() {
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 pt-12 pb-16 lg:pt-20 lg:pb-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-6 space-y-6">
-              <h1 className="font-display text-balance text-4xl sm:text-5xl lg:text-[3.75rem] font-extrabold leading-[1.04] tracking-[-0.035em] text-[#091124]">
-                Run your online store with 0% commission
+              <h1 className="font-display text-balance text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold leading-[1.06] tracking-[-0.035em] text-[#091124]">
+                Built for physical stores. Offline &amp; online orders in one place.
               </h1>
 
-              <p className="text-lg leading-relaxed text-[#334155] max-w-[50ch]">
-                Launch a fast branded storefront on{' '}
+              <p className="text-lg leading-relaxed text-[#334155] max-w-[52ch]">
+                Take fast walk-in counter bills, WhatsApp orders, and website checkouts on{' '}
                 <span className="font-mono text-[15px] font-medium text-[#0052FF]">
                   ferasetu.store
                 </span>{' '}
-                or your own domain. Customers order directly from you, and payouts go straight to
-                your bank.
+                or your own domain. Get paid straight via UPI, Razorpay, Stripe, or cash with 0%
+                FeraSetu commission.
               </p>
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
@@ -180,16 +180,16 @@ export default function LandingPage() {
 
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-sm font-medium text-[#334155]">
                 <span className="inline-flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 text-[#0052FF]" strokeWidth={2} aria-hidden="true" />
-                  0% platform fee
+                  <Store className="h-4 w-4 text-[#0052FF]" strokeWidth={2} aria-hidden="true" />
+                  Strong offline counter billing
                 </span>
                 <span className="inline-flex items-center gap-2">
                   <Wallet className="h-4 w-4 text-[#EA580C]" strokeWidth={2} aria-hidden="true" />
-                  Direct bank payouts
+                  UPI, Razorpay &amp; Stripe
                 </span>
                 <span className="inline-flex items-center gap-2">
-                  <Globe className="h-4 w-4 text-[#0052FF]" strokeWidth={2} aria-hidden="true" />
-                  Custom domain ready
+                  <ShieldCheck className="h-4 w-4 text-[#0052FF]" strokeWidth={2} aria-hidden="true" />
+                  0% commission
                 </span>
               </div>
             </div>
@@ -231,43 +231,43 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 2. OWNERSHIP LEDGER — Direct Relationships Over Marketplaces */}
+      {/* 2. OFFLINE + ONLINE ADVANTAGE — Built Specially for Physical Stores */}
       <section className="bg-[#F7F9FC] border-b border-[#E5EAF2] py-20 lg:py-24">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
             <div className="lg:col-span-5 space-y-4">
               <h2 className="font-display text-balance text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.1] text-[#091124]">
-                Keep the customers who trust your store
+                Made for real physical shops — offline first, online ready
               </h2>
               <p className="text-base leading-relaxed text-[#334155]">
-                Marketplaces mask buyer phone numbers and take a cut from every sale. FeraSetu puts
-                your store name first and gives you the ledger directly.
+                Most apps treat offline sales as an afterthought. FeraSetu is built around your shop
+                counter first, so walk-in buyers and online orders work together effortlessly.
               </p>
             </div>
 
             <div className="lg:col-span-7 divide-y divide-[#D5DCE8] border-y border-[#D5DCE8]">
               <div className="py-6 flex gap-5">
-                <div className="mt-2 h-2.5 w-2.5 rounded-full bg-[#0052FF] shrink-0" aria-hidden="true" />
+                <div className="mt-2 h-2.5 w-2.5 rounded-full bg-[#EA580C] shrink-0" aria-hidden="true" />
                 <div>
                   <h3 className="font-display text-lg font-bold text-[#091124]">
-                    Direct customer ownership
+                    Faster offline &amp; walk-in orders
                   </h3>
                   <p className="text-sm text-[#334155] mt-1.5 leading-relaxed max-w-[58ch]">
-                    Every order saves buyer contact details inside your dashboard so repeat
-                    shoppers come straight back to your link.
+                    Create counter bills in seconds, show a real UPI QR code, take cash payments,
+                    and print or share GST invoices right from your desk or phone.
                   </p>
                 </div>
               </div>
 
               <div className="py-6 flex gap-5">
-                <div className="mt-2 h-2.5 w-2.5 rounded-full bg-[#EA580C] shrink-0" aria-hidden="true" />
+                <div className="mt-2 h-2.5 w-2.5 rounded-full bg-[#0052FF] shrink-0" aria-hidden="true" />
                 <div>
                   <h3 className="font-display text-lg font-bold text-[#091124]">
-                    Counter and online stock in one place
+                    Offline &amp; online stock always match
                   </h3>
                   <p className="text-sm text-[#334155] mt-1.5 leading-relaxed max-w-[58ch]">
-                    Walk-in cash sales, WhatsApp orders, and website checkouts share a single live
-                    inventory count.
+                    When you sell an item at your counter, it updates on your online store and
+                    WhatsApp link right away — no double-selling or manual counting.
                   </p>
                 </div>
               </div>
@@ -276,11 +276,11 @@ export default function LandingPage() {
                 <div className="mt-2 h-2.5 w-2.5 rounded-full bg-[#091124] shrink-0" aria-hidden="true" />
                 <div>
                   <h3 className="font-display text-lg font-bold text-[#091124]">
-                    Portable records with zero lock-in
+                    Direct payments &amp; your own customer list
                   </h3>
                   <p className="text-sm text-[#334155] mt-1.5 leading-relaxed max-w-[58ch]">
-                    Export your products, invoices, and customer records whenever you want. Cancel
-                    or move domains with zero exit penalty.
+                    Receive money via your own UPI ID, Razorpay, Stripe, or cash. Every buyer name,
+                    number, and order history stays yours to view or export anytime.
                   </p>
                 </div>
               </div>
@@ -391,10 +391,10 @@ export default function LandingPage() {
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
           <div className="max-w-2xl mb-12 space-y-3">
             <h2 className="font-display text-balance text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.1] text-[#091124]">
-              From shelf to online order in three steps
+              Set up offline &amp; online orders in three easy steps
             </h2>
             <p className="text-base text-[#334155] leading-relaxed">
-              Launch without theme code or third-party plugin maintenance.
+              No coding, no plugins, and no confusing tech setup.
             </p>
           </div>
 
@@ -410,10 +410,10 @@ export default function LandingPage() {
               </div>
               <p className="text-xs font-bold text-[#0052FF] mb-1.5">Step 1</p>
               <h3 className="font-display text-xl font-bold text-[#091124] mb-2">
-                Add your catalog
+                Add your shop &amp; payment method
               </h3>
               <p className="text-sm text-[#334155] leading-relaxed">
-                Upload product photos, prices, and stock counts directly or import a CSV sheet.
+                Enter your shop name and save your UPI ID, Razorpay, or Stripe account during setup so customers can pay you directly.
               </p>
             </article>
 
@@ -428,10 +428,10 @@ export default function LandingPage() {
               </div>
               <p className="text-xs font-bold text-[#EA580C] mb-1.5">Step 2</p>
               <h3 className="font-display text-xl font-bold text-[#091124] mb-2">
-                Publish your storefront
+                Add products once
               </h3>
               <p className="text-sm text-[#334155] leading-relaxed">
-                Connect payments and share your store link on WhatsApp, Instagram, or printed bills.
+                Upload photos, prices, and stock counts once — use the same catalog at your physical counter, on WhatsApp, and on your website.
               </p>
             </article>
 
@@ -446,10 +446,10 @@ export default function LandingPage() {
               </div>
               <p className="text-xs font-bold text-[#091124] mb-1.5">Step 3</p>
               <h3 className="font-display text-xl font-bold text-[#091124] mb-2">
-                Fulfill and verify delivery
+                Take walk-in &amp; online orders
               </h3>
               <p className="text-sm text-[#334155] leading-relaxed">
-                Confirm drop-offs with handshake codes and issue GST invoices from the same screen.
+                Bill walk-in shoppers with cash or UPI QR, pack online orders with delivery OTP codes, and download GST invoices from one screen.
               </p>
             </article>
           </div>

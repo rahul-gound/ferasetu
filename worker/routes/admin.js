@@ -1519,7 +1519,32 @@ export async function handleAdminRoutes(request, env) {
           feedbackList = results || [];
         }
 
-        return json({ feedback: feedbackList, total, page, limit });
+        return json({
+          feedback: feedbackList.map((row) => {
+            let parsedSummary = null;
+            let parsedAnswers = null;
+            try { parsedSummary = row.ai_summary_json ? JSON.parse(row.ai_summary_json) : null; } catch {}
+            try { parsedAnswers = row.answers_json ? JSON.parse(row.answers_json) : null; } catch {}
+            return {
+              ...row,
+              email: row.user_email || row.contact || 'No email',
+              feedback_text: row.feedback || '',
+              answers: parsedAnswers,
+              ai_sentiment: parsedSummary?.sentiment || null,
+              ai_summary: parsedSummary?.summary || null,
+              rating: parsedSummary?.rating ?? parsedAnswers?.rating ?? undefined,
+              category: parsedSummary?.category || parsedAnswers?.category || 'survey',
+              source: parsedSummary?.source || parsedAnswers?.source || 'survey',
+              churn_risk: parsedSummary?.churn_risk || null,
+              competitor: parsedSummary?.competitor || parsedAnswers?.competitor || null,
+              going_to_competitor: Boolean(parsedSummary?.going_to_competitor || parsedAnswers?.going_to_competitor),
+              reason: parsedSummary?.reason || parsedAnswers?.reason || null,
+            };
+          }),
+          total,
+          page,
+          limit,
+        });
       } catch (err) {
         console.warn("Could not load feedback:", err);
         return json({ feedback: [], total: 0, page, limit });

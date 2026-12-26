@@ -49,6 +49,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { SUPPORTED_LANGUAGES } from '../i18n';
 import { Button } from '../components/ui/button';
 import FeraStoreCanvas from '../components/ai/FeraStoreCanvas';
+import WebsiteDesignQuestionsCard from '../components/ai/WebsiteDesignQuestionsCard';
 import {
   applyPromptPatchToStore,
   type StoreCanvasState,
@@ -77,6 +78,29 @@ interface ProposedAction {
   requiresApproval: boolean;
 }
 
+interface CreditBreakdown {
+  model?: string;
+  provider?: string;
+  complexity?: 'simple' | 'standard' | 'complex';
+  promptTokens?: number;
+  completionTokens?: number;
+  totalTokens?: number;
+  officialPricingSource?: string;
+  officialModelRef?: string;
+  referenceCostUsd?: number;
+  actualCostUsd?: number;
+  savedUsd?: number;
+  upstreamFree?: boolean;
+  creditsDeducted?: number;
+  remainingCredits?: number;
+}
+
+interface TicketCreatedInfo {
+  id: string;
+  subject: string;
+  status: string;
+}
+
 interface Message {
   id: string;
   role: 'user' | 'assistant';
@@ -86,6 +110,10 @@ interface Message {
   mode?: ComposerMode;
   canvasPatch?: CanvasPatchSummary;
   proposedActions?: ProposedAction[];
+  creditBreakdown?: CreditBreakdown;
+  ticketCreated?: TicketCreatedInfo;
+  feedbackLogged?: boolean;
+  showDesignForm?: boolean;
   image?: string;
 }
 
@@ -300,13 +328,19 @@ function MessageTurn({
   onOpenCanvas,
   onUndo,
   onSpeak,
+  onApplyDesignPrompt,
+  onOpenSupport,
   canUndo,
+  isBusy,
 }: {
   message: Message;
   onOpenCanvas: () => void;
   onUndo: () => void;
   onSpeak: (text: string) => void;
+  onApplyDesignPrompt: (prompt: string) => void;
+  onOpenSupport: () => void;
   canUndo: boolean;
+  isBusy: boolean;
 }) {
   const isUser = message.role === 'user';
   const [showThoughts, setShowThoughts] = useState(false);
@@ -423,6 +457,43 @@ function MessageTurn({
         </div>
       )}
 
+      {/* Real Support Ticket Opened Confirmation */}
+      {message.ticketCreated && (
+        <div className="max-w-md rounded-2xl border border-[#BFDBFE] bg-[#EFF5FF] px-4 py-3 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-[#0052FF]">
+              Support ticket opened #{message.ticketCreated.id.slice(0, 8)}
+            </p>
+            <p className="text-xs text-[#334155] truncate mt-0.5">
+              {message.ticketCreated.subject}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenSupport}
+            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-[#0052FF] px-3 text-xs font-semibold text-white hover:bg-[#0042D6] transition-colors cursor-pointer"
+          >
+            <span>View</span>
+            <ArrowRight size={12} strokeWidth={2} />
+          </button>
+        </div>
+      )}
+
+      {/* Simple Website Design Questions Form */}
+      {message.showDesignForm && (
+        <WebsiteDesignQuestionsCard
+          disabled={isBusy}
+          onApplyDesign={onApplyDesignPrompt}
+        />
+      )}
+
+      {/* Subtle feedback logged confirmation */}
+      {message.feedbackLogged && (
+        <p className="text-[11px] font-medium text-[#526077]">
+          Thanks for sharing — your feedback has been passed to the FeraSetu team.
+        </p>
+      )}
+
       {/* Quiet Utility Row (Claude / OpenAI restraint) */}
       <div className="flex items-center gap-1 pt-0.5 text-[#64748B]">
         <button
@@ -443,6 +514,28 @@ function MessageTurn({
           <Volume2 size={13} strokeWidth={1.75} />
           <span>Listen</span>
         </button>
+        {message.creditBreakdown && typeof message.creditBreakdown.creditsDeducted === 'number' && (
+          <span
+            className="ml-auto inline-flex items-center gap-1.5 text-[11px] font-medium text-[#64748B] tabular-nums"
+            title={`Billed using ${message.creditBreakdown.officialPricingSource || 'official API'} pricing (${message.creditBreakdown.officialModelRef || message.creditBreakdown.model || 'AI'})`}
+          >
+            <span>{message.creditBreakdown.creditsDeducted} cr used</span>
+            <span>·</span>
+            <span>{message.creditBreakdown.remainingCredits ?? 0} left</span>
+            {message.creditBreakdown.complexity && (
+              <>
+                <span className="hidden sm:inline">·</span>
+                <span className="hidden sm:inline capitalize">{message.creditBreakdown.complexity}</span>
+              </>
+            )}
+            {typeof message.creditBreakdown.totalTokens === 'number' && message.creditBreakdown.totalTokens > 0 && (
+              <>
+                <span className="hidden md:inline">·</span>
+                <span className="hidden md:inline">{message.creditBreakdown.totalTokens} tok</span>
+              </>
+            )}
+          </span>
+        )}
       </div>
     </article>
   );
@@ -773,18 +866,29 @@ export default function FeraSetuAIPage() {
           model: string;
           proposedActions?: ProposedAction[];
           aiCreditsBalance?: number;
+          creditsDeducted?: number;
+          creditBreakdown?: CreditBreakdown;
+          ticketCreated?: TicketCreatedInfo | null;
+          feedbackLogged?: any;
+          designGuidance?: { designIntent?: boolean; vagueWebsiteRequest?: boolean };
         };
       } catch {
         const res = await api.post('/ai/chat', {
           message: payload.message,
           language: lang,
           conversationId,
+          conversationHistory: payload.conversationHistory,
         });
         return res.data as {
           content: string;
           model: string;
           proposedActions?: ProposedAction[];
           aiCreditsBalance?: number;
+          creditsDeducted?: number;
+          creditBreakdown?: CreditBreakdown;
+          ticketCreated?: TicketCreatedInfo | null;
+          feedbackLogged?: any;
+          designGuidance?: { designIntent?: boolean; vagueWebsiteRequest?: boolean };
         };
       }
     },
@@ -868,6 +972,10 @@ export default function FeraSetuAIPage() {
               model: data.model || 'FeraSetu AI',
               canvasPatch: patchSummary,
               proposedActions: data.proposedActions,
+              creditBreakdown: data.creditBreakdown,
+              ticketCreated: data.ticketCreated || undefined,
+              feedbackLogged: Boolean(data.feedbackLogged),
+              showDesignForm: Boolean(data.designGuidance?.vagueWebsiteRequest),
             };
             setMessages((prev) => [...prev, assistantMsg]);
 
@@ -1148,7 +1256,7 @@ export default function FeraSetuAIPage() {
             title="AI credits remaining"
           >
             <Coins size={14} className="text-[#EA580C]" strokeWidth={1.75} />
-            <span>{credits} credits</span>
+            <span>{credits} credits left</span>
           </button>
 
           <button
@@ -1390,7 +1498,14 @@ export default function FeraSetuAIPage() {
                       onOpenCanvas={handleOpenCanvas}
                       onUndo={handleUndoCanvas}
                       onSpeak={speakText}
+                      onApplyDesignPrompt={(prompt) => {
+                        setMode('storefront');
+                        setIsCanvasOpen(true);
+                        sendMessage(prompt, 'storefront');
+                      }}
+                      onOpenSupport={() => navigate('/support')}
                       canUndo={canvasHistory.length > 0}
+                      isBusy={isLoading}
                     />
                   ))}
 

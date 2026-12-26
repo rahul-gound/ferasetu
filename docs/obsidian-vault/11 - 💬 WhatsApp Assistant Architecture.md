@@ -80,3 +80,9 @@ The FeraSetu WhatsApp Assistant enables non-technical shopkeepers to connect a d
 - Connector disconnect and settings changes now require a successful connector response before the dashboard reports the change.
 - Added bounded list limits, order-status validation, and retrieval of the latest messages in chronological display order.
 - Verification is pending; the test suite has not been rerun after these changes.
+
+## 6. Code Audit Status — 2026-12-26
+
+- Current `worker/services/whatsappService.js` still contains an edge SVG QR fallback (`generateQrSvgDataUrl`) that emits a non-scannable decorative SVG when the external connector (`WHATSAPP_CONNECTOR_URL`) is unreachable or unconfigured.
+- Current `packages/whatsapp-service/src/aiProcessor.ts` uses rule/regex-based catalog matching rather than calling the LLM backend (`AI_ENDPOINT`).
+- `worker/wrangler.toml` contains plaintext `WHATSAPP_CONNECTOR_URL` (`https://wa.ferasetu.com`) and `WHATSAPP_INTERNAL_SECRET`; live phone pairing requires the persistent `packages/whatsapp-service` Node.js server to be running at that URL and secrets moved to Wrangler secrets.

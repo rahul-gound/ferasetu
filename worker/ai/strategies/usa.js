@@ -6,6 +6,7 @@
 
 import { BaseMarketStrategy } from './base.js';
 import { callModalGlm } from '../providers/modalGlm.js';
+import { tryFreeGatewayChain } from '../providers/freeGateways.js';
 
 export class USAStrategy extends BaseMarketStrategy {
   constructor() {
@@ -61,6 +62,7 @@ export class USAStrategy extends BaseMarketStrategy {
     aiObservability,
     plan,
     task,
+    complexity = 'simple',
   }) {
     const routeDecision = this.resolveRouteDecision({
       inputLanguage,
@@ -87,8 +89,15 @@ export class USAStrategy extends BaseMarketStrategy {
       { role: 'user', content: promptContext },
     ];
 
-    // Reasoning directly via GLM-5.3 Flash on Modal (no translation layer)
-    const reasoningResult = await callModalGlm({
+    // Reasoning Step: Try GrexLabs (auto:free / deepseek-v4-pro) & Cheaper Inference (nemotron-3.5-lightning-free) first,
+    // then fall back to primary Fera AI cluster.
+    const freeResult = await tryFreeGatewayChain({
+      messages,
+      config,
+      requestId,
+      complexity,
+    });
+    const reasoningResult = freeResult || await callModalGlm({
       messages,
       config,
       requestId,
@@ -117,6 +126,7 @@ export class USAStrategy extends BaseMarketStrategy {
         completionTokens: reasoningResult.completionTokens,
         latencyMs: reasoningResult.latencyMs,
         fallbackUsed: reasoningResult.fallbackUsed,
+        isFreeTier: reasoningResult.isFreeTier || false,
       },
       translation: {
         used: false,

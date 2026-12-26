@@ -57,12 +57,38 @@ export function getProviderConfig(env = {}) {
     isOpenAiCompatible: true,
   };
 
+  const grexEndpoint = normalizeChatEndpoint(env.GREX_LABS_ENDPOINT || env.GREX_ENDPOINT || 'https://www.grexlabs.in/api/v1');
+  const grexApiKey = env.GREX_API_KEY || env.GREX_LABS_API_KEY || '';
+  const grexFreeModel = env.GREX_FREE_MODEL || 'auto:free';
+  const grexReasoningModel = env.GREX_REASONING_MODEL || 'deepseek-v4-pro';
+
+  const cheaperInferenceEndpoint = normalizeChatEndpoint(env.CHEAPER_INFERENCE_ENDPOINT || 'https://api.cheaperinference.com/v1');
+  const cheaperInferenceApiKey = env.CHEAPER_INFERENCE_API_KEY || env.CHEAPERINFERENCE_API_KEY || '';
+  const cheaperInferenceModel = env.CHEAPER_INFERENCE_MODEL || 'nemotron-3.5-lightning-free';
+
   return {
     feraAi: feraAiConfig,
     // Backwards-compatible alias for existing callers/strategies
     modal: {
       ...feraAiConfig,
       provider: 'fera_ai',
+    },
+    grexLabs: {
+      provider: 'grexlabs',
+      enabled: env.GREX_LABS_ENABLED !== 'false',
+      endpoint: grexEndpoint,
+      apiKey: grexApiKey,
+      freeModel: grexFreeModel,
+      reasoningModel: grexReasoningModel,
+      timeoutMs: Number(env.GREX_TIMEOUT_MS) || 20000,
+    },
+    cheaperInference: {
+      provider: 'cheaper_inference',
+      enabled: env.CHEAPER_INFERENCE_ENABLED !== 'false',
+      endpoint: cheaperInferenceEndpoint,
+      apiKey: cheaperInferenceApiKey,
+      model: cheaperInferenceModel,
+      timeoutMs: Number(env.CHEAPER_INFERENCE_TIMEOUT_MS) || 20000,
     },
     sarvamTranslate: {
       provider: 'sarvam',

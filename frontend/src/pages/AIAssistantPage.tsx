@@ -14,6 +14,8 @@ interface Message {
   timestamp: Date;
   model?: string;
   isThinking?: boolean;
+  creditsDeducted?: number;
+  remainingCredits?: number;
 }
 
 const QUICK_CHIPS = [
@@ -205,7 +207,12 @@ export default function AIAssistantPage() {
       // Simulate real thinking for complex tasks
       setIsThinking(true);
       const res = await api.post('/ai/chat', payload);
-      const data = res.data as { content: string; model: string; aiCreditsBalance?: number };
+      const data = res.data as {
+        content: string;
+        model: string;
+        aiCreditsBalance?: number;
+        creditsDeducted?: number;
+      };
       
       // If response has <think> tag, wait at least 3-4 seconds to show "Thinking"
       if (data.content.includes('<think>')) {
@@ -225,6 +232,8 @@ export default function AIAssistantPage() {
         content: data.content,
         timestamp: new Date(),
         model: data.model || 'fera-ai',
+        creditsDeducted: data.creditsDeducted,
+        remainingCredits: data.aiCreditsBalance,
       }]);
       
       if (autoPlay) {
@@ -323,7 +332,7 @@ export default function AIAssistantPage() {
           </div>
           <div className="header-actions">
             <button onClick={() => window.location.href = '/ai-credits'} className="action-btn active" title="Buy AI credits">
-              {user?.ai_credits_balance ?? 0} credits
+              {user?.ai_credits_balance ?? 0} credits left
             </button>
             <button 
               onClick={() => setAutoPlay(!autoPlay)} 

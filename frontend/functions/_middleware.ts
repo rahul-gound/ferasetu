@@ -16,9 +16,9 @@ const BASE_URL = 'https://ferasetu.com';
 
 const ROUTE_REGISTRY: Record<string, RouteMeta> = {
   '/': {
-    title: 'FeraSetu — Your business is yours. The internet should be too.',
+    title: 'FeraSetu — Offline & Online Orders for Physical Stores (0% Commission)',
     description:
-      'Run your own branded online store, receive direct customer orders, and keep what you make after payment processing. 0% FeraSetu platform commission.',
+      'Built for physical stores to manage offline counter sales, online orders, and WhatsApp checkout. Accept UPI, Razorpay, or Stripe with 0% commission.',
     canonical: `${BASE_URL}/`,
   },
   '/pricing': {
@@ -301,7 +301,7 @@ export async function onRequest(context: EventContext): Promise<Response> {
         height: 512,
       },
       description:
-        'Sovereign B2B digital commerce infrastructure for independent retailers, grocers, and brands with 0% platform commission.',
+        'Commerce platform built specially for physical stores to manage offline counter sales, online orders, and WhatsApp checkout with UPI, Razorpay, Stripe, and 0% platform commission.',
       email: 'support@ferasetu.com',
       contactPoint: {
         '@type': 'ContactPoint',
@@ -340,7 +340,7 @@ export async function onRequest(context: EventContext): Promise<Response> {
       operatingSystem: 'Web',
       url: `${BASE_URL}/`,
       description:
-        'Sovereign B2B commerce infrastructure platform enabling independent retailers to operate branded online stores with 0% platform commission, direct payment settlement, unmasked customer relationships, and Cloudflare edge serverless performance.',
+        'Built for physical stores and independent shopkeepers to take offline walk-in counter bills, online website orders, and WhatsApp orders with one synced stock list, direct UPI, Razorpay, Stripe payments, GST invoices, and 0% platform commission.',
       offers: {
         '@type': 'Offer',
         price: '0',

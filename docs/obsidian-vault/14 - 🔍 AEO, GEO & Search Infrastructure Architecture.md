@@ -60,3 +60,4 @@ All comparisons feature verified fee matrices, 3-step migration guides, and sche
 - **Meta Description Boundary:** All core prerendered descriptions strictly bounded between 100 and 160 characters.
 - **IndexNow Automated Ping:** 32-character hex key file (`c96b8e39f72b4c10a184e9d1bf7b9a2d.txt`) for instant search engine recrawl.
 - **Automated Verification:** Verified via `frontend/tests/seo-audit.test.ts` (9/9 tests passing).
+- **Positioning Update (2026-12-26):** Updated root title, meta description (148 chars), Open Graph/Twitter tags, `Organization` & `SoftwareApplication` JSON-LD schemas, `prerender-seo.mjs` semantic body, and `frontend/src/i18n/en.ts` to lead with **physical stores managing offline counter sales + online & WhatsApp orders**, **UPI / Razorpay / Stripe payments**, and **0% platform commission**.

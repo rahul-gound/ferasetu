@@ -16,12 +16,18 @@ import {
   Sparkles,
   ShoppingBag,
   Camera,
+  CreditCard,
+  Banknote,
+  Smartphone,
+  AlertCircle,
+  Lock,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import SEO from '../components/SEO';
 import { getGoogleStyleAvatar, resolveEffectiveProfilePicture } from '../utils/avatarUtils';
+import { isValidUpiId } from '../utils/qrCodeGenerator';
 import posthog from '../lib/posthog';
 import { posthogLogger } from '../lib/posthogLogger';
 
@@ -207,11 +213,36 @@ export default function OnboardingWizardPage() {
   const [customState, setCustomState] = useState('');
   const [address, setAddress] = useState('');
 
+  // Payment Setup (UPI ID, Razorpay, Stripe, or Cash/Later)
+  type PaymentMethod = 'upi' | 'razorpay' | 'stripe' | 'cod';
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(() => {
+    const existing = (user as any)?.payment_method;
+    if (existing === 'upi' || existing === 'razorpay' || existing === 'stripe' || existing === 'cod') {
+      return existing;
+    }
+    return user?.market === 'US' || user?.market === 'EU' ? 'stripe' : 'upi';
+  });
+  const [upiId, setUpiId] = useState<string>(() => {
+    if (user?.upi_id) return user.upi_id;
+    try {
+      return localStorage.getItem('fera_upi_id') || '';
+    } catch {
+      return '';
+    }
+  });
+  const [acceptCod, setAcceptCod] = useState<boolean>(true);
+  const [razorpayKeyId, setRazorpayKeyId] = useState<string>('');
+  const [razorpayKeySecret, setRazorpayKeySecret] = useState<string>('');
+  const [stripePublishableKey, setStripePublishableKey] = useState<string>('');
+  const [stripeSecretKey, setStripeSecretKey] = useState<string>('');
+  const [paymentTouched, setPaymentTouched] = useState<boolean>(false);
+
   // Completion Data for Step 2
   const [createdData, setCreatedData] = useState<{
     organization: any;
     store_slug: string;
     store_url: string;
+    payment_summary: string;
   } | null>(null);
 
   const effectiveState = (region === 'IN' || region === 'US') ? state : customState;
@@ -230,11 +261,13 @@ export default function OnboardingWizardPage() {
       if (!city) setCity('Mumbai');
       if (!district) setDistrict('Mumbai');
       if (!INDIAN_STATES.includes(state)) setState('Maharashtra');
+      if (paymentMethod === 'stripe' && !stripePublishableKey) setPaymentMethod('upi');
     } else if (newRegion === 'US') {
       setCountry('United States');
       if (!city) setCity('New York');
       if (!district) setDistrict('New York County');
       if (!US_STATES.includes(state)) setState('New York');
+      if (paymentMethod === 'upi' && !upiId) setPaymentMethod('stripe');
     } else if (newRegion === 'EU') {
       if (!country || country === 'India' || country === 'United States') {
         setCountry('Germany');
@@ -242,6 +275,7 @@ export default function OnboardingWizardPage() {
       if (!city) setCity('Berlin');
       if (!district) setDistrict('Berlin');
       if (!customState) setCustomState('Berlin');
+      if (paymentMethod === 'upi' && !upiId) setPaymentMethod('stripe');
     } else {
       if (!city) setCity('Toronto');
       if (!district) setDistrict('Ontario');
@@ -332,6 +366,46 @@ export default function OnboardingWizardPage() {
     const isService = Boolean(selectedCatObj?.isService || selectedCategory === 'coaching');
     const businessType: 'retail' | 'service' = isService ? 'service' : 'retail';
 
+    const cleanUpi = upiId.trim();
+    const cleanRzpId = razorpayKeyId.trim();
+    const cleanRzpSecret = razorpayKeySecret.trim();
+    const cleanStripePk = stripePublishableKey.trim();
+    const cleanStripeSk = stripeSecretKey.trim();
+
+    if (paymentMethod === 'upi' && cleanUpi.length > 0 && !isValidUpiId(cleanUpi)) {
+      setPaymentTouched(true);
+      toast.error('Please enter a valid UPI ID (for example: shopname@okhdfcbank)');
+      return;
+    }
+
+    if (paymentMethod === 'razorpay' && ((cleanRzpId && !cleanRzpSecret) || (!cleanRzpId && cleanRzpSecret))) {
+      toast.error('Please enter both Razorpay Key ID and Key Secret, or leave both empty for later.');
+      return;
+    }
+
+    if (paymentMethod === 'stripe' && ((cleanStripePk && !cleanStripeSk) || (!cleanStripePk && cleanStripeSk))) {
+      toast.error('Please enter both Stripe Publishable Key and Secret Key, or leave both empty for later.');
+      return;
+    }
+
+    const effectivePaymentMethod: PaymentMethod =
+      paymentMethod === 'upi' && !cleanUpi
+        ? 'cod'
+        : paymentMethod === 'razorpay' && !(cleanRzpId && cleanRzpSecret)
+        ? 'cod'
+        : paymentMethod === 'stripe' && !(cleanStripePk && cleanStripeSk)
+        ? 'cod'
+        : paymentMethod;
+
+    const paymentSummary =
+      effectivePaymentMethod === 'upi'
+        ? `UPI saved: ${cleanUpi}${acceptCod ? ' + Cash at counter' : ''}`
+        : effectivePaymentMethod === 'razorpay'
+        ? `Razorpay connected (${cleanRzpId.slice(0, 12)}…)${acceptCod ? ' + Cash' : ''}`
+        : effectivePaymentMethod === 'stripe'
+        ? `Stripe connected (${cleanStripePk.slice(0, 12)}…)${acceptCod ? ' + Cash' : ''}`
+        : 'Cash & counter pay enabled (add UPI, Razorpay, or Stripe anytime)';
+
     setSubmitting(true);
     try {
       const payload = {
@@ -348,33 +422,55 @@ export default function OnboardingWizardPage() {
         is_service: isService,
         businessType,
         business_type: businessType,
+        payment_method: effectivePaymentMethod,
+        upi_id: cleanUpi && isValidUpiId(cleanUpi) ? cleanUpi : undefined,
+        accept_cod: acceptCod,
+        razorpay_key_id: effectivePaymentMethod === 'razorpay' ? cleanRzpId : undefined,
+        razorpay_key_secret: effectivePaymentMethod === 'razorpay' ? cleanRzpSecret : undefined,
+        stripe_publishable_key: effectivePaymentMethod === 'stripe' ? cleanStripePk : undefined,
+        stripe_secret_key: effectivePaymentMethod === 'stripe' ? cleanStripeSk : undefined,
         invitations: [],
       };
 
       const { data } = await api.post('/organizations', payload);
+
+      // Remember non-secret payment preferences locally for instant dashboard readiness
+      try {
+        localStorage.setItem('fera_accept_cod', String(acceptCod));
+        localStorage.setItem('fera_payment_method', effectivePaymentMethod);
+        if (cleanUpi && isValidUpiId(cleanUpi)) {
+          localStorage.setItem('fera_upi_id', cleanUpi);
+          localStorage.setItem('fera_payment_configured', 'true');
+        } else if (effectivePaymentMethod === 'razorpay' || effectivePaymentMethod === 'stripe') {
+          localStorage.setItem('fera_payment_configured', 'true');
+        }
+      } catch {}
 
       if (data.organization) {
         setOrganizationContext(data.organization);
       }
 
       const storeSlug = data.store_slug || data.organization?.store_slug || suggestedSlug;
-      const storeUrl = data.store_url || `https://${storeSlug}.ferasetu.com`;
+      const storeUrl = data.store_url || `https://${storeSlug}.ferasetu.store`;
 
       setCreatedData({
         organization: data.organization,
         store_slug: storeSlug,
         store_url: storeUrl,
+        payment_summary: paymentSummary,
       });
 
       posthog.capture('organization_created', {
         market: region,
         category: selectedCategory,
+        payment_method: effectivePaymentMethod,
         fast_onboarding: true,
       });
 
       posthogLogger.info('Fast onboarding completed', {
         workflow: 'fast_organization_onboarding',
         market: region,
+        payment_method: effectivePaymentMethod,
         store_slug: storeSlug,
       });
 
@@ -382,6 +478,16 @@ export default function OnboardingWizardPage() {
         updateUser({
           business_name: shopName.trim(),
           profile_picture: effectiveAvatar,
+          upi_id: cleanUpi && isValidUpiId(cleanUpi) ? cleanUpi : undefined,
+          payment_method: effectivePaymentMethod,
+          payment_settings: {
+            primary_method: effectivePaymentMethod,
+            upi_id: cleanUpi && isValidUpiId(cleanUpi) ? cleanUpi : null,
+            accept_upi: Boolean(cleanUpi && isValidUpiId(cleanUpi)),
+            accept_cod: acceptCod,
+            razorpay_configured: effectivePaymentMethod === 'razorpay',
+            stripe_configured: effectivePaymentMethod === 'stripe',
+          },
         });
       }
 
@@ -429,10 +535,10 @@ export default function OnboardingWizardPage() {
                   <span>30-Second Setup • ₹0 Platform Fee</span>
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                  Launch your online shop
+                  Set up your physical &amp; online shop
                 </h1>
                 <p className="text-sm text-slate-600 font-medium mt-1">
-                  Start selling directly to customers with WhatsApp checkout, instant UPI, and 0% commission.
+                  Manage walk-in counter bills, WhatsApp orders, and online sales in one place with 0% commission.
                 </p>
               </div>
 
@@ -537,7 +643,7 @@ export default function OnboardingWizardPage() {
                     <span className="truncate">
                       Your store address:{' '}
                       <span className="font-extrabold text-[#0052FF]">
-                        {suggestedSlug}.ferasetu.com
+                        {suggestedSlug}.ferasetu.store
                       </span>
                     </span>
                   </div>
@@ -737,6 +843,198 @@ export default function OnboardingWizardPage() {
                   </div>
                 </div>
 
+                {/* 4. Receive Payments (UPI ID, Razorpay, Stripe, or Cash/Later) */}
+                <div className="pt-2 border-t border-slate-100 space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-800">
+                      How should customers pay you?
+                    </label>
+                    <span className="text-[11px] font-semibold text-emerald-700">
+                      Saved to your shop • 0% FeraSetu fee
+                    </span>
+                  </div>
+
+                  {/* Flat wayfinding method switcher (nav-rule.md compliant) */}
+                  <div
+                    role="tablist"
+                    aria-label="Choose how to receive payments"
+                    className="grid grid-cols-2 sm:grid-cols-4 gap-2"
+                  >
+                    {[
+                      { id: 'upi' as PaymentMethod, label: 'UPI ID', sub: 'Instant • 0% fee', icon: Smartphone },
+                      { id: 'razorpay' as PaymentMethod, label: 'Razorpay', sub: 'India cards & UPI', icon: CreditCard },
+                      { id: 'stripe' as PaymentMethod, label: 'Stripe', sub: 'Global cards', icon: Globe },
+                      { id: 'cod' as PaymentMethod, label: 'Cash / Later', sub: 'Set up anytime', icon: Banknote },
+                    ].map((opt) => {
+                      const Icon = opt.icon;
+                      const isSelected = paymentMethod === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={isSelected}
+                          onClick={() => setPaymentMethod(opt.id)}
+                          data-testid={`payment-method-${opt.id}`}
+                          className={`min-h-[48px] px-3 py-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
+                            isSelected
+                              ? 'border-[#0052FF] bg-blue-50/70 text-[#0052FF]'
+                              : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
+                          }`}
+                        >
+                          <div className="flex items-center gap-1.5">
+                            <Icon size={15} strokeWidth={2} className="shrink-0" />
+                            <span className="text-xs font-bold">{opt.label}</span>
+                          </div>
+                          <span className="block text-[10px] text-slate-500 mt-0.5 leading-tight">
+                            {opt.sub}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Dynamic method input panel */}
+                  <div className="bg-slate-50/80 border border-slate-200/80 rounded-2xl p-4 space-y-3">
+                    {paymentMethod === 'upi' && (
+                      <>
+                        <div>
+                          <label htmlFor="onboarding-upi-id" className="block text-xs font-semibold text-slate-800 mb-1.5">
+                            Your UPI ID (GPay, PhonePe, Paytm, or BHIM)
+                          </label>
+                          <div className="relative">
+                            <input
+                              id="onboarding-upi-id"
+                              type="text"
+                              value={upiId}
+                              onChange={(e) => {
+                                setUpiId(e.target.value);
+                                setPaymentTouched(true);
+                              }}
+                              placeholder="e.g. shopname@okhdfcbank or 9876543210@paytm"
+                              className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border text-sm font-medium bg-white outline-none transition-all ${
+                                paymentTouched && upiId.trim().length > 0 && !isValidUpiId(upiId.trim())
+                                  ? 'border-rose-400 focus:ring-2 focus:ring-rose-200'
+                                  : upiId.trim() && isValidUpiId(upiId.trim())
+                                  ? 'border-emerald-400 focus:ring-2 focus:ring-emerald-200'
+                                  : 'border-slate-300 focus:border-[#0052FF] focus:ring-2 focus:ring-blue-100'
+                              }`}
+                            />
+                            {upiId.trim() && isValidUpiId(upiId.trim()) && (
+                              <span className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
+                                <CheckCircle2 size={15} />
+                                Saved format OK
+                              </span>
+                            )}
+                          </div>
+                          {paymentTouched && upiId.trim().length > 0 && !isValidUpiId(upiId.trim()) ? (
+                            <p className="mt-1.5 text-xs text-rose-600 font-medium flex items-center gap-1">
+                              <AlertCircle size={13} />
+                              Include "@" like yourname@okhdfcbank or 9876543210@ybl
+                            </p>
+                          ) : (
+                            <p className="mt-1.5 text-xs text-slate-500">
+                              Money goes straight to your bank account when customers pay your store QR or online checkout. Leave blank if you want to add it later.
+                            </p>
+                          )}
+                        </div>
+                      </>
+                    )}
+
+                    {paymentMethod === 'razorpay' && (
+                      <div className="space-y-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label htmlFor="onboarding-rzp-id" className="block text-xs font-semibold text-slate-800 mb-1">
+                              Razorpay Key ID
+                            </label>
+                            <input
+                              id="onboarding-rzp-id"
+                              type="text"
+                              value={razorpayKeyId}
+                              onChange={(e) => setRazorpayKeyId(e.target.value)}
+                              placeholder="rzp_live_... or rzp_test_..."
+                              className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-mono text-slate-900 focus:border-[#0052FF] focus:ring-2 focus:ring-blue-100 outline-none"
+                            />
+                          </div>
+                          <div>
+                            <label htmlFor="onboarding-rzp-secret" className="block text-xs font-semibold text-slate-800 mb-1">
+                              Razorpay Key Secret
+                            </label>
+                            <input
+                              id="onboarding-rzp-secret"
+                              type="password"
+                              value={razorpayKeySecret}
+                              onChange={(e) => setRazorpayKeySecret(e.target.value)}
+                              placeholder="Paste key secret"
+                              className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-mono text-slate-900 focus:border-[#0052FF] focus:ring-2 focus:ring-blue-100 outline-none"
+                            />
+                          </div>
+                        </div>
+                        <p className="text-xs text-slate-500 flex items-start gap-1.5">
+                          <Lock size={13} className="shrink-0 mt-0.5 text-slate-400" />
+                          <span>Accept UPI, cards, and netbanking straight to your Razorpay account. Only masked key details are shown in your dashboard. Leave blank to connect later.</span>
+                        </p>
+                      </div>
+                    )}
+
+                    {paymentMethod === 'stripe' && (
+                      <div className="space-y-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label htmlFor="onboarding-stripe-pk" className="block text-xs font-semibold text-slate-800 mb-1">
+                              Stripe Publishable Key
+                            </label>
+                            <input
+                              id="onboarding-stripe-pk"
+                              type="text"
+                              value={stripePublishableKey}
+                              onChange={(e) => setStripePublishableKey(e.target.value)}
+                              placeholder="pk_live_... or pk_test_..."
+                              className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-mono text-slate-900 focus:border-[#0052FF] focus:ring-2 focus:ring-blue-100 outline-none"
+                            />
+                          </div>
+                          <div>
+                            <label htmlFor="onboarding-stripe-sk" className="block text-xs font-semibold text-slate-800 mb-1">
+                              Stripe Secret Key
+                            </label>
+                            <input
+                              id="onboarding-stripe-sk"
+                              type="password"
+                              value={stripeSecretKey}
+                              onChange={(e) => setStripeSecretKey(e.target.value)}
+                              placeholder="sk_live_... or sk_test_..."
+                              className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-mono text-slate-900 focus:border-[#0052FF] focus:ring-2 focus:ring-blue-100 outline-none"
+                            />
+                          </div>
+                        </div>
+                        <p className="text-xs text-slate-500 flex items-start gap-1.5">
+                          <Lock size={13} className="shrink-0 mt-0.5 text-slate-400" />
+                          <span>Accept international cards and wallets straight to your Stripe account. Secret keys are never sent back to your browser. Leave blank to connect later.</span>
+                        </p>
+                      </div>
+                    )}
+
+                    {paymentMethod === 'cod' && (
+                      <p className="text-xs text-slate-600 leading-relaxed">
+                        You can start taking walk-in cash sales and Cash on Delivery orders right now, and add your UPI ID, Razorpay, or Stripe account anytime inside <strong>Payments</strong>.
+                      </p>
+                    )}
+
+                    <label className="flex items-center gap-2.5 pt-1 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={acceptCod}
+                        onChange={(e) => setAcceptCod(e.target.checked)}
+                        className="w-4 h-4 rounded border-slate-300 text-[#0052FF] focus:ring-[#0052FF]"
+                      />
+                      <span className="text-xs font-medium text-slate-700">
+                        Also accept Cash at Counter &amp; Cash on Delivery
+                      </span>
+                    </label>
+                  </div>
+                </div>
+
                 {/* Submit 48px Tactile CTA */}
                 <div className="pt-2">
                   <button
@@ -760,15 +1058,15 @@ export default function OnboardingWizardPage() {
                 </div>
 
                 {/* Trust Invariants */}
-                <div className="pt-2 border-t border-slate-100 flex items-center justify-center gap-4 text-xs font-semibold text-slate-500">
+                <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-center gap-3 text-xs font-semibold text-slate-500">
                   <span className="flex items-center gap-1">
                     <ShieldCheck size={14} className="text-emerald-600" />
                     0% Commission
                   </span>
                   <span>•</span>
-                  <span>WhatsApp Orders</span>
+                  <span>Offline + Online Orders</span>
                   <span>•</span>
-                  <span>Instant UPI</span>
+                  <span>UPI / Razorpay / Stripe</span>
                 </div>
               </form>
             </div>
@@ -792,8 +1090,23 @@ export default function OnboardingWizardPage() {
                   Congratulations! Your shop is live
                 </h2>
                 <p className="text-sm text-slate-600 font-medium mt-1">
-                  <span className="font-extrabold text-slate-900">{createdData.organization?.name || shopName}</span> is ready to take orders with 0% platform fee.
+                  <span className="font-extrabold text-slate-900">{createdData.organization?.name || shopName}</span> is ready to take walk-in counter and online orders with 0% platform fee.
                 </p>
+              </div>
+
+              {/* Saved Payment Method Confirmation */}
+              <div className="px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200/90 text-left flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#0052FF] flex items-center justify-center shrink-0">
+                  <CreditCard size={18} strokeWidth={1.75} />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    Payments Remembered
+                  </p>
+                  <p className="text-xs font-semibold text-slate-900 truncate">
+                    {createdData.payment_summary}
+                  </p>
+                </div>
               </div>
 
               {/* Reserved Storefront URL Box */}

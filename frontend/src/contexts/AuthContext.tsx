@@ -24,6 +24,9 @@ export interface Organization {
   state?: string | null;
   store_slug: string;
   store_url?: string;
+  upi_id?: string | null;
+  payment_method?: string | null;
+  payment_settings?: Record<string, any> | string | null;
   role: 'owner' | 'admin' | 'staff';
   created_at: string;
 }
@@ -50,6 +53,8 @@ interface User {
   shop_name?: string;
   store_name?: string;
   upi_id?: string;
+  payment_method?: string;
+  payment_settings?: Record<string, any> | string;
   role?: string;
   city?: string;
   plan_expires_at?: string;
@@ -96,6 +101,7 @@ const PROFILE_KEYS: (keyof User)[] = [
   'plan_expires_at', 'ai_credits_balance',
   'ai_credits_monthly_limit', 'ai_credits_used_month', 'ai_credits_reset_at',
   'storage_used_bytes', 'storage_limit_bytes',
+  'upi_id', 'payment_method', 'payment_settings',
 ];
 
 // ─── LOCAL DEV AUTH BYPASS ──────────────────────────────────────────────────

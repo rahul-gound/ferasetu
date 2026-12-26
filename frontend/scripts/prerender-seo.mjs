@@ -21,8 +21,8 @@ const coreRoutes = [
   {
     path: '/',
     outPath: 'index.html',
-    title: 'FeraSetu — Your business is yours. The internet should be too.',
-    description: 'Run your own branded online store, receive direct customer orders, and keep what you make after payment processing. 0% FeraSetu platform commission.',
+    title: 'FeraSetu — Offline & Online Orders for Physical Stores (0% Commission)',
+    description: 'Built for physical stores to manage offline counter sales, online orders, and WhatsApp checkout. Accept UPI, Razorpay, or Stripe with 0% commission.',
     canonical: `${BASE_URL}/`,
     lang: 'en'
   },
@@ -376,7 +376,7 @@ const globalGraphSchema = {
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "Web",
       "url": "https://ferasetu.com/",
-      "description": "Sovereign B2B commerce infrastructure platform enabling independent retailers to operate branded online stores with 0% platform commission, direct payment settlement, unmasked customer relationships, and Cloudflare edge serverless performance.",
+      "description": "Built for physical stores and independent shopkeepers to take offline walk-in counter bills, online website orders, and WhatsApp orders with one synced stock list, direct UPI, Razorpay, Stripe payments, GST invoices, and 0% platform commission.",
       "offers": {
         "@type": "Offer",
         "price": "0",
@@ -416,13 +416,13 @@ function generateSemanticBody(route) {
 
         <section style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 32px; margin-bottom: 36px; font-size: 15px; color: #334155; line-height: 1.75;">
           <h2 style="font-size: 20px; font-weight: 800; color: #0f172a; margin: 0 0 12px 0;">
-            Direct Digital Storefront &amp; Sovereign Settlement
+            Built for Physical Stores — Offline Counter &amp; Online Orders Together
           </h2>
           <p style="margin: 0 0 16px 0;">
-            FeraSetu provides sovereign digital commerce infrastructure for independent retailers across 48+ regions. Run your own branded online store, receive direct customer orders via WhatsApp and web cart checkout, accept UPI and card payments directly into your bank account, and keep 100% of your earnings with 0% platform commission.
+            FeraSetu is made specially for physical shops and independent retailers. Manage fast walk-in counter bills, cash sales, UPI QR payments, WhatsApp orders, and online website checkouts from one simple screen — all sharing a single live stock list with 0% platform commission.
           </p>
           <p style="margin: 0 0 16px 0;">
-            Unlike legacy platforms that penalize external payment gateways or generic drag-and-drop builders that slow down mobile checkouts, FeraSetu runs on high-speed Cloudflare edge infrastructure. You receive unmasked customer names, verified phone numbers, and full order histories with automated GST tax invoices.
+            During setup, add your UPI ID (direct to your bank), connect Razorpay (India cards, UPI, netbanking), connect Stripe (international cards), or start with Cash / Counter Pay. You keep your customer names, phone numbers, order histories, and GST invoices with zero lock-in.
           </p>
           <p style="margin: 0;">
             Get started for ₹0 on the permanent Free plan with up to 25 catalog products, or upgrade to Business (₹399/mo) and Pro (₹999/mo) with custom domain support. No credit card required to start.

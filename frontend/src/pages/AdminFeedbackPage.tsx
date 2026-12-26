@@ -26,6 +26,11 @@ interface FeedbackItem {
   answers?: any;
   ai_sentiment?: string;
   ai_summary?: string;
+  source?: string;
+  churn_risk?: string;
+  competitor?: string;
+  going_to_competitor?: boolean;
+  reason?: string;
   created_at?: string;
 }
 
@@ -33,7 +38,7 @@ export default function AdminFeedbackPage() {
   const [items, setItems] = useState<FeedbackItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [filterSentiment, setFilterSentiment] = useState<'all' | 'positive' | 'neutral' | 'negative'>('all');
+  const [filterSentiment, setFilterSentiment] = useState<'all' | 'positive' | 'neutral' | 'negative' | 'churn'>('all');
   const [selectedItem, setSelectedItem] = useState<FeedbackItem | null>(null);
 
   const token = localStorage.getItem('admin_token');
@@ -63,14 +68,30 @@ export default function AdminFeedbackPage() {
     const email = (item.email || '').toLowerCase();
     const business = (item.business_name || item.shop_name || '').toLowerCase();
     const text = (item.feedback_text || item.comment || '').toLowerCase();
+    const reason = (item.reason || '').toLowerCase();
+    const competitor = (item.competitor || '').toLowerCase();
     const q = search.toLowerCase();
 
-    const matchesSearch = !q || merchantName.includes(q) || email.includes(q) || business.includes(q) || text.includes(q);
+    const matchesSearch =
+      !q ||
+      merchantName.includes(q) ||
+      email.includes(q) ||
+      business.includes(q) ||
+      text.includes(q) ||
+      reason.includes(q) ||
+      competitor.includes(q);
 
     if (!matchesSearch) return false;
 
     if (filterSentiment === 'all') return true;
     const sentiment = (item.ai_sentiment || '').toLowerCase();
+    if (filterSentiment === 'churn') {
+      return Boolean(
+        item.going_to_competitor ||
+        item.churn_risk === 'high' ||
+        item.category === 'churn_risk'
+      );
+    }
     if (filterSentiment === 'positive') return sentiment.includes('pos') || (item.rating && item.rating >= 4);
     if (filterSentiment === 'negative') return sentiment.includes('neg') || (item.rating && item.rating <= 2);
     if (filterSentiment === 'neutral') return sentiment.includes('neu') || (item.rating === 3);
@@ -174,19 +195,19 @@ export default function AdminFeedbackPage() {
           </div>
 
           <div className="flex items-center gap-1.5 w-full md:w-auto overflow-x-auto">
-            {(['all', 'positive', 'neutral', 'negative'] as const).map(tab => (
+            {(['all', 'churn', 'negative', 'neutral', 'positive'] as const).map(tab => (
               <button
                 key={tab}
                 onClick={() => setFilterSentiment(tab)}
                 className={`
                   px-3 py-1.5 rounded-xl text-xs font-black capitalize transition-all whitespace-nowrap
                   ${filterSentiment === tab 
-                    ? 'bg-slate-900 text-white shadow-sm' 
+                    ? tab === 'churn' ? 'bg-rose-600 text-white shadow-sm' : 'bg-slate-900 text-white shadow-sm'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }
                 `}
               >
-                {tab}
+                {tab === 'churn' ? 'Churn Risk' : tab}
               </button>
             ))}
           </div>
@@ -245,6 +266,25 @@ export default function AdminFeedbackPage() {
                           <Star size={12} fill="currentColor" />
                           <span>{item.rating}/5</span>
                         </div>
+                      )}
+
+                      {item.source === 'ferasetu_ai' && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200">
+                          <Sparkles size={10} />
+                          AI Review
+                        </span>
+                      )}
+
+                      {item.going_to_competitor && item.competitor && (
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-600 text-white">
+                          Going to {item.competitor}
+                        </span>
+                      )}
+
+                      {!item.going_to_competitor && item.churn_risk === 'high' && (
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-100 text-rose-800 border border-rose-200">
+                          High Churn Risk
+                        </span>
                       )}
 
                       {item.ai_sentiment && (
@@ -378,13 +418,34 @@ export default function AdminFeedbackPage() {
 
                   <div className="p-4 rounded-2xl border border-slate-100 bg-white shadow-sm">
                     <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">AI Sentiment</span>
-                    <div className="mt-1">
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
                       <span className="text-sm font-black text-slate-800 capitalize">
                         {selectedItem.ai_sentiment || 'Not Analyzed'}
                       </span>
+                      {selectedItem.going_to_competitor && selectedItem.competitor && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-rose-600 text-white">
+                          Going to {selectedItem.competitor}
+                        </span>
+                      )}
+                      {selectedItem.churn_risk && selectedItem.churn_risk !== 'none' && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-rose-50 text-rose-700 border border-rose-200">
+                          Churn: {selectedItem.churn_risk}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>
+
+                {selectedItem.reason && (
+                  <div>
+                    <h5 className="text-xs font-bold uppercase tracking-wider text-rose-600 mb-2">
+                      Why / Customer Reason
+                    </h5>
+                    <div className="p-4 rounded-2xl bg-rose-50/50 border border-rose-200 text-xs font-medium text-rose-950 leading-relaxed">
+                      {selectedItem.reason}
+                    </div>
+                  </div>
+                )}
 
                 {/* Feedback Comment */}
                 {(selectedItem.feedback_text || selectedItem.comment) && (
