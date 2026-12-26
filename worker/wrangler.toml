@@ -11,6 +11,13 @@ PAGES_ORIGIN = "https://ferasetu.com"
 ADMIN_USER_IDS = "user_01M2FQ94TPQ7GQ18WNZ68EN50B"
 WHATSAPP_CONNECTOR_URL = "https://wa.ferasetu.com"
 WHATSAPP_INTERNAL_SECRET = "ferasetu_wa_secret_2026"
+GREX_LABS_ENABLED = "true"
+GREX_LABS_ENDPOINT = "https://www.grexlabs.in/api/v1"
+GREX_FREE_MODEL = "auto:free"
+GREX_REASONING_MODEL = "deepseek-v4-pro"
+CHEAPER_INFERENCE_ENABLED = "true"
+CHEAPER_INFERENCE_ENDPOINT = "https://api.cheaperinference.com/v1"
+CHEAPER_INFERENCE_MODEL = "nemotron-3.5-lightning-free"
 
 # D1 database binding.
 [[d1_databases]]

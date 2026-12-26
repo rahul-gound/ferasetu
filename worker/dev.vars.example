@@ -10,7 +10,10 @@ ADMIN_USERNAME="admin"
 ADMIN_PASSWORD_HASH="pbkdf2$100000$SHA-256$c29tZXNhbHQ=$tMvjC/hQ7lXj2V8WbXlE7RjE3N2S0m6F3zXQ1R+G5uM="
 ADMIN_JWT_SECRET="super-secret-local-jwt-key-do-not-use-in-production"
 JWT_SECRET="super-secret-local-jwt-key-do-not-use-in-production"
+# Comma-separated WorkOS User IDs authorized to access /admin (e.g. user_01M2FQ94TPQ7GQ18WNZ68EN50B)
 ADMIN_USER_IDS="user_01M2FQ94TPQ7GQ18WNZ68EN50B"
+# Optional comma-separated verified admin emails
+ADMIN_EMAILS=""
 
 WORKOS_CLIENT_ID="client_01KZRE47KGSPK84HEP9WNBG9YY"
 WORKOS_API_KEY="sk_test_mock_workos_api_key"
@@ -35,6 +38,20 @@ FERA_AI_API_KEY="your_ai_api_key_here"
 FERA_AI_MODEL="glm-5.3-flash"
 AI_MODEL="glm-5.3-flash"
 ai_model="glm-5.3-flash"
+
+# ─── 2b. Free & Low-Cost AI Gateways (GrexLabs & Cheaper Inference) ──────────
+# GrexLabs: 'auto:free' works keyless (no API key needed). Set GREX_API_KEY only for paid models like deepseek-v4-pro.
+GREX_LABS_ENABLED="true"
+GREX_LABS_ENDPOINT="https://www.grexlabs.in/api/v1"
+GREX_FREE_MODEL="auto:free"
+GREX_REASONING_MODEL="deepseek-v4-pro"
+GREX_API_KEY=""
+
+# Cheaper Inference: defaults to nemotron-3.5-lightning-free (optional API key for higher limits/paid tiers)
+CHEAPER_INFERENCE_ENABLED="true"
+CHEAPER_INFERENCE_ENDPOINT="https://api.cheaperinference.com/v1"
+CHEAPER_INFERENCE_MODEL="nemotron-3.5-lightning-free"
+CHEAPER_INFERENCE_API_KEY=""
 
 # ─── 3. Payments & Billing (Migrated to Razorpay) ─────────────────────────────
 PAYMENT_GATEWAY="razorpay"
