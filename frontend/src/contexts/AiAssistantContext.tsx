@@ -10,6 +10,7 @@ interface AiAssistantContextType {
   openAssistant: (prompt?: string, contextHint?: string) => void;
   closeAssistant: () => void;
   toggleAssistant: () => void;
+  clearInitialPrompt: () => void;
   setDockSide: (side: DockSide) => void;
   toggleDockSide: () => void;
 }
@@ -57,6 +58,10 @@ export function AiAssistantProvider({ children }: { children: ReactNode }) {
     setIsOpen((prev) => !prev);
   }, []);
 
+  const clearInitialPrompt = useCallback(() => {
+    setInitialPrompt('');
+  }, []);
+
   return (
     <AiAssistantContext.Provider
       value={{
@@ -67,6 +72,7 @@ export function AiAssistantProvider({ children }: { children: ReactNode }) {
         openAssistant,
         closeAssistant,
         toggleAssistant,
+        clearInitialPrompt,
         setDockSide,
         toggleDockSide,
       }}

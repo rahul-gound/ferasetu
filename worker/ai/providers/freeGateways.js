@@ -193,6 +193,8 @@ export async function tryFreeGatewayChain({
   const ciCfg = config?.cheaperInference || {};
   const attempts = [];
 
+  const hasCiKey = Boolean(ciCfg.apiKey && String(ciCfg.apiKey).trim().length > 0);
+
   if (grexCfg.enabled !== false) {
     if (complexity === 'complex' && grexCfg.apiKey) {
       attempts.push({
@@ -206,8 +208,8 @@ export async function tryFreeGatewayChain({
           temperature,
         }),
       });
-    } else if (complexity === 'complex' && ciCfg.enabled !== false) {
-      // Nemotron 3.5 Lightning handles reasoning & long context well on the free tier
+    } else if (complexity === 'complex' && ciCfg.enabled !== false && hasCiKey) {
+      // Nemotron 3.5 Lightning requires an active CHEAPER_INFERENCE_API_KEY
       attempts.push({
         label: 'cheaper_inference:nemotron-3.5-lightning-free',
         fn: () => callCheaperInference({
@@ -221,7 +223,7 @@ export async function tryFreeGatewayChain({
       });
     }
 
-    // Keyless GrexLabs auto:free (always available with zero API key!)
+    // Keyless GrexLabs auto:free (verified live with zero API key!)
     attempts.push({
       label: 'grexlabs:auto:free',
       fn: () => callGrexLabs({
@@ -235,8 +237,8 @@ export async function tryFreeGatewayChain({
     });
   }
 
-  // Secondary free/cheap gateway: Cheaper Inference nemotron-3.5-lightning-free
-  if (ciCfg.enabled !== false && !attempts.some((a) => a.label.startsWith('cheaper_inference'))) {
+  // Secondary gateway: Cheaper Inference (only attempt when API key is configured)
+  if (ciCfg.enabled !== false && hasCiKey && !attempts.some((a) => a.label.startsWith('cheaper_inference'))) {
     attempts.push({
       label: 'cheaper_inference:nemotron-3.5-lightning-free',
       fn: () => callCheaperInference({

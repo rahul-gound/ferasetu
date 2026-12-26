@@ -15,41 +15,157 @@ import {
   ArrowLeftRight,
   Check,
   Copy,
-  ExternalLink,
   ShieldCheck,
   Bot,
   User,
-  Zap,
-  HelpCircle,
-  Clock,
-  ArrowRight
+  Coins,
+  ArrowRight,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { useAiAssistant, type DockSide } from '../../contexts/AiAssistantContext';
+import { useAiAssistant } from '../../contexts/AiAssistantContext';
+import { formatCredits, useWordByWordReveal } from './useWordByWordReveal';
+
+interface CreditSummary {
+  complexity?: string;
+  totalTokens?: number;
+  creditsDeducted?: number;
+  remainingCredits?: number;
+}
+
+interface TicketInfo {
+  id: string;
+  subject: string;
+}
 
 interface ChatMessage {
   id: string;
   role: 'user' | 'assistant';
   content: string;
   timestamp: string;
-  codeSnippet?: string;
-  steps?: string[];
+  animateReveal?: boolean;
+  creditBreakdown?: CreditSummary;
+  ticketCreated?: TicketInfo;
+  feedbackLogged?: boolean;
 }
 
-interface ContextPromptChip {
-  label: string;
-  prompt: string;
+function AssistantBubble({
+  msg,
+  isCopied,
+  onCopy,
+  onOpenSupport,
+}: {
+  msg: ChatMessage;
+  isCopied: boolean;
+  onCopy: () => void;
+  onOpenSupport: () => void;
+}) {
+  const { displayedText, isRevealing, skip } = useWordByWordReveal(
+    msg.content,
+    Boolean(msg.animateReveal)
+  );
+
+  return (
+    <div className="flex gap-2.5 items-start justify-start">
+      <div className="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 mt-0.5">
+        <Bot size={13} />
+      </div>
+
+      <div className="space-y-1.5 max-w-[85%] items-start">
+        <div
+          onClick={isRevealing ? skip : undefined}
+          title={isRevealing ? 'Click to show full reply' : undefined}
+          className={`p-3.5 rounded-2xl text-[13px] leading-relaxed shadow-2xs bg-white text-slate-900 border border-slate-200/80 rounded-tl-xs ${
+            isRevealing ? 'cursor-pointer' : ''
+          }`}
+        >
+          <p className="whitespace-pre-wrap">
+            {displayedText}
+            {isRevealing && (
+              <span
+                aria-hidden="true"
+                className="ml-0.5 inline-block h-3.5 w-1.5 animate-pulse rounded-xs bg-[#0052FF] align-middle"
+              />
+            )}
+          </p>
+
+          {msg.ticketCreated && !isRevealing && (
+            <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-blue-200 bg-blue-50/70 px-3 py-2">
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold text-[#0052FF]">
+                  Ticket opened #{msg.ticketCreated.id.slice(0, 8)}
+                </p>
+                <p className="truncate text-[11px] text-slate-700">{msg.ticketCreated.subject}</p>
+              </div>
+              <button
+                type="button"
+                onClick={onOpenSupport}
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#0052FF] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-blue-700"
+              >
+                <span>View</span>
+                <ArrowRight size={11} />
+              </button>
+            </div>
+          )}
+
+          {msg.feedbackLogged && !isRevealing && (
+            <p className="mt-2 text-[11px] text-slate-500">
+              Feedback shared with the FeraSetu team.
+            </p>
+          )}
+
+          {!isRevealing && (
+            <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] text-slate-400">
+              <span className="flex items-center gap-1 font-medium text-blue-600 tabular-nums">
+                {msg.creditBreakdown && typeof msg.creditBreakdown.creditsDeducted === 'number' ? (
+                  <>
+                    <span>{formatCredits(msg.creditBreakdown.creditsDeducted)} cr used</span>
+                    <span>·</span>
+                    <span>{formatCredits(msg.creditBreakdown.remainingCredits)} left</span>
+                  </>
+                ) : (
+                  <>
+                    <ShieldCheck size={12} />
+                    <span>FeraSetu AI</span>
+                  </>
+                )}
+              </span>
+              <button
+                type="button"
+                onClick={onCopy}
+                className="hover:text-slate-700 flex items-center gap-1 cursor-pointer transition-colors"
+                title="Copy reply"
+              >
+                {isCopied ? (
+                  <>
+                    <Check size={11} className="text-emerald-600" />
+                    <span className="text-emerald-600 font-bold">Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy size={11} />
+                    <span>Copy</span>
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div className="text-[10px] text-slate-400 px-1 text-left">{msg.timestamp}</div>
+      </div>
+    </div>
+  );
 }
 
 export default function ContextualAiAssistantPanel() {
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
   const { language } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
-  const { isOpen, dockSide, initialPrompt, contextHint, closeAssistant, toggleDockSide } = useAiAssistant();
+  const { isOpen, dockSide, initialPrompt, contextHint, closeAssistant, clearInitialPrompt, toggleDockSide } = useAiAssistant();
 
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -150,26 +266,31 @@ export default function ContextualAiAssistantPanel() {
     };
   }, [location.pathname, user?.business_name, user?.name]);
 
-  // Set initial greeting when first opened or when location changes
+  // Keep welcome message synced with the current page before chatting starts
   useEffect(() => {
-    if (messages.length === 0) {
-      setMessages([
-        {
-          id: 'welcome',
-          role: 'assistant',
-          content: pageContext.greeting,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        },
-      ]);
-    }
-  }, [pageContext.greeting, messages.length]);
+    setMessages((prev) => {
+      if (prev.length === 0 || (prev.length === 1 && prev[0].id.startsWith('welcome'))) {
+        return [
+          {
+            id: 'welcome',
+            role: 'assistant',
+            content: pageContext.greeting,
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          },
+        ];
+      }
+      return prev;
+    });
+  }, [pageContext.greeting]);
 
-  // Handle incoming initial prompt from context trigger
+  // Handle incoming initial prompt from context trigger (consume once so it never re-fires)
   useEffect(() => {
     if (initialPrompt && isOpen) {
-      handleSendMessage(initialPrompt);
+      const promptToRun = initialPrompt;
+      clearInitialPrompt();
+      handleSendMessage(promptToRun);
     }
-  }, [initialPrompt, isOpen]);
+  }, [initialPrompt, isOpen, clearInitialPrompt]);
 
   // Scroll to bottom when messages update
   useEffect(() => {
@@ -202,34 +323,43 @@ export default function ContextualAiAssistantPanel() {
     setLoading(true);
 
     const historyPayload = messages
+      .filter((m) => !m.id.startsWith('welcome') && !m.id.startsWith('err-'))
       .slice(-8)
       .map((m) => ({ role: m.role, content: m.content }));
 
     try {
-      let assistantReply = '';
+      let data: any = null;
+      const reqBody = {
+        message: query,
+        language: language || 'en',
+        conversationId: conversationIdRef.current,
+        conversationHistory: historyPayload,
+        usageType: 'copilot_panel',
+        context: {
+          page: location.pathname,
+          storeName: user?.business_name || 'My Store',
+        },
+      };
+
       try {
-        const res = await api.post('/v1/ai/chat', {
-          message: query,
-          language: language || 'en',
-          conversationId: conversationIdRef.current,
-          conversationHistory: [...historyPayload, { role: 'user', content: query }],
-          context: {
-            page: location.pathname,
-            storeName: user?.business_name || 'My Store',
-          },
-        });
-        assistantReply = res.data?.content || res.data?.reply || '';
-      } catch {
-        const fallbackRes = await api.post('/ai/chat', {
-          message: query,
-          language: language || 'en',
-          conversationId: conversationIdRef.current,
-        });
-        assistantReply = fallbackRes.data?.content || fallbackRes.data?.reply || '';
+        const res = await api.post('/v1/ai/chat', reqBody);
+        data = res.data;
+      } catch (primaryErr: any) {
+        const primaryStatus = primaryErr?.response?.status;
+        if (primaryStatus === 401 || primaryStatus === 402 || primaryStatus === 429) {
+          throw primaryErr;
+        }
+        const fallbackRes = await api.post('/ai/chat', reqBody);
+        data = fallbackRes.data;
       }
 
+      const assistantReply = String(data?.content || data?.reply || '').trim();
       if (!assistantReply) {
-        assistantReply = `I have received your request regarding ${pageContext.title}. For immediate assistance, our team and community are also ready to support you.`;
+        throw new Error('Empty response from FeraSetu AI');
+      }
+
+      if (typeof data?.aiCreditsBalance === 'number') {
+        updateUser({ ai_credits_balance: data.aiCreditsBalance });
       }
 
       const assistantMsg: ChatMessage = {
@@ -237,14 +367,24 @@ export default function ContextualAiAssistantPanel() {
         role: 'assistant',
         content: assistantReply,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        animateReveal: true,
+        creditBreakdown: data?.creditBreakdown,
+        ticketCreated: data?.ticketCreated || undefined,
+        feedbackLogged: Boolean(data?.feedbackLogged),
       };
 
       setMessages((prev) => [...prev, assistantMsg]);
     } catch (err: any) {
+      const status = err?.response?.status;
+      let errText = err?.response?.data?.error || "Could not reach FeraSetu AI right now. Please try again in a moment.";
+      if (status === 402) errText = 'Your AI credits are exhausted. Add credits from the AI Credits page to continue.';
+      else if (status === 429) errText = 'FeraSetu AI is busy right now. Please wait a few seconds and try again.';
+      else if (status === 401) errText = 'Your session expired. Please sign in again to continue.';
+
       const errorMsg: ChatMessage = {
         id: `err-${Date.now()}`,
         role: 'assistant',
-        content: "I'm having a brief connection delay reaching our AI backend. Please retry in a few moments, or check your internet connection.",
+        content: errText,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
       setMessages((prev) => [...prev, errorMsg]);
@@ -351,75 +491,52 @@ export default function ContextualAiAssistantPanel() {
               {contextHint ? contextHint : `Context: ${pageContext.title}`}
             </p>
           </div>
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100/90 text-amber-800 border border-amber-200/80 shrink-0">
-            {pageContext.badge}
-          </span>
+          <button
+            type="button"
+            onClick={() => navigate('/ai-credits')}
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100/90 text-amber-900 border border-amber-200/80 shrink-0 tabular-nums cursor-pointer"
+            title="AI credits remaining"
+          >
+            <Coins size={11} className="text-[#EA580C]" />
+            <span>{formatCredits(user?.ai_credits_balance ?? 20)} left</span>
+          </button>
         </div>
 
         {/* Chat Stream */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/40">
           {messages.map((msg) => {
-            const isUser = msg.role === 'user';
+            if (msg.role === 'assistant') {
+              return (
+                <AssistantBubble
+                  key={msg.id}
+                  msg={msg}
+                  isCopied={copiedIndex === msg.id}
+                  onCopy={() => copyToClipboard(msg.content, msg.id)}
+                  onOpenSupport={() => {
+                    closeAssistant();
+                    navigate('/support');
+                  }}
+                />
+              );
+            }
+
             return (
               <div
                 key={msg.id}
-                className={`flex gap-2.5 items-start ${isUser ? 'justify-end' : 'justify-start'}`}
+                className="flex gap-2.5 items-start justify-end"
               >
-                {!isUser && (
-                  <div className="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 mt-0.5">
-                    <Bot size={13} />
-                  </div>
-                )}
-
-                <div className={`space-y-1.5 max-w-[85%] ${isUser ? 'items-end' : 'items-start'}`}>
-                  <div
-                    className={`p-3.5 rounded-2xl text-[13px] leading-relaxed shadow-2xs ${
-                      isUser
-                        ? 'bg-[#0052FF] text-white rounded-tr-xs'
-                        : 'bg-white text-slate-900 border border-slate-200/80 rounded-tl-xs'
-                    }`}
-                  >
+                <div className="space-y-1.5 max-w-[85%] items-end">
+                  <div className="p-3.5 rounded-2xl text-[13px] leading-relaxed shadow-2xs bg-[#0052FF] text-white rounded-tr-xs">
                     <p className="whitespace-pre-wrap">{msg.content}</p>
-
-                    {/* Step-by-step or Action Pill */}
-                    {!isUser && (
-                      <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-                        <span className="flex items-center gap-1 font-medium text-blue-600">
-                          <ShieldCheck size={12} />
-                          FeraSetu Guard
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => copyToClipboard(msg.content, msg.id)}
-                          className="hover:text-slate-700 flex items-center gap-1 cursor-pointer transition-colors"
-                          title="Copy reply"
-                        >
-                          {copiedIndex === msg.id ? (
-                            <>
-                              <Check size={11} className="text-emerald-600" />
-                              <span className="text-emerald-600 font-bold">Copied</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy size={11} />
-                              <span>Copy</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
-                    )}
                   </div>
-
-                  <div className={`text-[10px] text-slate-400 px-1 ${isUser ? 'text-right' : 'text-left'}`}>
+                  <div className="text-[10px] text-slate-400 px-1 text-right">
                     {msg.timestamp}
                   </div>
                 </div>
 
-                {isUser && (
-                  <div className="w-6 h-6 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0 mt-0.5">
-                    <User size={13} />
-                  </div>
-                )}
+                <div className="w-6 h-6 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0 mt-0.5">
+                  <User size={13} />
+                </div>
               </div>
             );
           })}
