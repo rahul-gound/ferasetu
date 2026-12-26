@@ -6,7 +6,7 @@ export const StorefrontSectionSchema = z.object({
   label: z.string().optional(),
   variant: z.string().optional(),
   enabled: z.boolean().optional(),
-  config: z.record(z.unknown()).default({}),
+  config: z.record(z.string(), z.unknown()).default({}),
 });
 export type StorefrontSection = z.infer<typeof StorefrontSectionSchema>;
 
@@ -32,7 +32,7 @@ export const WebsiteSchema = z.object({
   name: z.string().min(1),
   template: z.string().default('retail'),
   sections: z.array(StorefrontSectionSchema).default([]),
-  config: z.record(z.unknown()).default({}),
+  config: z.record(z.string(), z.unknown()).default({}),
   theme_overrides: MerchantThemeOverridesSchema.optional(),
   is_published: z.union([z.number(), z.boolean()]).default(0),
   updated_at: z.string().optional(),
@@ -43,7 +43,7 @@ export const SaveWebsiteInputSchema = z.object({
   name: z.string().trim().min(1).max(160).optional(),
   template: z.string().trim().min(1).max(60).optional(),
   sections: z.array(StorefrontSectionSchema).optional(),
-  config: z.record(z.unknown()).optional(),
+  config: z.record(z.string(), z.unknown()).optional(),
   theme_overrides: MerchantThemeOverridesSchema.optional(),
 });
 export type SaveWebsiteInput = z.infer<typeof SaveWebsiteInputSchema>;

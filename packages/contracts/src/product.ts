@@ -24,7 +24,7 @@ export const ProductVariantSchema = z.object({
   image_url: z.string().optional(),
   media_key: z.string().optional(),
   status: ProductStatusSchema.default('active'),
-  option_values: z.record(z.string()).optional(),
+  option_values: z.record(z.string(), z.string()).optional(),
 });
 export type ProductVariant = z.infer<typeof ProductVariantSchema>;
 
