@@ -49,5 +49,6 @@ erDiagram
   - `0022_discounts_engine.sql`: Complete D1 tables for promotional discounts, bulk coupon codes, and atomic checkout order redemption logs.
   - `0025_realtime_events_outbox.sql`: Realtime events transactional outbox.
   - `0026_order_cancellation_columns.sql`: Adds cancellation audit columns (`cancellation_status`, `cancellation_reason`, `cancelled_at`, `cancelled_by`, `return_status`) to `orders`.
+  - `0027_turso_tenant_databases.sql`: Adds central control-plane tables (`tenant_databases`, `tenant_provisioning_events`, `tenant_provisioning_locks`) for automatic per-tenant Turso database provisioning (strict isolation, regional group placement, AES-256-GCM encrypted per-DB tokens, lifecycle state machine). See `docs/TURSO_PROVISIONING.md` and `worker/turso/`.
 - `backend/src/models/`: TypeScript interfaces and Mongoose/SQL query definitions.
 

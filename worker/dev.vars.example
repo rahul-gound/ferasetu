@@ -130,3 +130,15 @@ APP_ENV="development"
 PAGES_ORIGIN="http://localhost:5173"
 PUBLIC_APP_URL="http://localhost:5173"
 PAYMENT_WEBHOOK_URL="http://localhost:8787/api/payment/webhook"
+
+# ─── 10. Turso Automatic Per-Tenant Database Provisioning ────────────────────
+# Set TURSO_ORG in wrangler.toml [vars]; configure TURSO_API_TOKEN via `wrangler secret put TURSO_API_TOKEN`.
+# Do NOT commit real Turso tokens or `.dev.vars`.
+TURSO_ORG="YOUR_TURSO_ORGANIZATION_SLUG"
+TURSO_API_TOKEN=""
+TURSO_AUTO_PROVISION="true"
+TURSO_SYNC_PROVISIONING="false"
+# Optional custom JSON mapping overriding defaults (IN->india, US->usa, EU->europe, AU->australia)
+# TURSO_REGION_GROUP_MAP='{"IN":"india","US":"usa","EU":"europe","AU":"australia"}'
+# TURSO_FALLBACK_GROUP=""
+# TURSO_TOKEN_EXPIRATION="90d"

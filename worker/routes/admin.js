@@ -2,6 +2,16 @@ import { verifyPassword, signAdminJwt, requireAdminAuth, timingSafeEqual } from 
 import { logAdminAction } from "../utils/audit.js";
 import { provisionNewShard } from "../sharding/provisioner.js";
 import { SHARD_STATUS, VALID_MARKETS } from "../sharding/config.js";
+import {
+  ensureTursoRegistryTables,
+  sanitizeTenantDatabaseRecord,
+  provisionTenantDatabase,
+  rotateTenantCredentials,
+  checkTenantDatabaseHealth,
+  cleanupAbandonedProvisioning,
+  getTursoMetricsSnapshot,
+  redactErrorMessage,
+} from "../turso/index.js";
 import { EmailService } from "../services/emailService.js";
 import { getPlatformAnalytics, runDailyAggregation, pruneRawEvents } from "../analytics/aggregation.js";
 import { handleQARoutes } from "./qaRoutes.js";
@@ -1735,6 +1745,114 @@ export async function handleAdminRoutes(request, env) {
 
       await logAdminAction(env, adminEmail, "UPDATE_SHARD_STATUS", "shards", shardId, { status: body.status });
       return json({ success: true, shard_id: shardId, status: body.status });
+    }
+
+    // -------------------------------------------------------------------------
+    // TURSO PER-TENANT DATABASE PROVISIONING & RECOVERY
+    // -------------------------------------------------------------------------
+    if (path === "/api/admin/turso/databases" && method === "GET") {
+      await ensureTursoRegistryTables(env.DB);
+      const statusFilter = url.searchParams.get("status");
+      const regionFilter = url.searchParams.get("region");
+      const clauses = [];
+      const params = [];
+      if (statusFilter) {
+        clauses.push("provisioning_status = ?");
+        params.push(statusFilter.toUpperCase().trim());
+      }
+      if (regionFilter) {
+        clauses.push("region = ?");
+        params.push(regionFilter.toUpperCase().trim());
+      }
+      const where = clauses.length > 0 ? `WHERE ${clauses.join(" AND ")}` : "";
+      const { results } = await env.DB.prepare(`
+        SELECT id, org_id, database_id, database_name, database_url, database_group,
+               region, schema_version, provisioning_status, idempotency_key,
+               token_expires_at, token_rotated_at, retry_count, last_error,
+               last_failed_step, provisioning_started_at, provisioned_at,
+               last_health_check_at, last_health_status, created_at, updated_at
+        FROM tenant_databases
+        ${where}
+        ORDER BY updated_at DESC
+        LIMIT 200
+      `).bind(...params).all();
+
+      return json({
+        databases: (results || []).map(sanitizeTenantDatabaseRecord),
+      }, 200, request);
+    }
+
+    if (path === "/api/admin/turso/metrics" && method === "GET") {
+      await ensureTursoRegistryTables(env.DB);
+      const { results } = await env.DB.prepare(`
+        SELECT provisioning_status, COUNT(*) as count
+        FROM tenant_databases
+        GROUP BY provisioning_status
+      `).all();
+      const statusCounts = {};
+      for (const r of results || []) {
+        statusCounts[r.provisioning_status] = Number(r.count || 0);
+      }
+      return json({
+        isolate_metrics: getTursoMetricsSnapshot(),
+        status_counts: statusCounts,
+      }, 200, request);
+    }
+
+    const tursoProvisionMatch = path.match(/^\/api\/admin\/turso\/databases\/([^/]+)\/provision$/);
+    if (tursoProvisionMatch && method === "POST") {
+      const targetOrgId = decodeURIComponent(tursoProvisionMatch[1]);
+      let body = {};
+      try { body = await readJsonBody(request); } catch {}
+      const result = await provisionTenantDatabase(targetOrgId, env, {
+        region: body.region,
+        country: body.country,
+        market: body.market,
+        forceRetry: true,
+      });
+      await logAdminAction(env, adminEmail, "TURSO_PROVISION_TENANT", "tenant_databases", targetOrgId, {
+        status: result.database?.provisioning_status,
+        region: result.database?.region,
+        database_group: result.database?.database_group,
+      });
+      return json({ success: true, ...result }, 200, request);
+    }
+
+    const tursoRotateMatch = path.match(/^\/api\/admin\/turso\/databases\/([^/]+)\/rotate-token$/);
+    if (tursoRotateMatch && method === "POST") {
+      const targetOrgId = decodeURIComponent(tursoRotateMatch[1]);
+      let body = {};
+      try { body = await readJsonBody(request); } catch {}
+      const result = await rotateTenantCredentials(targetOrgId, env, {
+        expiration: body.expiration,
+        invalidateFirst: Boolean(body.invalidateFirst),
+      });
+      await logAdminAction(env, adminEmail, "TURSO_ROTATE_TOKEN", "tenant_databases", targetOrgId, {
+        database_name: result.database_name,
+      });
+      return json({ success: true, ...result }, 200, request);
+    }
+
+    const tursoHealthMatch = path.match(/^\/api\/admin\/turso\/databases\/([^/]+)\/health$/);
+    if (tursoHealthMatch && method === "GET") {
+      const targetOrgId = decodeURIComponent(tursoHealthMatch[1]);
+      const health = await checkTenantDatabaseHealth(targetOrgId, env);
+      return json(health, health.ok ? 200 : 503, request);
+    }
+
+    const tursoCleanupMatch = path.match(/^\/api\/admin\/turso\/databases\/([^/]+)\/cleanup$/);
+    if (tursoCleanupMatch && method === "POST") {
+      const targetOrgId = decodeURIComponent(tursoCleanupMatch[1]);
+      try {
+        const result = await cleanupAbandonedProvisioning(targetOrgId, env);
+        await logAdminAction(env, adminEmail, "TURSO_CLEANUP_ABANDONED", "tenant_databases", targetOrgId, {
+          cleaned: result.cleaned,
+          database_name: result.database_name,
+        });
+        return json({ success: true, ...result }, 200, request);
+      } catch (err) {
+        return json({ error: redactErrorMessage(err), code: err?.code || "CLEANUP_FAILED" }, err?.status || 500, request);
+      }
     }
 
     // -------------------------------------------------------------------------

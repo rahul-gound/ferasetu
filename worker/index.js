@@ -77,6 +77,22 @@ import { assignTenantToShard, getShardForShop } from "./sharding/router.js";
 import { getTenantDatabase, getTenantMediaStore } from "./sharding/runtime.js";
 import { provisionNewShard } from "./sharding/provisioner.js";
 import {
+  shouldAutoProvisionTurso,
+  resolveTenantRegionAndGroup,
+  ensureTursoRegistryTables,
+  registerPendingTenantDatabase,
+  enqueueTenantProvisioning,
+  handleProvisioningQueueBatch,
+  provisionTenantDatabase,
+  rotateTenantCredentials,
+  checkTenantDatabaseHealth,
+  cleanupAbandonedProvisioning,
+  sanitizeTenantDatabaseRecord,
+  getTenantTursoDatabase,
+  resolveAuthorizedTenantDatabase,
+  redactErrorMessage,
+} from "./turso/index.js";
+import {
   handleUploadIntent,
   handleCompleteUpload,
   handleDeleteMedia,
@@ -823,7 +839,7 @@ export async function requireOrgContext(request, env, minRole = 'staff') {
   };
 }
 
-async function createOrganizationHandler(request, env) {
+async function createOrganizationHandler(request, env, ctx = null) {
   await ensureTables(env.DB);
   const me = await getAuthenticatedUser(request, env);
   const body = await readJsonBody(request);
@@ -913,6 +929,19 @@ async function createOrganizationHandler(request, env) {
       store_slug: existingOrg.store_slug,
       store_url: `https://${existingOrg.store_slug}.ferasetu.store`,
     }, 200, {}, request);
+  }
+
+  // Check if Turso automatic per-tenant provisioning is active
+  const tursoAutoProvision = shouldAutoProvisionTurso(env);
+  let tursoPlacement = null;
+  if (tursoAutoProvision) {
+    // Strictly resolve from explicit merchant operating region/country/market (never IP)
+    tursoPlacement = resolveTenantRegionAndGroup({
+      region: body.region || body.operating_region,
+      country,
+      market: body.market,
+      env,
+    });
   }
 
   // Generate unique storefront slug safely from business name
@@ -1015,6 +1044,7 @@ async function createOrganizationHandler(request, env) {
   try { await env.DB.prepare("ALTER TABLE organizations ADD COLUMN upi_id TEXT").run(); } catch {}
   try { await env.DB.prepare("ALTER TABLE organizations ADD COLUMN payment_method TEXT DEFAULT 'cod'").run(); } catch {}
   try { await env.DB.prepare("ALTER TABLE organizations ADD COLUMN payment_settings TEXT").run(); } catch {}
+  try { await env.DB.prepare("ALTER TABLE organizations ADD COLUMN db_provisioning_status TEXT NOT NULL DEFAULT 'ACTIVE'").run(); } catch {}
 
   try {
     await env.DB.prepare(`
@@ -1199,20 +1229,62 @@ async function createOrganizationHandler(request, env) {
   }
 
   // E. Create/reserve merchant shop/store record using the same FeraSetu organization ID
+  // When Turso provisioning is enabled, start in 'provisioning' status and activate ONLY after verification succeeds.
+  const initialShopStatus = tursoAutoProvision ? 'provisioning' : 'active';
   try {
     await env.DB.prepare(`
       INSERT OR REPLACE INTO shops (id, organization_id, name, store_slug, hostname, status, is_service, business_type, category, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?)
-    `).bind(orgId, orgId, name, storeSlug, hostname, isService ? 1 : 0, businessType, category, now, now).run();
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).bind(orgId, orgId, name, storeSlug, hostname, initialShopStatus, isService ? 1 : 0, businessType, category, now, now).run();
   } catch (shopInsertErr) {
     try {
       await env.DB.prepare(`
         INSERT OR REPLACE INTO shops (id, organization_id, name, store_slug, hostname, status, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, 'active', ?, ?)
-      `).bind(orgId, orgId, name, storeSlug, hostname, now, now).run();
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `).bind(orgId, orgId, name, storeSlug, hostname, initialShopStatus, now, now).run();
     } catch (innerShopErr) {
       console.warn("Warning inserting shop:", innerShopErr);
     }
+  }
+
+  // Automatic Turso per-tenant database provisioning (strict isolation)
+  let tursoProvisioningInfo = null;
+  if (tursoAutoProvision && tursoPlacement) {
+    try {
+      await env.DB.prepare("UPDATE organizations SET db_provisioning_status = 'PENDING', updated_at = ? WHERE id = ?")
+        .bind(now, orgId)
+        .run();
+    } catch {}
+    const pendingDb = await registerPendingTenantDatabase(env.DB, {
+      orgId,
+      region: tursoPlacement.region,
+      country,
+      market: body.market,
+      env,
+    });
+    const syncProvision = env.TURSO_SYNC_PROVISIONING === 'true' || env.TURSO_SYNC_PROVISIONING === true;
+    const dispatch = await enqueueTenantProvisioning(
+      orgId,
+      {
+        region: tursoPlacement.region,
+        country,
+        market: body.market,
+        idempotencyKey: pendingDb.idempotency_key,
+        sync: syncProvision,
+      },
+      env,
+      ctx
+    );
+    const latestDb = syncProvision
+      ? (await env.DB.prepare("SELECT * FROM tenant_databases WHERE org_id = ?").bind(orgId).first())
+      : pendingDb;
+    tursoProvisioningInfo = {
+      status: latestDb?.provisioning_status || 'PENDING',
+      region: latestDb?.region || tursoPlacement.region,
+      database_group: latestDb?.database_group || tursoPlacement.group,
+      database_name: latestDb?.database_name || pendingDb.database_name,
+      transport: dispatch.transport,
+    };
   }
 
   // Assign shop to market shard server-authoritatively
@@ -1452,7 +1524,38 @@ async function createOrganizationHandler(request, env) {
     store_slug: storeSlug,
     store_url: `https://${hostname}`,
     invitations: invitationResults,
+    ...(tursoProvisioningInfo ? { database_provisioning: tursoProvisioningInfo } : {}),
   }, 201, {}, request);
+}
+
+async function getOrganizationDatabaseStatusHandler(request, env) {
+  const ctx = await requireOrgContext(request, env, 'staff');
+  try {
+    await ensureTursoRegistryTables(env.DB);
+    const row = await env.DB.prepare(`
+      SELECT id, org_id, database_id, database_name, database_group, region,
+             schema_version, provisioning_status, retry_count, last_error,
+             last_failed_step, provisioned_at, last_health_check_at,
+             last_health_status, created_at, updated_at
+      FROM tenant_databases
+      WHERE org_id = ?
+    `).bind(ctx.organizationId).first();
+
+    if (!row) {
+      return json({
+        provider: 'd1',
+        status: 'ACTIVE',
+        org_id: ctx.organizationId,
+      }, 200, {}, request);
+    }
+
+    return json({
+      provider: 'turso',
+      database: sanitizeTenantDatabaseRecord(row),
+    }, 200, {}, request);
+  } catch (err) {
+    throw new HttpError(redactErrorMessage(err), 500);
+  }
 }
 
 async function getCurrentOrganizationHandler(request, env) {
@@ -12536,7 +12639,10 @@ async function route(request, env, ctx) {
 
   // Organizations & Multi-tenancy
   if (path === "/api/organizations" && method === "POST") {
-    return createOrganizationHandler(request, env);
+    return createOrganizationHandler(request, env, ctx);
+  }
+  if (path === "/api/organizations/current/database/status" && method === "GET") {
+    return getOrganizationDatabaseStatusHandler(request, env);
   }
   if (path === "/api/organizations/current" && method === "GET") {
     return getCurrentOrganizationHandler(request, env);
@@ -13498,6 +13604,14 @@ export default {
       })());
     }
   },
+  async queue(batch, env, ctx) {
+    if (!env?.DB) {
+      console.error("[Turso Queue] Control-plane DB binding missing");
+      return;
+    }
+    const results = await handleProvisioningQueueBatch(batch, env);
+    return results;
+  },
 };
 
 export function _resetTablesInitialized() {
@@ -13512,6 +13626,13 @@ export {
   getTenantDatabase,
   getTenantMediaStore,
   provisionNewShard,
+  provisionTenantDatabase,
+  getTenantTursoDatabase,
+  resolveAuthorizedTenantDatabase,
+  rotateTenantCredentials,
+  checkTenantDatabaseHealth,
+  cleanupAbandonedProvisioning,
+  handleProvisioningQueueBatch,
   handleMediaCdnRequest,
   handleDirectUpload,
   resolveSellablePrice,
