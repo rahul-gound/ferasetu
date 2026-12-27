@@ -4,7 +4,7 @@
  * Single source of truth for all plan-related logic on the frontend.
  *
  * Tiers:
- * - Free: ₹0/mo, ₹0/yr (Acquisition tier)
+ * - Starter: ₹99/mo, ₹990/yr (14-day free trial)
  * - Pro: ₹399/mo, ₹3,990/yr (Main growth retail tier - Most Popular)
  * - Business: ₹999/mo, ₹9,990/yr (High-volume scale tier)
  */
@@ -77,9 +77,9 @@ export const PLAN_PRICES: Record<PlanId, PlanPrice> = {
     yearlyPerMonth: 0,
   },
   starter: {
-    monthly: 199,
-    yearly: 1990,
-    yearlyPerMonth: 165.8,
+    monthly: 99,
+    yearly: 990,
+    yearlyPerMonth: 82.5,
   },
   pro: {
     monthly: 399,
@@ -296,7 +296,7 @@ export const PLANS: PlanDefinition[] = [
     ctaText: 'Get Pro',
     ctaHref: '/register?plan=pro',
     features: [
-      { label: 'Everything in Free', included: true },
+      { label: 'Everything in Starter', included: true },
       { label: 'Up to 500 products', included: true },
       { label: '200 FeraSetu AI credits/month', included: true },
       { label: '1GB media & invoice storage', included: true },
@@ -336,37 +336,39 @@ export const PLANS: PlanDefinition[] = [
 
 /**
  * Get market-aware plan definitions.
- * - India ('IN'): Returns 3 plans (Free, Pro, Business) with INR pricing and Free entry.
- * - US ('US'), Europe ('EU'), Other: Returns 3 paid plans (Starter, Pro, Business) with 14-day trial. NO Free plan.
+ * - India ('IN'): Returns 3 plans (Starter ₹99/mo, Pro ₹399/mo, Business ₹999/mo) with 14-day free trial.
+ * - US ('US'), Europe ('EU'), Global: Returns 3 paid plans (Starter, Pro, Business) with 14-day trial.
  */
 export function getMarketPlans(market: Market = DEFAULT_MARKET): PlanDefinition[] {
   const cfg = MARKET_CONFIGS[market] || MARKET_CONFIGS.GLOBAL;
 
   if (market === 'IN') {
-    const freeDef = PLANS.find(p => p.id === 'free') || PLANS[0];
+    const starterDef = PLANS.find(p => p.id === 'starter') || PLANS[1];
     const proDef = PLANS.find(p => p.id === 'pro') || PLANS[2];
     const bizDef = PLANS.find(p => p.id === 'business') || PLANS[3];
     return [
       {
-        ...freeDef,
-        price: cfg.plans.free || PLAN_PRICES.free,
-        ctaText: 'Start Free',
-        ctaHref: '/register?market=IN',
+        ...starterDef,
+        price: cfg.plans.starter || PLAN_PRICES.starter,
+        tagline: 'Start your online store with a 14-day free trial.',
+        badge: '14 Days Free',
+        ctaText: 'Start 14-Day Free Trial',
+        ctaHref: '/register?plan=starter&market=IN',
       },
       {
         ...proDef,
         price: cfg.plans.pro,
         highlighted: true,
-        badge: 'Most Popular',
-        ctaText: 'Get Pro',
+        badge: '14 Days Free • Most Popular',
+        ctaText: 'Start 14-Day Free Trial',
         ctaHref: '/register?plan=pro&market=IN',
       },
       {
         ...bizDef,
         price: cfg.plans.business,
         highlighted: false,
-        badge: undefined,
-        ctaText: 'Get Business',
+        badge: '14 Days Free',
+        ctaText: 'Start 14-Day Free Trial',
         ctaHref: '/register?plan=business&market=IN',
       },
     ];

@@ -331,7 +331,7 @@ export default function UpgradePage() {
         {/* Subscription Status Banners */}
         <div className="mx-auto mb-6 max-w-[1100px] px-5 sm:px-6 space-y-3">
           {/* Active 14-day trial banner (> 3 days remaining) */}
-          {market !== 'IN' && subscription.isTrialing && !subscription.isEndingSoon && (
+          {subscription.isTrialing && !subscription.isEndingSoon && (
             <div className="rounded-2xl bg-[#0052FF] border border-[#0042D6] p-5 text-white">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
@@ -351,7 +351,7 @@ export default function UpgradePage() {
           )}
 
           {/* Trial Ending Soon banner (<= 3 days remaining) */}
-          {market !== 'IN' && subscription.isTrialing && subscription.isEndingSoon && (
+          {subscription.isTrialing && subscription.isEndingSoon && (
             <div className="rounded-2xl bg-[#FFF4ED] border border-[#EA580C] p-5 text-[#091124]">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="flex items-start gap-3">
@@ -373,7 +373,7 @@ export default function UpgradePage() {
           )}
 
           {/* Expired trial alert */}
-          {market !== 'IN' && subscription.isTrialExpired && (
+          {subscription.isTrialExpired && (
             <div className="rounded-2xl bg-white border-2 border-orange-500 p-5 text-slate-900 shadow-sm">
               <div className="flex items-start gap-3">
                 <AlertCircle size={24} className="text-orange-600 shrink-0 mt-0.5" />

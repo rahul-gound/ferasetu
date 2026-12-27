@@ -69,7 +69,7 @@ export const REGIONAL_CONFIGS: Record<PricingRegion, RegionalConfig> = {
     gateway: FERASETU_SUBSCRIPTION_GATEWAY,
     subscriptionGateway: FERASETU_SUBSCRIPTION_GATEWAY,
     supportedMerchantProviders: ['cashfree', 'razorpay', 'stripe'],
-    permanentFreePlan: true,
+    permanentFreePlan: false,
     trialDays: 14,
     plans: {
       free: {
@@ -82,7 +82,7 @@ export const REGIONAL_CONFIGS: Record<PricingRegion, RegionalConfig> = {
       starter: {
         id: 'starter',
         name: 'Starter',
-        price: { monthly: 199, yearly: 1990, yearlyPerMonth: 165.8 },
+        price: { monthly: 99, yearly: 990, yearlyPerMonth: 82.5 },
         monthlyCredits: 50,
         isFree: false,
       },

@@ -647,8 +647,48 @@ async function dispatchEmail(env, options) {
         }
       });
     } else {
-      // Dispatch via FeraSetu SMTP Infrastructure (Modal Postfix gateway)
-      const smtpUrl = env?.FERASETU_SMTP_SERVICE_URL || 'https://singhantima203--ferasetu-smtp-web-gateway.modal.run';
+      // Dispatch via self-hosted Stalwart SMTP (mail.ferasetu.com:465) if stored credentials exist,
+      // or optional custom HTTP gateway configured via FERASETU_SMTP_SERVICE_URL.
+      const stalwartHost = env?.STALWART_SMTP_HOST || 'mail.ferasetu.com';
+      const stalwartPort = Number(env?.STALWART_SMTP_PORT || 465);
+      const stalwartSecurity = env?.STALWART_SMTP_SECURITY || 'SSL_TLS';
+
+      let stalwartCreds = null;
+      if (!isPlatform && env?.DB && organizationId) {
+        try {
+          const conn = await env.DB.prepare(
+            "SELECT smtp_host, smtp_port, smtp_username, encrypted_secret_reference, security_mode FROM email_provider_connections WHERE organization_id = ?"
+          ).bind(organizationId).first();
+          if (conn?.encrypted_secret_reference && conn?.smtp_username) {
+            const decryptedPassword = await decryptSecret(conn.encrypted_secret_reference, env);
+            stalwartCreds = {
+              smtp_host: conn.smtp_host || stalwartHost,
+              smtp_port: Number(conn.smtp_port || stalwartPort),
+              smtp_username: conn.smtp_username,
+              password: decryptedPassword,
+              security_mode: conn.security_mode || stalwartSecurity,
+            };
+          }
+        } catch (credErr) {
+          console.warn('[EmailService] Failed reading Stalwart credentials from D1:', credErr?.message);
+        }
+      }
+
+      if (stalwartCreds) {
+        return await sendViaExternalSmtp({
+          connection: stalwartCreds,
+          message: {
+            from: resolvedFrom,
+            to: cleanTo,
+            replyTo: cleanReplyTo,
+            subject: finalSubject,
+            html: finalHtml,
+            text: finalText
+          }
+        });
+      }
+
+      const smtpUrl = env?.FERASETU_SMTP_SERVICE_URL || '';
       const smtpKey = env?.FERASETU_SMTP_API_KEY || '';
 
       if (smtpKey && smtpUrl) {
@@ -1184,8 +1224,48 @@ export class EmailService {
         }
       });
     } else {
-      // Dispatch via FeraSetu SMTP Infrastructure (Modal Postfix gateway)
-      const smtpUrl = env?.FERASETU_SMTP_SERVICE_URL || 'https://singhantima203--ferasetu-smtp-web-gateway.modal.run';
+      // Dispatch via self-hosted Stalwart SMTP (mail.ferasetu.com:465) if stored credentials exist,
+      // or optional custom HTTP gateway configured via FERASETU_SMTP_SERVICE_URL.
+      const stalwartHost = env?.STALWART_SMTP_HOST || 'mail.ferasetu.com';
+      const stalwartPort = Number(env?.STALWART_SMTP_PORT || 465);
+      const stalwartSecurity = env?.STALWART_SMTP_SECURITY || 'SSL_TLS';
+
+      let stalwartCreds = null;
+      if (!isPlatform && env?.DB && organizationId) {
+        try {
+          const conn = await env.DB.prepare(
+            "SELECT smtp_host, smtp_port, smtp_username, encrypted_secret_reference, security_mode FROM email_provider_connections WHERE organization_id = ?"
+          ).bind(organizationId).first();
+          if (conn?.encrypted_secret_reference && conn?.smtp_username) {
+            const decryptedPassword = await decryptSecret(conn.encrypted_secret_reference, env);
+            stalwartCreds = {
+              smtp_host: conn.smtp_host || stalwartHost,
+              smtp_port: Number(conn.smtp_port || stalwartPort),
+              smtp_username: conn.smtp_username,
+              password: decryptedPassword,
+              security_mode: conn.security_mode || stalwartSecurity,
+            };
+          }
+        } catch (credErr) {
+          console.warn('[EmailService] Failed reading Stalwart credentials from D1:', credErr?.message);
+        }
+      }
+
+      if (stalwartCreds) {
+        return await sendViaExternalSmtp({
+          connection: stalwartCreds,
+          message: {
+            from: resolvedFrom,
+            to: cleanTo,
+            replyTo: cleanReplyTo,
+            subject: finalSubject,
+            html: finalHtml,
+            text: finalText
+          }
+        });
+      }
+
+      const smtpUrl = env?.FERASETU_SMTP_SERVICE_URL || '';
       const smtpKey = env?.FERASETU_SMTP_API_KEY || '';
 
       if (smtpKey && smtpUrl) {

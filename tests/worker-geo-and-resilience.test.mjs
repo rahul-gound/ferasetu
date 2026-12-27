@@ -55,8 +55,9 @@ await test('1b. Explicit IN country header resolves to India with Cashfree and I
   assert.equal(data.symbol, '₹');
   assert.ok(data.gateway === 'cashfree' || data.gateway === 'razorpay');
   assert.ok(data.subscriptionGateway === 'cashfree' || data.subscriptionGateway === 'razorpay');
-  assert.equal(data.permanentFreePlan, true);
-  assert.ok(data.plans.free);
+  assert.equal(data.permanentFreePlan, false);
+  assert.equal(data.trialDays, 14);
+  assert.equal(data.plans.starter.price.monthly, 99);
   assert.ok(data.plans.business);
   assert.ok(data.plans.pro);
 });

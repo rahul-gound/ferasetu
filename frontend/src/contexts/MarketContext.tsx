@@ -242,7 +242,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     }
 
     const trialUsed = Boolean(serverSub ? serverSub.trialUsed : (user as any)?.trial_used || trialEndsAt);
-    const trialEligible = Boolean(serverSub ? serverSub.trialEligible : (!trialUsed && userMarket !== 'IN'));
+    const trialEligible = Boolean(serverSub ? serverSub.trialEligible : !trialUsed);
 
     const now = new Date();
     const isTrialExpired = status === 'expired' || (!isPaid && !!trialEndsAt && trialEndsAt.getTime() <= now.getTime());
@@ -251,29 +251,6 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       ? Math.max(1, Math.ceil((trialEndsAt.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)))
       : 0;
     const isEndingSoon = isTrialing && trialDaysRemaining <= 3;
-
-    if (userMarket === 'IN') {
-      return {
-        isIndianFree: !isPaid,
-        isTrialing: false,
-        trialDaysRemaining: 0,
-        trialUsed,
-        trialEligible: false,
-        isTrialExpired: false,
-        isEndingSoon: false,
-        isPaidActive: isPaid,
-        isCancelled,
-        cancelAtPeriodEnd: isCancelled,
-        plan,
-        status,
-        planExpiresAt,
-        trialEndsAt: null,
-        trialStartedAt: null,
-        currentPeriodStart,
-        currentPeriodEnd,
-        paymentProvider: serverSub?.paymentProvider || null,
-      };
-    }
 
     return {
       isIndianFree: false,

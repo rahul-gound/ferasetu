@@ -30,7 +30,7 @@ export const REGIONAL_CONFIGS = {
     gateway: "razorpay",
     subscriptionGateway: "razorpay",
     supportedMerchantProviders: ["upi", "stripe", "razorpay", "cashfree"],
-    permanentFreePlan: true,
+    permanentFreePlan: false,
     trialDays: 14,
     plans: {
       free: {
@@ -43,7 +43,7 @@ export const REGIONAL_CONFIGS = {
       starter: {
         id: "starter",
         name: "Starter",
-        price: { monthly: 199, yearly: 1990, yearlyPerMonth: 165.8 },
+        price: { monthly: 99, yearly: 990, yearlyPerMonth: 82.5 },
         monthlyCredits: 50,
         isFree: false,
       },

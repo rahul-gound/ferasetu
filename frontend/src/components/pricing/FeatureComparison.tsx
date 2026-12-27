@@ -138,7 +138,7 @@ export default function FeatureComparison() {
                         {row.feature}
                       </td>
                       {plans.map(p => {
-                        const val = p.id === 'free'
+                        const val = p.id === 'free' || p.id === 'starter'
                           ? row.free
                           : p.id === 'pro'
                             ? row.pro

@@ -462,7 +462,6 @@ export function resolveAuthoritativeEntitlements(user, organization, subscriptio
   const market = (organization?.market || user?.market || 'IN').toUpperCase();
   const plan = subscription?.plan || organization?.plan || user?.plan || 'free';
   const status = subscription?.status || (plan === 'trial' ? 'trial' : plan !== 'free' ? 'active' : 'free');
-  const isIndia = market === 'IN';
 
   let trialActive = false;
   let trialEndsAt = null;
@@ -480,13 +479,13 @@ export function resolveAuthoritativeEntitlements(user, organization, subscriptio
   }
 
   const trialUsed = Boolean(subscription ? subscription.trial_used : (user?.trial_used || organization?.trial_used || (rawTrialEnds && !trialActive)));
-  const trialEligible = !trialUsed && !isIndia;
+  const trialEligible = !trialUsed;
 
   const limits = CANONICAL_PLANS[plan] || CANONICAL_PLANS.free;
 
   return {
     market,
-    plan: isIndia && plan === 'trial' ? 'free' : plan,
+    plan,
     status,
     isTrial: trialActive,
     trial: {
@@ -5690,14 +5689,14 @@ export function normalizePlan(plan, market = 'IN') {
 const MARKET_PRICING = {
   IN: {
     currency: 'INR',
-    permanentFreePlan: true,
-    trialDays: 0,
+    permanentFreePlan: false,
+    trialDays: 14,
     plans: {
       free: { monthly: 0, yearly: 0 },
-      starter: { monthly: 199, yearly: 1990 },
+      starter: { monthly: 99, yearly: 990 },
       pro: { monthly: 399, yearly: 3990 },
       business: { monthly: 999, yearly: 9990 },
-      basic: { monthly: 199, yearly: 1990 },
+      basic: { monthly: 99, yearly: 990 },
       growth: { monthly: 399, yearly: 3990 },
       standard: { monthly: 399, yearly: 3990 },
       scale: { monthly: 999, yearly: 9990 },
@@ -5912,16 +5911,6 @@ export async function getAuthoritativeSubscription(userId, env, organizationId =
 }
 
 export function getTrialEligibility(userId, subscription, market = 'IN') {
-  const isIndia = market === 'IN';
-  if (isIndia) {
-    return {
-      eligible: false,
-      trialUsed: Boolean(subscription?.trial_used),
-      permanentFreePlan: true,
-      reason: 'India market offers permanent Free plan without trials'
-    };
-  }
-
   const trialUsed = Boolean(subscription?.trial_used);
   if (trialUsed) {
     return {

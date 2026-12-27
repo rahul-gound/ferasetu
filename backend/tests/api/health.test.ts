@@ -27,7 +27,9 @@ describe('Health and System Endpoints', () => {
       expect(res.body.region).toBe('IN');
       expect(res.body.suggestedLanguage).toBe('ta');
       expect(res.body.currency).toBe('INR');
-      expect(res.body.permanentFreePlan).toBe(true);
+      expect(res.body.permanentFreePlan).toBe(false);
+      expect(res.body.trialDays).toBe(14);
+      expect(res.body.plans.starter.price.monthly).toBe(99);
     });
 
     it('should map Maharashtra (IN-MH) to Marathi (mr)', async () => {

@@ -6,7 +6,6 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { useMarket } from '../contexts/MarketContext';
 import SEO from '../components/SEO';
 import PublicLayout from '../components/public/PublicLayout';
-import MarketSelector from '../components/marketing/MarketSelector';
 import { Button } from '../components/ui/button';
 import { getMarketPlans, normalizePlanId } from '../config/plans';
 import type { PlanDefinition } from '../config/plans';
@@ -23,7 +22,7 @@ const PRICING_FAQS = [
   },
   {
     q: 'Do I need a credit card to start?',
-    a: 'No. On India plans you can start on the free tier with zero card required. International regions include a full trial period before billing begins.',
+    a: 'No. Every plan includes a 14-day free trial before billing begins, including Starter at ₹99/month in India.',
   },
   {
     q: 'Are custom domains supported?',
@@ -71,11 +70,11 @@ export default function PricingPage() {
   };
 
   const pageTitle = isIndia
-    ? 'Pricing — FeraSetu | Simple Plans, 0% Commission'
+    ? 'Pricing — FeraSetu | Starter ₹99/mo & 14-Day Free Trial'
     : `Pricing — FeraSetu | ${config.trialDays}-Day Free Trial`;
 
   const pageDescription = isIndia
-    ? 'Start your online store for ₹0. Zero FeraSetu platform commission and flat monthly plans as your catalog grows.'
+    ? 'Start your 14-day free trial on Starter (₹99/month). Zero FeraSetu platform commission and flat monthly plans as your catalog grows.'
     : `Start your ${config.trialDays}-day free trial on FeraSetu with 0% platform commission and direct bank payouts.`;
 
   return (
@@ -90,10 +89,6 @@ export default function PricingPage() {
       {/* Hero Header */}
       <section className="bg-[#F7F9FC] bg-grid-architect border-b border-[#E5EAF2] py-16 lg:py-24">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 text-center">
-          <div className="flex justify-center mb-6">
-            <MarketSelector variant="pills" />
-          </div>
-
           <h1 className="font-display text-balance text-4xl sm:text-5xl font-extrabold tracking-[-0.035em] text-[#091124] max-w-2xl mx-auto leading-[1.08]">
             Clear pricing with 0% commission
           </h1>
@@ -170,7 +165,7 @@ export default function PricingPage() {
                       )}
                     </div>
 
-                    <div className="flex items-baseline gap-1.5 mb-3">
+                    <div className="flex items-baseline gap-1.5 mb-2">
                       <span className="font-display text-4xl sm:text-5xl font-extrabold tabular-nums tracking-tight">
                         {formatPrice(price)}
                       </span>
@@ -178,6 +173,12 @@ export default function PricingPage() {
                         /{billing === 'yearly' ? 'year' : 'month'}
                       </span>
                     </div>
+
+                    {config.trialDays > 0 && price > 0 && (
+                      <p className={`text-xs font-semibold mb-3 ${isFeatured ? 'text-[#93C5FD]' : 'text-[#0052FF]'}`}>
+                        Includes {config.trialDays}-day free trial
+                      </p>
+                    )}
 
                     <p className={`text-sm leading-relaxed mb-7 ${isFeatured ? 'text-[#CBD5E1]' : 'text-[#526077]'}`}>
                       {plan.tagline}
@@ -235,6 +236,8 @@ export default function PricingPage() {
                         ? 'Current plan'
                         : price === 0
                         ? 'Start free'
+                        : config.trialDays > 0
+                        ? `Start ${config.trialDays}-day free trial`
                         : `Choose ${plan.displayName}`}
                     </span>
                     {!isCurrent && <ArrowRight className="h-4 w-4" strokeWidth={2} />}

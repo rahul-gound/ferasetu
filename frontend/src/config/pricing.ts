@@ -6,7 +6,7 @@
  * regional pricing configurations, and market resolution.
  *
  * Markets:
- * - IN: India (INR ₹, en-IN, Permanent Free plan, Cashfree gateway)
+ * - IN: India (INR ₹, en-IN, 14-day trial, Starter ₹99/mo, Razorpay gateway)
  * - UK: United Kingdom (GBP £, en-GB, 14-day trial, Stripe gateway)
  * - US: United States (USD $, en-US, 14-day trial, Stripe gateway)
  * - EU: European Union (EUR €, en, 14-day trial, Stripe gateway)
@@ -110,15 +110,15 @@ export const MARKET_CONFIGS: Record<Market, MarketPricingConfig> = {
     flag: '🇮🇳',
     locale: 'en-IN',
     pricingKey: 'india',
-    permanentFreePlan: true,
-    trialDays: 0,
+    permanentFreePlan: false,
+    trialDays: 14,
     taxNote: 'Inclusive of GST where applicable',
     gateway: FERASETU_SUBSCRIPTION_GATEWAY,
     subscriptionGateway: FERASETU_SUBSCRIPTION_GATEWAY,
     supportedMerchantProviders: ['upi', 'stripe', 'razorpay', 'cashfree'],
     plans: {
       free: { monthly: 0, yearly: 0, yearlyPerMonth: 0 },
-      starter: { monthly: 199, yearly: 1990, yearlyPerMonth: 165.8 },
+      starter: { monthly: 99, yearly: 990, yearlyPerMonth: 82.5 },
       growth: { monthly: 399, yearly: 3990, yearlyPerMonth: 332.5 },
       pro: { monthly: 399, yearly: 3990, yearlyPerMonth: 332.5 },
       business: { monthly: 999, yearly: 9990, yearlyPerMonth: 832.5 },
@@ -435,12 +435,12 @@ export function getRegionalPricing(countryCode?: string | null): PlanDetails {
     return {
       currency: 'INR',
       symbol: '₹',
-      starterPrice: '0',
-      starterPeriod: 'Forever Free',
-      proPrice: '499',
+      starterPrice: '99',
+      starterPeriod: '/month',
+      proPrice: '399',
       proPeriod: '/month',
-      trialDays: 0,
-      gateway: 'cashfree',
+      trialDays: 14,
+      gateway: FERASETU_SUBSCRIPTION_GATEWAY,
       taxNote: cfg.taxNote,
     };
   }

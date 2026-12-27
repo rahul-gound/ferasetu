@@ -208,7 +208,9 @@ await test('4.1. IN market: INR currency and Cashfree subscription gateway', asy
   assert.equal(data.symbol, '₹');
   assert.ok(data.gateway === 'cashfree' || data.gateway === 'razorpay');
   assert.ok(data.subscriptionGateway === 'cashfree' || data.subscriptionGateway === 'razorpay');
-  assert.equal(data.permanentFreePlan, true);
+  assert.equal(data.permanentFreePlan, false);
+  assert.equal(data.trialDays, 14);
+  assert.equal(data.plans.starter.price.monthly, 99);
   assert.equal(data.plans.starter.price.monthly, 199);
   assert.equal(data.plans.pro.price.monthly, 999);
   assert.ok(data.supportedMerchantProviders.includes('cashfree'));

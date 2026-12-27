@@ -97,9 +97,23 @@ SPACESHIP_API_BASE="https://spaceship.dev/api/v1"
 SPACESHIP_TEST_MODE="true"
 ENABLE_SPACESHIP_CHECKOUT="false"
 
-# ─── 7. FeraSetu Transactional Mail & WhatsApp Assistant ─────────────────────
-FERASETU_SMTP_SERVICE_URL="https://singhantima203--ferasetu-smtp-web-gateway.modal.run"
-FERASETU_SMTP_API_KEY="your_ferasetu_smtp_service_api_key"
+# ─── 7. Self-Hosted Stalwart Mail Server & WhatsApp Assistant ───────────────
+# Copy to `worker/.dev.vars` (gitignored) for local dev.
+# In production, run: `wrangler secret put STALWART_ADMIN_PASS` (etc.)
+STALWART_API_URL="https://mail.ferasetu.com"
+STALWART_ADMIN_USER="admin"
+STALWART_ADMIN_PASS="your_stalwart_admin_password"
+# Optional: use an API key / Bearer token instead of STALWART_ADMIN_USER + PASS
+STALWART_API_TOKEN=""
+STALWART_SMTP_HOST="mail.ferasetu.com"
+STALWART_SMTP_PORT="465"
+STALWART_SMTP_SECURITY="SSL_TLS"
+STALWART_IMAP_HOST="mail.ferasetu.com"
+STALWART_IMAP_PORT="993"
+# Default mailbox quota in bytes (524288000 = 500 MB)
+STALWART_DEFAULT_QUOTA_BYTES="524288000"
+# Cloudflare Zone ID for `ferasetu.store` (auto MX/SPF/DKIM/DMARC records)
+CLOUDFLARE_STORE_ZONE_ID="your_ferasetu_store_zone_id"
 
 WHATSAPP_CONNECTOR_URL="http://localhost:3001"
 WHATSAPP_INTERNAL_SECRET="your_whatsapp_internal_secret"

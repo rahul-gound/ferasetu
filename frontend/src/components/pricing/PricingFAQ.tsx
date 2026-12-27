@@ -24,15 +24,15 @@ export default function PricingFAQ({ className = '' }: PricingFAQProps) {
         answer: 'No. FeraSetu is built for independent shopkeepers and small businesses, not software developers. Adding products, setting prices, managing customer orders, and sharing your store link is fast, intuitive, and mobile-friendly — no coding or design skills required.',
       },
       {
-        question: isIndia ? 'Can I start without paying?' : 'How does the 14-day free trial work?',
+        question: 'How does the 14-day free trial work?',
         answer: isIndia
-          ? 'Yes. In India, the Free plan costs ₹0/month forever with no credit card required. You can add up to 25 products, accept direct WhatsApp and online orders, and manage inventory. Upgrade to Business (₹399/mo) whenever your catalog expands.'
+          ? 'Every new store in India starts with a 14-day free trial. Try Starter (₹99/month) or any higher plan with no upfront charge and zero commission on sales.'
           : `You receive a full-featured ${config.trialDays}-day free trial with access to all Business features. Explore the store builder, product manager, and built-in AI assistant with zero risk. No surprise charges ever.`,
       },
       {
-        question: isIndia ? 'What happens if I stay on the free plan?' : 'What happens when my 14-day trial expires?',
+        question: 'What happens when my 14-day trial expires?',
         answer: isIndia
-          ? 'Nothing changes without your action. Your store stays up, your products stay browsable, and orders continue to function within free limits. We never charge without your explicit confirmation.'
+          ? 'Trust-First Billing: We never surprise-charge you at the end of your trial. If you do not activate Starter (₹99/month) or another paid plan, your products and store data remain safely preserved until you choose to resume.'
           : `Trust-First Billing: We never surprise-charge you at the end of your trial. If you do not activate a paid subscription (${config.symbol}${config.plans.business.monthly}/month for Business), your account, products, and configurations remain safely preserved. You can activate a subscription at any time to resume paid functionality.`,
       },
       {

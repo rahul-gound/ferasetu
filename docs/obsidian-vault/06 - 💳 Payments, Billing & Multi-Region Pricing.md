@@ -24,9 +24,9 @@ FeraSetu strictly separates **platform subscription billing** from **merchant st
 
 | Tier | India Price | Global Price | Product Limit | AI Credits | Core Entitlements |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| **Free** | **₹0** | **$0** | 25 products | 20 / mo | Digital storefront, order management, basic analytics |
-| **Business** | **₹399/mo** | **$9.99/mo** | 500 products | 200 / mo | WhatsApp alerts, priority support, full sales analytics, CSV export |
-| **Pro** | **₹999/mo** | **$24.99/mo** | **Unlimited** | 1,000 / mo | White-label, custom domain + SSL, Visual Studio AST builder |
+| **Starter** | **₹99/mo (14-day trial)** | **$19/mo (14-day trial)** | 100 products | 50 / mo | Digital storefront, order management, basic analytics |
+| **Pro** | **₹399/mo** | **$39/mo** | 500 products | 200 / mo | WhatsApp alerts, priority support, full sales analytics, CSV export |
+| **Business** | **₹999/mo** | **$79/mo** | **Unlimited** | 1,000 / mo | White-label, custom domain + SSL, Visual Studio AST builder |
 
 ---
 
