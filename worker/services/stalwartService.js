@@ -108,8 +108,25 @@ export async function provisionStalwartMailbox(env, {
   const emailAddress = `${cleanLocal}@${cleanDomain}`;
   const password = generateMailboxPassword(24);
 
-  const jmapResponse = await callStalwartJmap(env, [
-    [
+  // 1. Check if the domain already exists in Stalwart (idempotent retries)
+  let domainId = null;
+  try {
+    const queryRes = await callStalwartJmap(env, [
+      ['x:Domain/query', { filter: { name: cleanDomain } }, 'q1'],
+    ]);
+    const ids = queryRes?.methodResponses?.find((r) => r[0] === 'x:Domain/query' && r[2] === 'q1')?.[1]?.ids;
+    if (Array.isArray(ids) && ids.length > 0) {
+      domainId = ids[0];
+    }
+  } catch (qErr) {
+    // Proceed to create domain if query isn't supported or returns empty
+    console.warn('[Stalwart] x:Domain/query note:', qErr?.message);
+  }
+
+  // 2. Create domain (if missing) + user account in JMAP
+  const methodCalls = [];
+  if (!domainId) {
+    methodCalls.push([
       'x:Domain/set',
       {
         create: {
@@ -120,38 +137,40 @@ export async function provisionStalwartMailbox(env, {
         },
       },
       'c1',
-    ],
-    [
-      'x:Account/set',
-      {
-        create: {
-          acc1: {
-            '@type': 'User',
-            name: cleanLocal,
-            domainId: '#dom1',
-            description: displayName,
-            credentials: {
-              0: {
-                '@type': 'Password',
-                secret: password,
-              },
+    ]);
+  }
+  methodCalls.push([
+    'x:Account/set',
+    {
+      create: {
+        acc1: {
+          '@type': 'User',
+          name: cleanLocal,
+          domainId: domainId || '#dom1',
+          description: displayName,
+          credentials: {
+            0: {
+              '@type': 'Password',
+              secret: password,
             },
-            quotas: {
-              maxDiskQuota: quotaBytes,
-            },
+          },
+          quotas: {
+            maxDiskQuota: quotaBytes,
           },
         },
       },
-      'c2',
-    ],
+    },
+    'c2',
   ]);
+
+  const jmapResponse = await callStalwartJmap(env, methodCalls);
 
   const responses = jmapResponse?.methodResponses || [];
   const domResult = responses.find((r) => r[0] === 'x:Domain/set' && r[2] === 'c1')?.[1];
   const accResult = responses.find((r) => r[0] === 'x:Account/set' && r[2] === 'c2')?.[1];
 
   const domError = domResult?.notCreated?.dom1;
-  if (domError) {
+  if (domError && !domainId) {
     throw new Error(`Stalwart domain creation failed for ${cleanDomain}: ${JSON.stringify(domError)}`);
   }
   const accError = accResult?.notCreated?.acc1;
@@ -159,6 +178,7 @@ export async function provisionStalwartMailbox(env, {
     throw new Error(`Stalwart account creation failed for ${emailAddress}: ${JSON.stringify(accError)}`);
   }
 
+  const finalDomainId = domainId || domResult?.created?.dom1?.id || null;
   const settings = getStalwartClientSettings(env, emailAddress);
 
   if (env?.DB) {
@@ -194,7 +214,7 @@ export async function provisionStalwartMailbox(env, {
 
   return {
     skipped: false,
-    domainId: domResult?.created?.dom1?.id || null,
+    domainId: finalDomainId,
     accountId: accResult?.created?.acc1?.id || null,
     password,
     ...settings,

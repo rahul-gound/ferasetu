@@ -685,6 +685,7 @@ async function dispatchEmail(env, options) {
       const stalwartSecurity = env?.STALWART_SMTP_SECURITY || 'SSL_TLS';
 
       let stalwartCreds = null;
+      let stalwartProvisionError = null;
       if (!isPlatform && env?.DB && organizationId) {
         try {
           let conn = await env.DB.prepare(
@@ -704,7 +705,8 @@ async function dispatchEmail(env, options) {
                   "SELECT smtp_host, smtp_port, smtp_username, encrypted_secret_reference, security_mode FROM email_provider_connections WHERE organization_id = ?"
                 ).bind(organizationId).first();
               } catch (provErr) {
-                console.warn('[EmailService] On-demand Stalwart mailbox provisioning failed:', provErr?.message);
+                stalwartProvisionError = provErr?.message || String(provErr);
+                console.warn('[EmailService] On-demand Stalwart mailbox provisioning failed:', stalwartProvisionError);
               }
             }
           }
@@ -720,6 +722,7 @@ async function dispatchEmail(env, options) {
             };
           }
         } catch (credErr) {
+          stalwartProvisionError = stalwartProvisionError || credErr?.message || String(credErr);
           console.warn('[EmailService] Failed reading Stalwart credentials from D1:', credErr?.message);
         }
       }
@@ -808,7 +811,9 @@ async function dispatchEmail(env, options) {
             messageId,
             status: 'FAILED',
             provider: 'FERASETU',
-            error: `No SMTP mailbox credentials stored for this shop yet. Provision the mailbox on ${stalwartHost}:${stalwartPort} (set DATA_ENCRYPTION_KEY and STALWART_ADMIN_PASS or connect External SMTP in Email Settings).`,
+            error: stalwartProvisionError
+              ? `Stalwart mailbox provisioning failed: ${stalwartProvisionError}`
+              : `No SMTP mailbox credentials stored for this shop yet. Provision the mailbox on ${stalwartHost}:${stalwartPort} (set DATA_ENCRYPTION_KEY and STALWART_ADMIN_PASS or connect External SMTP in Email Settings).`,
             details: `SMTP not configured (${stalwartHost}:${stalwartPort})`
           };
         }
@@ -1292,6 +1297,7 @@ export class EmailService {
       const stalwartSecurity = env?.STALWART_SMTP_SECURITY || 'SSL_TLS';
 
       let stalwartCreds = null;
+      let stalwartProvisionError = null;
       if (!isPlatform && env?.DB && organizationId) {
         try {
           let conn = await env.DB.prepare(
@@ -1311,7 +1317,8 @@ export class EmailService {
                   "SELECT smtp_host, smtp_port, smtp_username, encrypted_secret_reference, security_mode FROM email_provider_connections WHERE organization_id = ?"
                 ).bind(organizationId).first();
               } catch (provErr) {
-                console.warn('[EmailService] On-demand Stalwart mailbox provisioning failed:', provErr?.message);
+                stalwartProvisionError = provErr?.message || String(provErr);
+                console.warn('[EmailService] On-demand Stalwart mailbox provisioning failed:', stalwartProvisionError);
               }
             }
           }
@@ -1327,6 +1334,7 @@ export class EmailService {
             };
           }
         } catch (credErr) {
+          stalwartProvisionError = stalwartProvisionError || credErr?.message || String(credErr);
           console.warn('[EmailService] Failed reading Stalwart credentials from D1:', credErr?.message);
         }
       }
@@ -1407,7 +1415,9 @@ export class EmailService {
               messageId,
               status: 'FAILED',
               provider: 'FERASETU',
-              error: `No SMTP mailbox credentials stored for this shop yet. Provision the mailbox on ${stalwartHost}:${stalwartPort} (set DATA_ENCRYPTION_KEY and STALWART_ADMIN_PASS or connect External SMTP in Email Settings).`,
+              error: stalwartProvisionError
+              ? `Stalwart mailbox provisioning failed: ${stalwartProvisionError}`
+              : `No SMTP mailbox credentials stored for this shop yet. Provision the mailbox on ${stalwartHost}:${stalwartPort} (set DATA_ENCRYPTION_KEY and STALWART_ADMIN_PASS or connect External SMTP in Email Settings).`,
               details: `SMTP not configured (${stalwartHost}:${stalwartPort})`
             };
           } else {
