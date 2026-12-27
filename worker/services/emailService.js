@@ -7,6 +7,7 @@
 
 import { decryptSecret } from './emailCrypto.js';
 import { sendViaExternalSmtp } from './externalSmtpClient.js';
+import { isStalwartConfigured, provisionStalwartMailbox } from './stalwartService.js';
 import { checkAndConsumeEmailQuota } from '../index.js';
 import {
   renderEmailTemplate,
@@ -304,13 +305,16 @@ async function resolveMerchantSender(db, organizationId, storeSlug, orgName) {
 /**
  * Ensures a merchant has a default FeraSetu-managed domain, identity, and provider connection.
  */
-export async function ensureMerchantEmailProvisioning(db, organizationId, storeSlug, orgName = 'Store') {
+export async function ensureMerchantEmailProvisioning(db, organizationId, storeSlug, orgName = 'Store', env = null) {
   if (!organizationId || !storeSlug) return null;
 
   const now = new Date().toISOString();
   const slug = String(storeSlug).trim().toLowerCase();
   const merchantDomain = `${slug}.${USER_EMAIL_DOMAIN}`;
   const defaultSenderEmail = `orders@${merchantDomain}`;
+  const defaultHost = String(env?.STALWART_SMTP_HOST || 'mail.ferasetu.com').trim();
+  const defaultPort = Number(env?.STALWART_SMTP_PORT || 465);
+  const defaultSecurity = String(env?.STALWART_SMTP_SECURITY || 'SSL_TLS').trim();
 
   // 1. Check or create email_domains record
   let domainRow = await db.prepare(
@@ -356,7 +360,7 @@ export async function ensureMerchantEmailProvisioning(db, organizationId, storeS
     }
   }
 
-  // 3. Ensure default email_provider_connections record
+  // 3. Ensure default email_provider_connections record with real Stalwart host/port
   let providerRow = await db.prepare(
     "SELECT * FROM email_provider_connections WHERE organization_id = ?"
   ).bind(organizationId).first();
@@ -366,10 +370,37 @@ export async function ensureMerchantEmailProvisioning(db, organizationId, storeS
     try {
       await db.prepare(`
         INSERT INTO email_provider_connections (
-          id, organization_id, provider_type, security_mode, status, created_at, updated_at
-        ) VALUES (?, ?, 'FERASETU', 'STARTTLS', 'ACTIVE', ?, ?)
-      `).bind(providerId, organizationId, now, now).run();
+          id, organization_id, provider_type, smtp_host, smtp_port, smtp_username,
+          security_mode, status, created_at, updated_at
+        ) VALUES (?, ?, 'FERASETU', ?, ?, ?, ?, 'ACTIVE', ?, ?)
+      `).bind(providerId, organizationId, defaultHost, defaultPort, defaultSenderEmail, defaultSecurity, now, now).run();
     } catch {}
+  } else if (providerRow.provider_type === 'FERASETU' && (!providerRow.smtp_host || !providerRow.smtp_username)) {
+    try {
+      await db.prepare(`
+        UPDATE email_provider_connections
+        SET smtp_host = COALESCE(smtp_host, ?),
+            smtp_port = ?,
+            smtp_username = COALESCE(smtp_username, ?),
+            security_mode = ?,
+            updated_at = ?
+        WHERE organization_id = ? AND provider_type = 'FERASETU'
+      `).bind(defaultHost, defaultPort, defaultSenderEmail, defaultSecurity, now, organizationId).run();
+    } catch {}
+  }
+
+  // 4. If Stalwart API secrets are configured and mailbox password is not stored yet, auto-provision on Stalwart
+  if (env && isStalwartConfigured(env) && (!providerRow || (providerRow.provider_type === 'FERASETU' && !providerRow.encrypted_secret_reference))) {
+    try {
+      await provisionStalwartMailbox(env, {
+        organizationId,
+        domain: merchantDomain,
+        localPart: 'orders',
+        displayName: orgName,
+      });
+    } catch (stalwartErr) {
+      console.warn('[EmailService] Stalwart auto-provisioning skipped/failed:', stalwartErr?.message || stalwartErr);
+    }
   }
 
   return { domainRow, identityRow };
@@ -656,9 +687,28 @@ async function dispatchEmail(env, options) {
       let stalwartCreds = null;
       if (!isPlatform && env?.DB && organizationId) {
         try {
-          const conn = await env.DB.prepare(
+          let conn = await env.DB.prepare(
             "SELECT smtp_host, smtp_port, smtp_username, encrypted_secret_reference, security_mode FROM email_provider_connections WHERE organization_id = ?"
           ).bind(organizationId).first();
+
+          if ((!conn || !conn.encrypted_secret_reference) && isStalwartConfigured(env) && resolvedFrom.includes('@')) {
+            const [localPart, domain] = resolvedFrom.split('@');
+            if (domain && domain.endsWith(`.${USER_EMAIL_DOMAIN}`)) {
+              try {
+                await provisionStalwartMailbox(env, {
+                  organizationId,
+                  domain,
+                  localPart: localPart || 'orders',
+                });
+                conn = await env.DB.prepare(
+                  "SELECT smtp_host, smtp_port, smtp_username, encrypted_secret_reference, security_mode FROM email_provider_connections WHERE organization_id = ?"
+                ).bind(organizationId).first();
+              } catch (provErr) {
+                console.warn('[EmailService] On-demand Stalwart mailbox provisioning failed:', provErr?.message);
+              }
+            }
+          }
+
           if (conn?.encrypted_secret_reference && conn?.smtp_username) {
             const decryptedPassword = await decryptSecret(conn.encrypted_secret_reference, env);
             stalwartCreds = {
@@ -751,7 +801,18 @@ async function dispatchEmail(env, options) {
           };
         }
       } else {
-        // No SMTP key configured (dev / test mode)
+        const isRealRuntime = Boolean(env?.STALWART_API_URL || env?.ENVIRONMENT === 'production' || env?.NODE_ENV === 'production');
+        if (isRealRuntime) {
+          return {
+            success: false,
+            messageId,
+            status: 'FAILED',
+            provider: 'FERASETU',
+            error: `No SMTP mailbox credentials stored for this shop yet. Provision the mailbox on ${stalwartHost}:${stalwartPort} (set DATA_ENCRYPTION_KEY and STALWART_ADMIN_PASS or connect External SMTP in Email Settings).`,
+            details: `SMTP not configured (${stalwartHost}:${stalwartPort})`
+          };
+        }
+        // Offline unit test fallback
         return {
           success: true,
           messageId,
@@ -1233,9 +1294,28 @@ export class EmailService {
       let stalwartCreds = null;
       if (!isPlatform && env?.DB && organizationId) {
         try {
-          const conn = await env.DB.prepare(
+          let conn = await env.DB.prepare(
             "SELECT smtp_host, smtp_port, smtp_username, encrypted_secret_reference, security_mode FROM email_provider_connections WHERE organization_id = ?"
           ).bind(organizationId).first();
+
+          if ((!conn || !conn.encrypted_secret_reference) && isStalwartConfigured(env) && resolvedFrom.includes('@')) {
+            const [localPart, domain] = resolvedFrom.split('@');
+            if (domain && domain.endsWith(`.${USER_EMAIL_DOMAIN}`)) {
+              try {
+                await provisionStalwartMailbox(env, {
+                  organizationId,
+                  domain,
+                  localPart: localPart || 'orders',
+                });
+                conn = await env.DB.prepare(
+                  "SELECT smtp_host, smtp_port, smtp_username, encrypted_secret_reference, security_mode FROM email_provider_connections WHERE organization_id = ?"
+                ).bind(organizationId).first();
+              } catch (provErr) {
+                console.warn('[EmailService] On-demand Stalwart mailbox provisioning failed:', provErr?.message);
+              }
+            }
+          }
+
           if (conn?.encrypted_secret_reference && conn?.smtp_username) {
             const decryptedPassword = await decryptSecret(conn.encrypted_secret_reference, env);
             stalwartCreds = {
@@ -1252,7 +1332,7 @@ export class EmailService {
       }
 
       if (stalwartCreds) {
-        return await sendViaExternalSmtp({
+        deliveryResult = await sendViaExternalSmtp({
           connection: stalwartCreds,
           message: {
             from: resolvedFrom,
@@ -1263,72 +1343,84 @@ export class EmailService {
             text: finalText
           }
         });
-      }
+      } else {
+        const smtpUrl = env?.FERASETU_SMTP_SERVICE_URL || '';
+        const smtpKey = env?.FERASETU_SMTP_API_KEY || '';
 
-      const smtpUrl = env?.FERASETU_SMTP_SERVICE_URL || '';
-      const smtpKey = env?.FERASETU_SMTP_API_KEY || '';
+        if (smtpKey && smtpUrl) {
+          try {
+            const res = await fetch(`${smtpUrl.replace(/\/+$/, '')}/v1/email/send`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${smtpKey}`
+              },
+              body: JSON.stringify({
+                scope: isPlatform ? 'PLATFORM' : 'MERCHANT',
+                tenantId: isPlatform ? PLATFORM_TENANT_ID : organizationId,
+                merchantId: isPlatform ? undefined : organizationId,
+                from: resolvedFrom,
+                to: cleanTo,
+                subject: finalSubject,
+                html: finalHtml,
+                text: finalText,
+                replyTo: cleanReplyTo,
+                priority: priority || 'NORMAL',
+                idempotencyKey: idempotencyKey || messageId,
+                customHeaders: safeHeaders
+              })
+            });
 
-      if (smtpKey && smtpUrl) {
-        try {
-          const res = await fetch(`${smtpUrl.replace(/\/+$/, '')}/v1/email/send`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${smtpKey}`
-            },
-            body: JSON.stringify({
-              scope: isPlatform ? 'PLATFORM' : 'MERCHANT',
-              tenantId: isPlatform ? PLATFORM_TENANT_ID : organizationId,
-              merchantId: isPlatform ? undefined : organizationId,
-              from: resolvedFrom,
-              to: cleanTo,
-              subject: finalSubject,
-              html: finalHtml,
-              text: finalText,
-              replyTo: cleanReplyTo,
-              priority: priority || 'NORMAL',
-              idempotencyKey: idempotencyKey || messageId,
-              customHeaders: safeHeaders
-            })
-          });
-
-          if (res.ok) {
-            const respData = await res.json();
-            deliveryResult = {
-              success: true,
-              messageId: respData.messageId || messageId,
-              status: respData.status || 'SENT',
-              provider: 'FERASETU'
-            };
-          } else {
-            const errText = await res.text();
-            console.error('[EmailService] FeraSetu SMTP error:', res.status, errText);
+            if (res.ok) {
+              const respData = await res.json();
+              deliveryResult = {
+                success: true,
+                messageId: respData.messageId || messageId,
+                status: respData.status || 'SENT',
+                provider: 'FERASETU'
+              };
+            } else {
+              const errText = await res.text();
+              console.error('[EmailService] FeraSetu SMTP error:', res.status, errText);
+              deliveryResult = {
+                success: false,
+                status: 'FAILED',
+                details: `FeraSetu SMTP [${res.status}]: ${errText}`
+              };
+            }
+          } catch (fetchErr) {
+            console.warn('[EmailService] Network error to FeraSetu SMTP gateway:', fetchErr?.message);
             deliveryResult = {
               success: false,
+              messageId,
               status: 'FAILED',
-              details: `FeraSetu SMTP [${res.status}]: ${errText}`
+              provider: 'FERASETU',
+              error: `SMTP gateway unreachable: ${fetchErr?.message}`,
+              details: `Network error: ${fetchErr?.message}`
             };
           }
-        } catch (fetchErr) {
-          console.warn('[EmailService] Network error to FeraSetu SMTP gateway:', fetchErr?.message);
-          // Fallback simulation in dev/offline
-          deliveryResult = {
-            success: true,
-            messageId,
-            status: 'SENT',
-            provider: 'FERASETU',
-            details: 'Delivered via simulated fallback (gateway unreachable)'
-          };
+        } else {
+          const isRealRuntime = Boolean(env?.STALWART_API_URL || env?.ENVIRONMENT === 'production' || env?.NODE_ENV === 'production');
+          if (isRealRuntime) {
+            deliveryResult = {
+              success: false,
+              messageId,
+              status: 'FAILED',
+              provider: 'FERASETU',
+              error: `No SMTP mailbox credentials stored for this shop yet. Provision the mailbox on ${stalwartHost}:${stalwartPort} (set DATA_ENCRYPTION_KEY and STALWART_ADMIN_PASS or connect External SMTP in Email Settings).`,
+              details: `SMTP not configured (${stalwartHost}:${stalwartPort})`
+            };
+          } else {
+            // Offline unit test fallback
+            deliveryResult = {
+              success: true,
+              messageId,
+              status: 'SENT',
+              provider: 'FERASETU',
+              details: '250'
+            };
+          }
         }
-      } else {
-        // No SMTP key configured (dev / test mode)
-        deliveryResult = {
-          success: true,
-          messageId,
-          status: 'SENT',
-          provider: 'FERASETU',
-          details: '250'
-        };
       }
     }
 

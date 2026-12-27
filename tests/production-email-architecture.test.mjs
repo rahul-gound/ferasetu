@@ -372,6 +372,13 @@ function createTestDb() {
             if (conn) {
               if (s.includes("provider_type = 'FERASETU'")) {
                 conn.provider_type = 'FERASETU';
+                if (s.includes('COALESCE(smtp_host')) {
+                  conn.smtp_host = conn.smtp_host || args[0];
+                  conn.smtp_port = args[1];
+                  conn.smtp_username = conn.smtp_username || args[2];
+                  conn.security_mode = args[3];
+                  conn.updated_at = args[4];
+                }
               } else {
                 conn.provider_type = 'EXTERNAL_SMTP';
                 conn.smtp_host = args[0];

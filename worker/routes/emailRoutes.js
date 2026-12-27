@@ -93,9 +93,9 @@ export async function handleEmailRoutes(request, env) {
       "SELECT * FROM email_domains WHERE organization_id = ? AND domain_type = 'FERASETU_MERCHANT'"
     ).bind(orgId).first();
 
-    // Lazy on-demand provisioning if merchant has no default domain/identity yet
-    if (!ferasetuDomain || !defaultIdentity || !providerConn) {
-      await ensureMerchantEmailProvisioning(env.DB, orgId, storeSlug, orgName);
+    // Lazy on-demand provisioning if merchant has no default domain/identity/host yet
+    if (!ferasetuDomain || !defaultIdentity || !providerConn || (providerConn.provider_type === 'FERASETU' && (!providerConn.smtp_host || !providerConn.encrypted_secret_reference))) {
+      await ensureMerchantEmailProvisioning(env.DB, orgId, storeSlug, orgName, env);
       ferasetuDomain = await env.DB.prepare(
         "SELECT * FROM email_domains WHERE organization_id = ? AND domain_type = 'FERASETU_MERCHANT'"
       ).bind(orgId).first();
@@ -649,6 +649,7 @@ export async function handleEmailRoutes(request, env) {
     }
 
     try {
+      await ensureMerchantEmailProvisioning(env.DB, orgId, storeSlug, orgName, env);
       const result = await EmailService.send(env, {
         organizationId: orgId,
         to,
@@ -665,6 +666,14 @@ export async function handleEmailRoutes(request, env) {
           </div>`,
         text: `FeraSetu Email Test Successful! Sent from ${orgName} at ${new Date().toISOString()}`
       });
+
+      if (!result || result.success === false || result.status === 'FAILED') {
+        return json({
+          success: false,
+          error: result?.error || result?.details || "Failed to deliver test email. Please check your SMTP mailbox configuration.",
+          result
+        }, 200, {}, request);
+      }
 
       return json({ success: true, message: "Test email dispatched successfully", result }, 200, {}, request);
     } catch (sendErr) {
