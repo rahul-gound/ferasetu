@@ -18,6 +18,14 @@ GREX_REASONING_MODEL = "deepseek-v4-pro"
 CHEAPER_INFERENCE_ENABLED = "true"
 CHEAPER_INFERENCE_ENDPOINT = "https://api.cheaperinference.com/v1"
 CHEAPER_INFERENCE_MODEL = "nemotron-3.5-lightning-free"
+STALWART_API_URL = "https://mail.ferasetu.com"
+STALWART_ADMIN_USER = "admin"
+STALWART_SMTP_HOST = "mail.ferasetu.com"
+STALWART_SMTP_PORT = "465"
+STALWART_SMTP_SECURITY = "SSL_TLS"
+STALWART_IMAP_HOST = "mail.ferasetu.com"
+STALWART_IMAP_PORT = "993"
+STALWART_DEFAULT_QUOTA_BYTES = "524288000"
 
 # D1 database binding.
 [[d1_databases]]
