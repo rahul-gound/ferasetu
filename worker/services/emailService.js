@@ -305,7 +305,8 @@ async function resolveMerchantSender(db, organizationId, storeSlug, orgName) {
 /**
  * Ensures a merchant has a default FeraSetu-managed domain, identity, and provider connection.
  */
-export async function ensureMerchantEmailProvisioning(db, organizationId, storeSlug, orgName = 'Store', env = null) {
+export async function ensureMerchantEmailProvisioning(db, organizationId, storeSlug, orgName = 'Store', env = null, options = {}) {
+  const { forceRetry = false } = options || {};
   if (!organizationId || !storeSlug) return null;
 
   const now = new Date().toISOString();
@@ -389,8 +390,15 @@ export async function ensureMerchantEmailProvisioning(db, organizationId, storeS
     } catch {}
   }
 
-  // 4. If Stalwart API secrets are configured and mailbox password is not stored yet, auto-provision on Stalwart
-  if (env && isStalwartConfigured(env) && (!providerRow || (providerRow.provider_type === 'FERASETU' && !providerRow.encrypted_secret_reference))) {
+  // 4. Strictly one-time automatic Stalwart provisioning:
+  //    - If encrypted_secret_reference exists -> already provisioned (never run again).
+  //    - If status is 'ERROR' -> already tried once and failed (only retry when forceRetry=true).
+  const needsProvision = !providerRow || (
+    providerRow.provider_type === 'FERASETU' &&
+    !providerRow.encrypted_secret_reference &&
+    (forceRetry || providerRow.status !== 'ERROR')
+  );
+  if (env && isStalwartConfigured(env) && needsProvision) {
     try {
       await provisionStalwartMailbox(env, {
         organizationId,
@@ -399,7 +407,12 @@ export async function ensureMerchantEmailProvisioning(db, organizationId, storeS
         displayName: orgName,
       });
     } catch (stalwartErr) {
-      console.warn('[EmailService] Stalwart auto-provisioning skipped/failed:', stalwartErr?.message || stalwartErr);
+      console.warn('[EmailService] Stalwart auto-provisioning failed (marked ERROR, will not loop):', stalwartErr?.message || stalwartErr);
+      try {
+        await db.prepare(
+          "UPDATE email_provider_connections SET status = 'ERROR', updated_at = ? WHERE organization_id = ? AND provider_type = 'FERASETU'"
+        ).bind(new Date().toISOString(), organizationId).run();
+      } catch {}
     }
   }
 
@@ -707,6 +720,11 @@ async function dispatchEmail(env, options) {
               } catch (provErr) {
                 stalwartProvisionError = provErr?.message || String(provErr);
                 console.warn('[EmailService] On-demand Stalwart mailbox provisioning failed:', stalwartProvisionError);
+                try {
+                  await env.DB.prepare(
+                    "UPDATE email_provider_connections SET status = 'ERROR', updated_at = ? WHERE organization_id = ? AND provider_type = 'FERASETU'"
+                  ).bind(new Date().toISOString(), organizationId).run();
+                } catch {}
               }
             }
           }
@@ -1319,6 +1337,11 @@ export class EmailService {
               } catch (provErr) {
                 stalwartProvisionError = provErr?.message || String(provErr);
                 console.warn('[EmailService] On-demand Stalwart mailbox provisioning failed:', stalwartProvisionError);
+                try {
+                  await env.DB.prepare(
+                    "UPDATE email_provider_connections SET status = 'ERROR', updated_at = ? WHERE organization_id = ? AND provider_type = 'FERASETU'"
+                  ).bind(new Date().toISOString(), organizationId).run();
+                } catch {}
               }
             }
           }

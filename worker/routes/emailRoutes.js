@@ -649,7 +649,7 @@ export async function handleEmailRoutes(request, env) {
     }
 
     try {
-      await ensureMerchantEmailProvisioning(env.DB, orgId, storeSlug, orgName, env);
+      await ensureMerchantEmailProvisioning(env.DB, orgId, storeSlug, orgName, env, { forceRetry: true });
       const result = await EmailService.send(env, {
         organizationId: orgId,
         to,

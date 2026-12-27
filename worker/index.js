@@ -1222,6 +1222,13 @@ async function createOrganizationHandler(request, env) {
     console.warn("Notice assigning shop to shard:", shardErr?.message || shardErr);
   }
 
+  // One-time automatic merchant email + Stalwart mailbox provisioning (non-fatal on signup)
+  try {
+    await ensureMerchantEmailProvisioning(env.DB, orgId, storeSlug, name, env);
+  } catch (emailProvErr) {
+    console.warn("Notice provisioning merchant email during signup:", emailProvErr?.message || emailProvErr);
+  }
+
   // Also reserve website record for the storefront
   try {
     await env.DB.prepare(`
