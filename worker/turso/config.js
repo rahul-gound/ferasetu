@@ -63,10 +63,10 @@ export const ALLOWED_TRANSITIONS = Object.freeze({
  * creates arbitrary groups per merchant.
  */
 export const DEFAULT_REGION_GROUP_MAP = Object.freeze({
-  IN: 'india',
-  US: 'usa',
-  EU: 'europe',
-  AU: 'australia',
+  IN: 'indian-database-group',
+  US: 'american-database-group',
+  EU: 'eu-database-group',
+  AU: 'austrilia-database-group',
 });
 
 /**

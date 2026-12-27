@@ -15,10 +15,10 @@ This guide covers setting up, deploying, monitoring, recovering, and rotating cr
 - **Regional Placement:**
   - Strictly resolved from the merchant's **explicit operating region / country / market** (never from visitor IP / `cf-ipcountry`).
   - Default mapping:
-    - India (`IN` / `India`) → `india`
-    - United States (`US` / `United States`) → `usa`
-    - Europe (`EU` / `Europe` / EU member countries) → `europe`
-    - Australia (`AU` / `Australia`) → `australia`
+    - India (`IN` / `India`) → `indian-database-group`
+    - United States (`US` / `United States`) → `american-database-group`
+    - Europe (`EU` / `Europe` / EU member countries) → `eu-database-group`
+    - Australia (`AU` / `Australia`) → `austrilia-database-group`
   - Unmapped or unavailable regions fail safely (`422 UNSUPPORTED_REGION` / `REGION_GROUP_UNAVAILABLE`) unless an explicit `TURSO_FALLBACK_GROUP` is configured.
 
 ---
@@ -35,12 +35,12 @@ This guide covers setting up, deploying, monitoring, recovering, and rotating cr
    turso org list
    ```
    Use this exact slug for `TURSO_ORG` in `worker/wrangler.toml` (and root `wrangler.toml`).
-3. Pre-create the four regional database groups **before** enabling automatic provisioning:
+3. Pre-create (or confirm) the four regional database groups **before** enabling automatic provisioning:
    ```bash
-   turso group create india --location bom
-   turso group create usa --location iad
-   turso group create europe --location fra
-   turso group create australia --location syd
+   turso group create indian-database-group --location bom
+   turso group create american-database-group --location iad
+   turso group create eu-database-group --location fra
+   turso group create austrilia-database-group --location syd
    ```
    Verify all groups exist:
    ```bash
@@ -84,7 +84,7 @@ TURSO_ORG = "your-actual-turso-org-slug"
 # Optional overrides:
 # TURSO_AUTO_PROVISION = "true"        # Set "false" to pause auto-provisioning without removing secrets
 # TURSO_SYNC_PROVISIONING = "false"    # Keep false in production so signup never blocks on HTTP
-# TURSO_REGION_GROUP_MAP = '{"IN":"india","US":"usa","EU":"europe","AU":"australia"}'
+# TURSO_REGION_GROUP_MAP = '{"IN":"indian-database-group","US":"american-database-group","EU":"eu-database-group","AU":"austrilia-database-group"}'
 # TURSO_FALLBACK_GROUP = ""            # Leave empty to fail safely on unknown regions
 # TURSO_TOKEN_EXPIRATION = "90d"       # Omit or "never" for non-expiring per-DB tokens
 # TURSO_DB_PREFIX = "fs"
@@ -145,7 +145,7 @@ Merchant Turso databases receive their schema automatically from `worker/turso/m
 
 1. Confirm `TURSO_ORG` in `worker/wrangler.toml` (and root `wrangler.toml`) is set to your real organization slug.
 2. Confirm `TURSO_API_TOKEN` and `DATA_ENCRYPTION_KEY` secrets are set in Cloudflare.
-3. Confirm regional groups (`india`, `usa`, `europe`, `australia`) exist in Turso.
+3. Confirm regional groups (`indian-database-group`, `american-database-group`, `eu-database-group`, `austrilia-database-group`) exist in Turso.
 4. Apply D1 migration `0027_turso_tenant_databases.sql` to `--remote`.
 5. Run automated tests locally:
    ```bash

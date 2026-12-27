@@ -138,7 +138,7 @@ TURSO_ORG="YOUR_TURSO_ORGANIZATION_SLUG"
 TURSO_API_TOKEN=""
 TURSO_AUTO_PROVISION="true"
 TURSO_SYNC_PROVISIONING="false"
-# Optional custom JSON mapping overriding defaults (IN->india, US->usa, EU->europe, AU->australia)
-# TURSO_REGION_GROUP_MAP='{"IN":"india","US":"usa","EU":"europe","AU":"australia"}'
+# Optional custom JSON mapping overriding defaults (IN->indian-database-group, US->american-database-group, EU->eu-database-group, AU->austrilia-database-group)
+# TURSO_REGION_GROUP_MAP='{"IN":"indian-database-group","US":"american-database-group","EU":"eu-database-group","AU":"austrilia-database-group"}'
 # TURSO_FALLBACK_GROUP=""
 # TURSO_TOKEN_EXPIRATION="90d"

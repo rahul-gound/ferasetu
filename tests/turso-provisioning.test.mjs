@@ -221,7 +221,7 @@ async function createControlPlaneEnv(overrides = {}) {
  * Full in-memory mock of Turso Platform REST API v1 + Hrana v2 HTTP SQL Pipeline
  * backed by real isolated `node:sqlite` instances per tenant database.
  */
-function createMockTursoCluster({ groups = ['india', 'usa', 'europe', 'australia'] } = {}) {
+function createMockTursoCluster({ groups = ['indian-database-group', 'american-database-group', 'eu-database-group', 'austrilia-database-group'] } = {}) {
   const databases = new Map(); // name -> { DbId, Name, Hostname, group, sqlite, tokens: Set, createCalls }
   const apiLog = [];
   const sqlLog = [];
@@ -274,8 +274,8 @@ function createMockTursoCluster({ groups = ['india', 'usa', 'europe', 'australia
           name,
           uuid: `grp_${name}`,
           version: 'v0.24.0',
-          primary: name === 'india' ? 'bom' : name === 'usa' ? 'iad' : name === 'europe' ? 'fra' : 'syd',
-          locations: [name === 'india' ? 'bom' : name === 'usa' ? 'iad' : name === 'europe' ? 'fra' : 'syd'],
+          primary: name === 'indian-database-group' ? 'bom' : name === 'american-database-group' ? 'iad' : name === 'eu-database-group' ? 'fra' : 'syd',
+          locations: [name === 'indian-database-group' ? 'bom' : name === 'american-database-group' ? 'iad' : name === 'eu-database-group' ? 'fra' : 'syd'],
           delete_protection: false,
         })),
       }), { status: 200, headers: { 'Content-Type': 'application/json' } });
@@ -295,8 +295,8 @@ function createMockTursoCluster({ groups = ['india', 'usa', 'europe', 'australia
         Name: name,
         Hostname: `${name}-${TEST_TURSO_ORG}.turso.io`,
         group,
-        primaryRegion: group === 'india' ? 'bom' : group === 'usa' ? 'iad' : group === 'europe' ? 'fra' : 'syd',
-        regions: [group === 'india' ? 'bom' : group === 'usa' ? 'iad' : group === 'europe' ? 'fra' : 'syd'],
+        primaryRegion: group === 'indian-database-group' ? 'bom' : group === 'american-database-group' ? 'iad' : group === 'eu-database-group' ? 'fra' : 'syd',
+        regions: [group === 'indian-database-group' ? 'bom' : group === 'american-database-group' ? 'iad' : group === 'eu-database-group' ? 'fra' : 'syd'],
         sqlite: new DatabaseSync(':memory:'),
         tokens: new Set(),
         createCalls: 1,
@@ -489,7 +489,7 @@ test('1. Successful merchant provisioning runs full state machine and activates 
   assert.equal(result.alreadyActive, false);
   assert.equal(result.database.provisioning_status, PROVISIONING_STATUS.ACTIVE);
   assert.equal(result.database.region, 'IN');
-  assert.equal(result.database.database_group, 'india');
+  assert.equal(result.database.database_group, 'indian-database-group');
   assert.equal(result.database.schema_version, LATEST_SCHEMA_VERSION);
   assert.equal(result.database.has_credentials, true);
   assert.equal('auth_token_encrypted' in result.database, false, 'Must never expose encrypted token');
@@ -624,7 +624,7 @@ test('5. Rate limiting (HTTP 429) retries respecting Retry-After and succeeds', 
 
   const result = await provisionTenantDatabase('org_rl_001', env, { region: 'Australia' });
   assert.equal(result.database.provisioning_status, PROVISIONING_STATUS.ACTIVE);
-  assert.equal(result.database.database_group, 'australia');
+  assert.equal(result.database.database_group, 'austrilia-database-group');
   assert.equal(createAttempts, 2);
   assert.ok(getTursoMetricsSnapshot().retryCount >= 2);
 });
@@ -843,11 +843,11 @@ test('12. Unauthorized provisioning and admin endpoints are rejected (401/403)',
 });
 
 test('13. Regional database placement resolves strictly from explicit region (never IP) and fails safely', () => {
-  assert.deepEqual(resolveTenantRegionAndGroup({ region: 'India' }).group, 'india');
-  assert.deepEqual(resolveTenantRegionAndGroup({ region: 'United States' }).group, 'usa');
-  assert.deepEqual(resolveTenantRegionAndGroup({ region: 'Europe' }).group, 'europe');
-  assert.deepEqual(resolveTenantRegionAndGroup({ region: 'Australia' }).group, 'australia');
-  assert.deepEqual(resolveTenantRegionAndGroup({ country: 'Germany' }).group, 'europe');
+  assert.deepEqual(resolveTenantRegionAndGroup({ region: 'India' }).group, 'indian-database-group');
+  assert.deepEqual(resolveTenantRegionAndGroup({ region: 'United States' }).group, 'american-database-group');
+  assert.deepEqual(resolveTenantRegionAndGroup({ region: 'Europe' }).group, 'eu-database-group');
+  assert.deepEqual(resolveTenantRegionAndGroup({ region: 'Australia' }).group, 'austrilia-database-group');
+  assert.deepEqual(resolveTenantRegionAndGroup({ country: 'Germany' }).group, 'eu-database-group');
 
   // Configurable override
   assert.equal(
@@ -873,16 +873,16 @@ test('13. Regional database placement resolves strictly from explicit region (ne
   // Explicit fallback works when configured
   const fb = resolveTenantRegionAndGroup({
     region: 'Brazil',
-    env: { TURSO_FALLBACK_GROUP: 'usa' },
+    env: { TURSO_FALLBACK_GROUP: 'american-database-group' },
   });
-  assert.equal(fb.group, 'usa');
+  assert.equal(fb.group, 'american-database-group');
   assert.equal(fb.usedFallback, true);
 
   // Unavailable group in Turso org fails safely
   assert.throws(
     () => resolveTenantRegionAndGroup({
       region: 'Australia',
-      availableGroups: ['india', 'usa', 'europe'],
+      availableGroups: ['indian-database-group', 'american-database-group', 'eu-database-group'],
     }),
     err => err.code === 'REGION_GROUP_UNAVAILABLE'
   );
