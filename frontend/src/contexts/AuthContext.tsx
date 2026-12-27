@@ -301,13 +301,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const oauthPic = (workosUser as any)?.profilePictureUrl || null;
         if (mounted) {
           authLog('AUTH_SESSION_FOUND', `Profile loaded for ${workosUser.email}`);
-          setProfile({
+          const nextProfile: User = {
             ...currentProfile,
             profile_picture: currentProfile?.profile_picture || oauthPic || undefined,
             organization: data.organization || null,
             has_organization: data.has_organization ?? (Boolean(data.organization) || false),
             is_verified: workosUser.emailVerified ?? true,
-          });
+          };
+          setProfile(nextProfile);
+          try {
+            localStorage.setItem('fera_user', JSON.stringify(nextProfile));
+          } catch {}
           if (data.organization) {
             setOrganization(data.organization);
           }
@@ -335,13 +339,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 if (mounted && retryData?.user) {
                   const oauthPic = (workosUser as any)?.profilePictureUrl || null;
                   authLog('AUTH_SESSION_RECOVERED', `Profile restored on retry for ${workosUser.email}`);
-                  setProfile({
+                  const recoveredProfile: User = {
                     ...retryData.user,
                     profile_picture: retryData.user?.profile_picture || oauthPic || undefined,
                     organization: retryData.organization || null,
                     has_organization: retryData.has_organization ?? (Boolean(retryData.organization) || false),
                     is_verified: workosUser.emailVerified ?? true,
-                  });
+                  };
+                  setProfile(recoveredProfile);
+                  try {
+                    localStorage.setItem('fera_user', JSON.stringify(recoveredProfile));
+                  } catch {}
                   if (retryData.organization) {
                     setOrganization(retryData.organization);
                   }
@@ -361,27 +369,53 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             return;
           }
 
-          // Fall back to a minimal WorkOS-derived profile only on transient network or 5xx issues
+          // Fall back safely on transient network or 5xx issues without wiping an existing shop/org
+          let cachedUser: User | null = null;
+          try {
+            const rawSaved = localStorage.getItem('fera_user');
+            if (rawSaved) {
+              const parsed = JSON.parse(rawSaved) as User;
+              const matchesUser =
+                parsed?.email && workosUser.email && parsed.email.toLowerCase() === workosUser.email.toLowerCase();
+              const matchesId =
+                parsed?.id && workosUser.id && parsed.id === workosUser.id;
+              if (matchesUser || matchesId) {
+                cachedUser = parsed;
+              }
+            }
+          } catch {}
+
           const oauthPic = (workosUser as any)?.profilePictureUrl || null;
-          setProfile({
-            id: workosUser.id || workosUser.email,
-            email: workosUser.email,
-            name: workosUser.firstName && workosUser.lastName
-              ? `${workosUser.firstName} ${workosUser.lastName}`
-              : (workosUser.email || 'Shopkeeper'),
-            profile_picture: oauthPic || undefined,
-            is_verified: workosUser.emailVerified ?? true,
-            plan: 'free',
-            market: 'IN',
-            preferred_language: localStorage.getItem('fera_language') || 'en',
-            ai_credits_balance: 20,
-            ai_credits_monthly_limit: 20,
-            ai_credits_used_month: 0,
-            storage_used_bytes: 0,
-            storage_limit_bytes: 52428800,
-            has_organization: false,
-            organization: null,
-          });
+          if (cachedUser) {
+            setProfile({
+              ...cachedUser,
+              profile_picture: cachedUser.profile_picture || oauthPic || undefined,
+              is_verified: workosUser.emailVerified ?? cachedUser.is_verified ?? true,
+            });
+            if (cachedUser.organization) {
+              setOrganization(cachedUser.organization);
+            }
+          } else {
+            setProfile({
+              id: workosUser.id || workosUser.email,
+              email: workosUser.email,
+              name: workosUser.firstName && workosUser.lastName
+                ? `${workosUser.firstName} ${workosUser.lastName}`
+                : (workosUser.email || 'Shopkeeper'),
+              profile_picture: oauthPic || undefined,
+              is_verified: workosUser.emailVerified ?? true,
+              plan: 'free',
+              market: 'IN',
+              preferred_language: localStorage.getItem('fera_language') || 'en',
+              ai_credits_balance: 20,
+              ai_credits_monthly_limit: 20,
+              ai_credits_used_month: 0,
+              storage_used_bytes: 0,
+              storage_limit_bytes: 52428800,
+              has_organization: false,
+              organization: null,
+            });
+          }
           initialLoadDoneRef.current = true;
         }
       } finally {
@@ -522,7 +556,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const setOrganizationContext = useCallback((org: Organization) => {
     setOrganization(org);
-    setProfile(curr => curr ? { ...curr, organization: org, has_organization: true } : null);
+    setProfile(curr => {
+      if (!curr) return null;
+      const updated = { ...curr, organization: org, has_organization: true };
+      try {
+        localStorage.setItem('fera_user', JSON.stringify(updated));
+      } catch {}
+      return updated;
+    });
   }, []);
 
   const sendOTP = useCallback(async () => {}, []);

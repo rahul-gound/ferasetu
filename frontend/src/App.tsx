@@ -173,7 +173,7 @@ function PageLoader() {
 }
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { user, hasOrganization, isLoading } = useAuth();
+  const { user, hasOrganization, isLoading, profileError } = useAuth();
   const location = useLocation();
   if (isLoading) return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh' }}>
@@ -192,6 +192,26 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   }
 
   const isOnboardingPage = location.pathname === '/onboarding';
+  // Never falsely redirect an existing merchant to /onboarding during a transient /users/me error (e.g. Worker deploy cold start)
+  if (!hasOrganization && profileError && !isOnboardingPage && !isVerifyPage) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#F7F9FC] px-5">
+        <div className="w-full max-w-md rounded-2xl border border-[#E5EAF2] bg-white p-8 text-center shadow-sm">
+          <h2 className="font-display text-xl font-bold text-[#091124]">Reconnecting to your store</h2>
+          <p className="mt-2 text-sm text-[#526077]">
+            The server is briefly refreshing after an update. Your store data is safe.
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="mt-6 inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[#0052FF] px-6 text-sm font-semibold text-white transition-all hover:bg-[#0042D6] active:translate-y-0.5 active:scale-[0.985]"
+          >
+            Try again
+          </button>
+        </div>
+      </div>
+    );
+  }
   if (!hasOrganization && !isOnboardingPage && !isVerifyPage) {
     return <Navigate to="/onboarding" replace />;
   }
