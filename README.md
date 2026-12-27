@@ -5,7 +5,7 @@
 
 > **AI-Powered E-Commerce shopify alternative **
 
-FeraSetu bridge the shopkeeper store to internet by making website . it is very simple , transparent nd easy for begginer not like shopify or other which is good but hard and complex . our vision is to make simplicity .
+FeraSetu connects the shopkeeper store to internet by making website . it is very simple , transparent nd easy for begginer not like shopify or other which is good but hard and complex . our vision is to make simplicity .
 
 ---
 for the help see the docs folder 
