@@ -5,7 +5,7 @@
 // =============================================================================
 
 import { BaseMarketStrategy } from './base.js';
-import { callModalGlm } from '../providers/modalGlm.js';
+import { callFeraAi } from '../providers/feraAi.js';
 import { tryFreeGatewayChain } from '../providers/freeGateways.js';
 
 export class USAStrategy extends BaseMarketStrategy {
@@ -89,15 +89,28 @@ export class USAStrategy extends BaseMarketStrategy {
       { role: 'user', content: promptContext },
     ];
 
-    // Reasoning Step: Try GrexLabs (auto:free / deepseek-v4-pro) & Cheaper Inference (nemotron-3.5-lightning-free) first,
-    // then fall back to primary Fera AI cluster.
+    // Reasoning Step: Route through active gateway chain:
+    // GrexLabs (auto:free / deepseek/deepseek-v4:free) -> Cheaper Inference (nemotron-3.5-lightning-free) -> Vaaya AI (vaaya/free).
+    // Uses custom OpenAI-compatible AI_ENDPOINT only if explicitly configured in env.
     const freeResult = await tryFreeGatewayChain({
       messages,
       config,
       requestId,
       complexity,
     });
-    const reasoningResult = freeResult || await callModalGlm({
+    const hasCustomPrimary = Boolean(
+      config?.feraAi?.endpoint &&
+      String(config.feraAi.endpoint).trim().length > 0 &&
+      config?.feraAi?.apiKey &&
+      String(config.feraAi.apiKey).trim().length > 0
+    );
+    if (!freeResult && !hasCustomPrimary) {
+      throw Object.assign(
+        new Error('FeraSetu AI is temporarily unavailable. Please try again in a few moments.'),
+        { statusCode: 503 }
+      );
+    }
+    const reasoningResult = freeResult || await callFeraAi({
       messages,
       config,
       requestId,

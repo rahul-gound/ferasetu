@@ -1,7 +1,6 @@
 // =============================================================================
-// FeraSetu AI — Fera AI OpenAI-Compatible Provider Client
-// Endpoint: https://ai.fera-search.tech/v1/chat/completions
-// Production reasoning host for FeraSetu.
+// FeraSetu AI — Custom OpenAI-Compatible Provider Client
+// Used only when an explicit AI_ENDPOINT / FERA_AI_ENDPOINT and API key are set.
 // Strictly server-side: API keys and private endpoints are NEVER leaked to frontend.
 // =============================================================================
 
@@ -64,18 +63,18 @@ export async function callFeraAi({
   const startMs = Date.now();
   const maxRetries = 2;
 
-  const endpoint = aiCfg.endpoint || 'https://ai.fera-search.tech/v1/chat/completions';
+  const endpoint = String(aiCfg.endpoint || '').trim();
   const apiKey = aiCfg.apiKey || '';
   const model = aiCfg.model || 'glm-5.3-flash';
 
-  // If no key configured in development, use graceful offline simulation
-  if (!apiKey || apiKey.length < 5) {
+  // If no custom endpoint or key is configured, use fallback provider or dev offline simulation
+  if (!endpoint || !apiKey || apiKey.length < 5) {
     if (config?.fallback && config.fallback.enabled && config.fallback.sarvamApiKey) {
       return callFallbackProvider({ messages, config, requestId });
     }
 
     return {
-      content: "Namaste! I am FeraSetu AI powered by Fera AI. Your store is connected and all operations are normal. How can I assist your business today?",
+      content: "Namaste! I am FeraSetu AI. Your store is connected and all operations are normal. How can I assist your business today?",
       promptTokens: 150,
       completionTokens: 35,
       latencyMs: Date.now() - startMs,

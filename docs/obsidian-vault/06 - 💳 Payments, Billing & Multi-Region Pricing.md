@@ -74,10 +74,11 @@ WORKOS_CLIENT_ID = "client_..."
 ADMIN_USER_IDS = "user_..."
 ADMIN_JWT_SECRET = "..."
 
-# Fera AI Gateway
-FERA_AI_ENDPOINT = "https://ai.fera-search.tech/v1"
-FERA_AI_API_KEY = "..."
-FERA_AI_MODEL = "glm-5.3-flash"
+# Fera AI Gateways
+GREX_LABS_ENABLED = "true"
+CHEAPER_INFERENCE_ENABLED = "true"
+VAAYA_ENABLED = "true"
+VAAYA_API_KEY = "..." # secret via wrangler secret put
 ```
 
 ### Cloudflare Pages (`frontend/.env` / Pages Variables)

@@ -18,26 +18,11 @@ ADMIN_EMAILS=""
 WORKOS_CLIENT_ID="client_01KZRE47KGSPK84HEP9WNBG9YY"
 WORKOS_API_KEY="sk_test_mock_workos_api_key"
 
-# ─── 2. Fera AI Service (OpenAI-Compatible Backend Cluster) ───────────────────
-# Canonical upstream endpoint: https://ai.fera-search.tech/v1
-AI_ENDPOINT="https://ai.fera-search.tech/v1"
-ai_endpoint="https://ai.fera-search.tech/v1"
-AI_API_BASEURL="https://ai.fera-search.tech/v1"
-ai_api_baseurl="https://ai.fera-search.tech/v1"
-AI_BASE_URL="https://ai.fera-search.tech/v1"
-ai_base_url="https://ai.fera-search.tech/v1"
-FERA_AI_ENDPOINT="https://ai.fera-search.tech/v1"
-FERA_AI_BASE_URL="https://ai.fera-search.tech/v1"
-
-API_AI="your_ai_api_key_here"
-api_ai="your_ai_api_key_here"
-AI_API_KEY="your_ai_api_key_here"
-ai_api_key="your_ai_api_key_here"
-FERA_AI_API_KEY="your_ai_api_key_here"
-
+# ─── 2. Fera AI Service (Active Gateways: GrexLabs, Cheaper Inference, Vaaya AI) ─
+# Optional custom OpenAI-compatible override (deprecated ai.fera-search.tech removed)
+AI_ENDPOINT=""
+API_AI=""
 FERA_AI_MODEL="glm-5.3-flash"
-AI_MODEL="glm-5.3-flash"
-ai_model="glm-5.3-flash"
 
 # ─── 2b. Free & Low-Cost AI Gateways (GrexLabs & Cheaper Inference) ──────────
 # GrexLabs: 'auto:free' works keyless (no API key needed). Set GREX_API_KEY only for paid models like deepseek-v4-pro.
@@ -52,6 +37,12 @@ CHEAPER_INFERENCE_ENABLED="true"
 CHEAPER_INFERENCE_ENDPOINT="https://api.cheaperinference.com/v1"
 CHEAPER_INFERENCE_MODEL="nemotron-3.5-lightning-free"
 CHEAPER_INFERENCE_API_KEY=""
+
+# Vaaya AI fallback gateway: model 'vaaya/free' requires VAAYA_API_KEY
+VAAYA_ENABLED="true"
+VAAYA_ENDPOINT="https://vaaya.ai/api/llm/v1/chat/completions"
+VAAYA_MODEL="vaaya/free"
+VAAYA_API_KEY=""
 
 # ─── 3. Payments & Billing (Migrated to Razorpay) ─────────────────────────────
 PAYMENT_GATEWAY="razorpay"

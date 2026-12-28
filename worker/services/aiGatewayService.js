@@ -70,12 +70,14 @@ export function redactSecrets(val) {
  * @param {object} env - Cloudflare Worker environment bindings
  */
 export function createAiGatewayService(env = {}) {
-  // Fera AI / OpenAI-compatible reasoning config (AI_ENDPOINT / ai_endpoint, AI_API_BASEURL / ai_api_baseurl, and API_AI / api_ai from Worker dev.vars / env)
-  const rawAiEndpoint = env?.AI_ENDPOINT || env?.ai_endpoint || env?.AI_API_BASEURL || env?.ai_api_baseurl || env?.AI_BASE_URL || env?.ai_base_url || env?.FERA_AI_ENDPOINT || env?.FERA_AI_BASE_URL || env?.MODAL_GLM_ENDPOINT || env?.GLM_MODAL_URL || 'https://ai.fera-search.tech/v1';
+  // Optional custom OpenAI-compatible endpoint override (deprecated ai.fera-search.tech removed)
+  const rawAiEndpoint = env?.AI_ENDPOINT || env?.ai_endpoint || env?.AI_API_BASEURL || env?.ai_api_baseurl || env?.AI_BASE_URL || env?.ai_base_url || env?.FERA_AI_ENDPOINT || env?.FERA_AI_BASE_URL || env?.MODAL_GLM_ENDPOINT || env?.GLM_MODAL_URL || '';
   const cleanEndpoint = String(rawAiEndpoint || '').trim().replace(/\/+$/, '');
-  const aiChatEndpoint = cleanEndpoint.endsWith('/chat/completions')
-    ? cleanEndpoint
-    : (cleanEndpoint.endsWith('/v1') ? `${cleanEndpoint}/chat/completions` : `${cleanEndpoint}/v1/chat/completions`);
+  const aiChatEndpoint = cleanEndpoint
+    ? (cleanEndpoint.endsWith('/chat/completions')
+      ? cleanEndpoint
+      : (cleanEndpoint.endsWith('/v1') ? `${cleanEndpoint}/chat/completions` : `${cleanEndpoint}/v1/chat/completions`))
+    : '';
   const aiModel = env?.FERA_AI_MODEL || env?.AI_MODEL || env?.ai_model || env?.MODAL_GLM_MODEL || env?.GLM_MODEL_NAME || 'glm-5.3-flash';
   const aiApiKey = env?.API_AI || env?.api_ai || env?.AI_API_KEY || env?.ai_api_key || env?.FERA_AI_API_KEY || env?.FERA_AI_KEY || env?.OPENAI_API_KEY || env?.MODAL_API_KEY || env?.GLM_MODAL_API_KEY || '';
 
@@ -160,8 +162,8 @@ export function createAiGatewayService(env = {}) {
 
       const startMs = Date.now();
 
-      // Graceful offline emulation if key is not configured in development
-      if (!aiApiKey || aiApiKey.trim().length < 5) {
+      // Graceful offline emulation if no custom endpoint or key is configured
+      if (!aiChatEndpoint || !aiApiKey || aiApiKey.trim().length < 5) {
         if (isProd) {
           const err = new Error("AI provider configuration missing on server");
           err.statusCode = 503;

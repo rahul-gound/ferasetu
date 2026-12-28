@@ -140,7 +140,7 @@ export default function AdminSecurityPage() {
           { name: 'Cross-Origin Resource Sharing (CORS)', status: 'ENFORCED', detail: 'Strict allowlist restricted to verified ferasetu.com domains' },
           { name: 'Zero-Trust Edge IP Firewall', status: 'ACTIVE', detail: 'D1-backed synchronized blocklist with sub-millisecond edge rejection' },
           { name: 'Rate-Limiting Armor', status: 'ACTIVE', detail: 'In-memory sliding window brute-force containment on auth routes' },
-          { name: 'Sovereign Fera AI Cluster Isolation', status: 'VERIFIED', detail: 'Direct cluster proxying to https://ai.fera-search.tech/v1 with secret isolation' }
+          { name: 'Sovereign Fera AI Gateway Isolation', status: 'VERIFIED', detail: 'Server-side AI gateway routing (GrexLabs, Cheaper Inference, Vaaya AI) with strict secret isolation' }
         ],
         recentAlerts: []
       });
@@ -828,8 +828,8 @@ export default function AdminSecurityPage() {
               <div>
                 <h4 className="font-bold text-sm text-white">Sovereign Fera AI Cluster Invariant</h4>
                 <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                  FeraSetu backend communicates directly with the high-performance OpenAI-compatible cluster (<code className="text-orange-400">https://ai.fera-search.tech/v1</code>).
-                  All API secrets (<code className="text-orange-400">API_AI</code>) remain securely enclosed within Cloudflare Workers edge environment and are never leaked to client bundles.
+                  FeraSetu backend routes AI requests through server-side OpenAI-compatible gateways (GrexLabs, Cheaper Inference, and Vaaya AI).
+                  All API secrets remain securely enclosed within the Cloudflare Workers edge environment and are never leaked to client bundles.
                 </p>
               </div>
             </div>

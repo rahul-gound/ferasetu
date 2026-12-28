@@ -5,10 +5,11 @@
 // =============================================================================
 
 export const REASONING_MODELS = {
+  // Optional custom OpenAI-compatible override (set via AI_ENDPOINT + API_AI env vars)
   feraAi: {
     id: 'glm-5.3-flash',
     provider: 'fera_ai',
-    endpoint: 'https://ai.fera-search.tech/v1',
+    endpoint: '',
     isOpenAiCompatible: true,
     reasoningLanguages: ['en'],
     supportsToolCalling: true,
@@ -23,7 +24,7 @@ export const REASONING_MODELS = {
   glm53Flash: {
     id: 'glm-5.3-flash',
     provider: 'fera_ai',
-    endpoint: 'https://ai.fera-search.tech/v1',
+    endpoint: '',
     isOpenAiCompatible: true,
     reasoningLanguages: ['en'],
     supportsToolCalling: true,
@@ -105,6 +106,25 @@ export const REASONING_MODELS = {
     officialPricingSource: 'together_ai',
     officialModelRef: 'nvidia/nemotron-3.5-super',
   },
+  // Vaaya AI free fallback (requires VAAYA_API_KEY) — billed using official Together AI DeepSeek Flash ref pricing
+  vaayaFree: {
+    id: 'vaaya/free',
+    provider: 'vaaya',
+    endpoint: 'https://vaaya.ai/api/llm/v1/chat/completions',
+    isOpenAiCompatible: true,
+    isFreeTier: true,
+    reasoningLanguages: ['en', 'hi'],
+    supportsToolCalling: true,
+    supportsStreaming: true,
+    maxContextTokens: 128000,
+    maxOutputTokens: 4096,
+    pricingUsdPer1kTokens: {
+      input: 0.0003,  // Together AI DeepSeek V4.1 Flash ref: $0.30 / 1M input
+      output: 0.0012, // Together AI DeepSeek V4.1 Flash ref: $1.20 / 1M output
+    },
+    officialPricingSource: 'together_ai',
+    officialModelRef: 'deepseek-v4.1-flash',
+  },
 };
 
 /**
@@ -116,6 +136,7 @@ export const OFFICIAL_API_PRICING_PER_1M_USD = {
   'deepseek-v4': { input: 1.32, output: 3.96, source: 'together_ai', refModel: 'deepseek-v4-pro' },
   'deepseek-v4.1-flash': { input: 0.30, output: 1.20, source: 'together_ai', refModel: 'deepseek-v4.1-flash' },
   'auto:free': { input: 0.30, output: 1.20, source: 'together_ai', refModel: 'deepseek-v4.1-flash' },
+  'vaaya/free': { input: 0.30, output: 1.20, source: 'together_ai', refModel: 'deepseek-v4.1-flash' },
   'nemotron-3.5-lightning-free': { input: 0.15, output: 0.50, source: 'together_ai', refModel: 'nvidia/nemotron-3.5-super' },
   'nemotron-3.5-lightning': { input: 0.15, output: 0.50, source: 'together_ai', refModel: 'nvidia/nemotron-3.5-super' },
   'nemotron': { input: 0.15, output: 0.50, source: 'together_ai', refModel: 'nvidia/nemotron-3.5-super' },

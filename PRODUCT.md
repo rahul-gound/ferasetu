@@ -21,7 +21,7 @@ Direct commerce and digital storefront engine offering 0% marketplace commission
 - Motion & Scroll: Lenis smooth scrolling, GSAP orchestration
 - Micro-interactions: React Bits (`SpotlightCard`, `SplitText`)
 - Design Foundations: Superdesign and OpenDesign
-- Backend: Cloudflare Workers serverless edge architecture (`worker/`), Cloudflare D1 SQL, OpenAI-compatible AI cluster (`https://ai.fera-search.tech/v1`)
+- Backend: Cloudflare Workers serverless edge architecture (`worker/`), Cloudflare D1 SQL, OpenAI-compatible AI gateway chain (GrexLabs, Cheaper Inference, Vaaya AI)
 
 ## Constraints
 - 0% marketplace toll: 100% direct merchant settlement (UPI AutoCollect, Cashfree, Razorpay, direct bank sweeps).

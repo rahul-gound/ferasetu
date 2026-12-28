@@ -14,10 +14,13 @@ WHATSAPP_INTERNAL_SECRET = "ferasetu_wa_secret_2026"
 GREX_LABS_ENABLED = "true"
 GREX_LABS_ENDPOINT = "https://www.grexlabs.in/api/v1"
 GREX_FREE_MODEL = "auto:free"
-GREX_REASONING_MODEL = "deepseek-v4-pro"
+GREX_REASONING_MODEL = "deepseek/deepseek-v4:free"
 CHEAPER_INFERENCE_ENABLED = "true"
 CHEAPER_INFERENCE_ENDPOINT = "https://api.cheaperinference.com/v1"
 CHEAPER_INFERENCE_MODEL = "nemotron-3.5-lightning-free"
+VAAYA_ENABLED = "true"
+VAAYA_ENDPOINT = "https://vaaya.ai/api/llm/v1/chat/completions"
+VAAYA_MODEL = "vaaya/free"
 STALWART_API_URL = "https://mail.ferasetu.com"
 STALWART_ADMIN_USER = "admin@ferasetu.store"
 STALWART_SMTP_HOST = "mail.ferasetu.com"
@@ -34,6 +37,7 @@ TURSO_ORG = "YOUR_TURSO_ORGANIZATION_SLUG"
 # - STALWART_ADMIN_PASS       (Stalwart admin password) OR STALWART_API_TOKEN
 # - STALWART_API_TOKEN        (optional Bearer token instead of STALWART_ADMIN_USER/PASS)
 # - CLOUDFLARE_STORE_ZONE_ID  (ferasetu.store Cloudflare Zone ID for auto DNS records)
+# - VAAYA_API_KEY             (API key for Vaaya AI fallback gateway; run: npx wrangler secret put VAAYA_API_KEY)
 
 # D1 database binding.
 [[d1_databases]]

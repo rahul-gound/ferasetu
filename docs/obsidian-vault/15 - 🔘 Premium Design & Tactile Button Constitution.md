@@ -22,7 +22,7 @@ Every future agent and engineer modifying frontend components must strictly obey
 - **Deep Slate Text (`#0F172A` / `#475569`):** High-contrast legibility under outdoor sunlight and bright counter lamps.
 - **System Typography:** Clean, instant native system UI font stack with tabular figures (`tabular-nums`) for currency and metrics.
 - **Anti-Slop Invariant:** Zero purple/neon gradients, zero floating blurry blobs, zero 3D mascot illustrations, and zero kicker pills with pulsing dots.
-- **Zero Sarvam Invariant:** Powered exclusively by Sovereign FeraSetu AI (`https://ai.fera-search.tech/v1`). Never display or mention Sarvam AI.
+- **Zero Sarvam Invariant:** Powered exclusively by Sovereign FeraSetu AI server-side gateways. Never display or mention Sarvam AI.
 
 ---
 

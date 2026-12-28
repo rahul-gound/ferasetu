@@ -44,7 +44,7 @@ graph TD
 | **Edge Gateway** | `/worker` | Cloudflare Workers, D1 | Subdomain routing, catalog caching, AST builder runtime | [[02 - ⚡ Edge Tier (Cloudflare Workers & D1)]] |
 | **Core API** | `/backend` | Node.js, Express, TS | Auth, orders lifecycle, payments, GST, admin endpoints | [[03 - 🖥️ Core API & Business Logic (Node.js & Express)]] |
 | **Frontend SPA** | `/frontend` | React 19, Vite 8, Tailwind | Shopkeeper dashboard, Fera Pro Studio, store builder | [[04 - 🎨 Frontend & Design System (React 19 & Tailwind)]] |
-| **Fera AI Engine** | `/worker/ai`, `/backend/src/routes/ai.ts` | Fera AI Cluster (`ai.fera-search.tech`) | Multilingual voice copilot, catalog copy, store intelligence | [[05 - 🤖 Fera AI & Sarvam Intelligence]] |
+| **Fera AI Engine** | `/worker/ai`, `/backend/src/routes/ai.ts` | GrexLabs, Cheaper Inference, Vaaya AI | Multilingual voice copilot, catalog copy, store intelligence | [[05 - 🤖 Fera AI & Sarvam Intelligence]] |
 | **Billing & Plans** | `/config/plans.ts`, `/backend/src/config/pricing.ts` | Cashfree, Razorpay, Stripe | 3-tier SaaS pricing (Free, Business, Pro), multi-currency | [[06 - 💳 Payments, Billing & Multi-Region Pricing]] |
 | **GST Invoicing** | `/backend/src/services/` | PDFKit, Tax Engine | B2B/B2C GST compliance, HSN codes, CGST/SGST/IGST | [[07 - 🧾 GST Invoicing & Accounting]] |
 | **Domain Engine** | `/worker/routes/domainRoutes.js` | Cloudflare Custom Hostnames | Wildcard subdomains (`*.ferasetu.com`), custom domains | [[08 - 🌐 Subdomains, Custom Domains & DNS]] |

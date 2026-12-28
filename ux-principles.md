@@ -36,7 +36,7 @@ FeraSetu serves diverse independent commercial operators across 48+ global regio
 
 ## 1.3 Core Brand Identity Tokens
 - **Brand Name:** FeraSetu
-- **AI Engine:** FeraSetu AI / Fera AI (Sovereign OpenAI-compatible cluster: `https://ai.fera-search.tech/v1`)
+- **AI Engine:** FeraSetu AI / Fera AI (Server-side OpenAI-compatible gateway chain: GrexLabs, Cheaper Inference, Vaaya AI)
 - **Primary Brand Color:** Sovereign Blue `#0052FF` (Primary actions, key links, brand focal points)
 - **Accent Color:** Saffron Orange `#EA580C` (Warm trust accents, commercial milestones, badges)
 - **Surface Foundations:** Pure White `#FFFFFF` and Neutral Surface Muted `#F8FAFC`
@@ -561,7 +561,7 @@ Calm Technology requires that software respect the user's attention, operating s
    Every visible button and link must connect to a functional endpoint or modal. Zero dead URLs.
 
 10. The "Third-Party Leak" Anti-Pattern:
-    Never leak AI upstream cluster endpoints (https://ai.fera-search.tech/v1) or secrets to frontend clients.
+    Never leak AI upstream gateway endpoints or secrets to frontend clients.
 ```
 
 ---

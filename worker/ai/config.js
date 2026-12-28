@@ -23,11 +23,11 @@ export const TIMEOUTS = {
 
 /**
  * Helper to normalize chat completions endpoint for OpenAI-compatible services.
- * Handles base URLs like 'https://ai.fera-search.tech/v1' as well as explicit '/chat/completions'.
+ * Returns '' when empty (deprecated ai.fera-search.tech default removed).
  */
-export function normalizeChatEndpoint(endpoint = 'https://ai.fera-search.tech/v1') {
+export function normalizeChatEndpoint(endpoint = '') {
   const trimmed = String(endpoint || '').trim().replace(/\/+$/, '');
-  if (!trimmed) return 'https://ai.fera-search.tech/v1/chat/completions';
+  if (!trimmed) return '';
   if (trimmed.endsWith('/chat/completions')) return trimmed;
   if (trimmed.endsWith('/v1')) return `${trimmed}/chat/completions`;
   return `${trimmed}/v1/chat/completions`;
@@ -35,19 +35,20 @@ export function normalizeChatEndpoint(endpoint = 'https://ai.fera-search.tech/v1
 
 /**
  * Resolve provider configuration using Cloudflare Worker env bindings or process.env.
+ * Active gateways: GrexLabs, Cheaper Inference, and Vaaya AI.
+ * Custom OpenAI-compatible override is used only when AI_ENDPOINT / FERA_AI_ENDPOINT is explicitly set.
  * @param {Record<string, any>} env
  */
 export function getProviderConfig(env = {}) {
-  // Canonical Fera AI endpoint (OpenAI-compatible)
-  // Supports AI_ENDPOINT / ai_endpoint, AI_API_BASEURL / ai_api_baseurl, and API_AI / api_ai from Cloudflare Worker env / dev.vars
-  const rawAiEndpoint = env.AI_ENDPOINT || env.ai_endpoint || env.AI_API_BASEURL || env.ai_api_baseurl || env.AI_BASE_URL || env.ai_base_url || env.FERA_AI_ENDPOINT || env.FERA_AI_BASE_URL || env.MODAL_GLM_ENDPOINT || env.GLM_MODAL_URL || 'https://ai.fera-search.tech/v1';
+  // Optional custom OpenAI-compatible endpoint override (no default; deprecated ai.fera-search.tech removed)
+  const rawAiEndpoint = env.AI_ENDPOINT || env.ai_endpoint || env.AI_API_BASEURL || env.ai_api_baseurl || env.AI_BASE_URL || env.ai_base_url || env.FERA_AI_ENDPOINT || env.FERA_AI_BASE_URL || env.MODAL_GLM_ENDPOINT || env.GLM_MODAL_URL || '';
   const chatCompletionsEndpoint = normalizeChatEndpoint(rawAiEndpoint);
   const aiApiKey = env.API_AI || env.api_ai || env.AI_API_KEY || env.ai_api_key || env.FERA_AI_API_KEY || env.FERA_AI_KEY || env.OPENAI_API_KEY || env.MODAL_API_KEY || env.GLM_MODAL_API_KEY || '';
   const aiModel = env.FERA_AI_MODEL || env.AI_MODEL || env.ai_model || env.MODAL_GLM_MODEL || env.GLM_MODEL_NAME || 'glm-5.3-flash';
 
   const feraAiConfig = {
     provider: 'fera_ai',
-    baseUrl: rawAiEndpoint.trim().replace(/\/+$/, ''),
+    baseUrl: String(rawAiEndpoint || '').trim().replace(/\/+$/, ''),
     endpoint: chatCompletionsEndpoint,
     apiKey: aiApiKey,
     model: aiModel,
@@ -60,11 +61,15 @@ export function getProviderConfig(env = {}) {
   const grexEndpoint = normalizeChatEndpoint(env.GREX_LABS_ENDPOINT || env.GREX_ENDPOINT || 'https://www.grexlabs.in/api/v1');
   const grexApiKey = env.GREX_API_KEY || env.GREX_LABS_API_KEY || '';
   const grexFreeModel = env.GREX_FREE_MODEL || 'auto:free';
-  const grexReasoningModel = env.GREX_REASONING_MODEL || 'deepseek-v4-pro';
+  const grexReasoningModel = env.GREX_REASONING_MODEL || 'deepseek/deepseek-v4:free';
 
   const cheaperInferenceEndpoint = normalizeChatEndpoint(env.CHEAPER_INFERENCE_ENDPOINT || 'https://api.cheaperinference.com/v1');
   const cheaperInferenceApiKey = env.CHEAPER_INFERENCE_API_KEY || env.CHEAPERINFERENCE_API_KEY || '';
   const cheaperInferenceModel = env.CHEAPER_INFERENCE_MODEL || 'nemotron-3.5-lightning-free';
+
+  const vaayaEndpoint = normalizeChatEndpoint(env.VAAYA_ENDPOINT || env.VAAYA_API_ENDPOINT || 'https://vaaya.ai/api/llm/v1/chat/completions');
+  const vaayaApiKey = env.VAAYA_API_KEY || env.VAAYA_KEY || '';
+  const vaayaModel = env.VAAYA_MODEL || 'vaaya/free';
 
   return {
     feraAi: feraAiConfig,
@@ -89,6 +94,14 @@ export function getProviderConfig(env = {}) {
       apiKey: cheaperInferenceApiKey,
       model: cheaperInferenceModel,
       timeoutMs: Number(env.CHEAPER_INFERENCE_TIMEOUT_MS) || 20000,
+    },
+    vaaya: {
+      provider: 'vaaya',
+      enabled: env.VAAYA_ENABLED !== 'false',
+      endpoint: vaayaEndpoint,
+      apiKey: vaayaApiKey,
+      model: vaayaModel,
+      timeoutMs: Number(env.VAAYA_TIMEOUT_MS) || 20000,
     },
     sarvamTranslate: {
       provider: 'sarvam',

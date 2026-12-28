@@ -50,6 +50,9 @@ export function resolveOfficialModelPricing(modelId = '') {
   if (key.includes('nemotron')) {
     return OFFICIAL_API_PRICING_PER_1M_USD['nemotron-3.5-lightning-free'];
   }
+  if (key.includes('vaaya')) {
+    return OFFICIAL_API_PRICING_PER_1M_USD['vaaya/free'];
+  }
   if (key.includes('glm')) {
     return OFFICIAL_API_PRICING_PER_1M_USD['glm-5.3-flash'];
   }
@@ -98,6 +101,7 @@ export function calculateDynamicCredits({
     isFreeTier ||
     String(model).includes(':free') ||
     String(model).endsWith('-free') ||
+    String(model).endsWith('/free') ||
     provider === 'fera_ai_simulation' ||
     provider === 'modal_simulation'
   );

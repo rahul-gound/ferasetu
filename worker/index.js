@@ -4084,47 +4084,6 @@ RULES:
 }
 
 /**
- * Call Fera AI with retry and timeout handling.
- */
-async function callFeraAI({ messages, model, isComplex, aiApiKey, requestId, aiBaseUrl }) {
-  const FERA_AI_BASE_URL = aiBaseUrl || 'https://ai.fera-search.tech/v1';
-  const timeout = isComplex ? 90_000 : 30_000;
-  const maxTokens = isComplex ? 2048 : 1024;
-
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeout);
-
-  let response;
-  try {
-    response = await fetch(`${FERA_AI_BASE_URL}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${aiApiKey}`,
-        'X-Request-ID': requestId,
-      },
-      body: JSON.stringify({ model, messages, temperature: 0.45, max_tokens: maxTokens }),
-      signal: controller.signal,
-    });
-  } catch (err) {
-    clearTimeout(timer);
-    if (err.name === 'AbortError') throw new HttpError('AI request timed out. Please try again.', 504);
-    throw new HttpError('AI service temporarily unavailable. Please try again.', 503);
-  }
-  clearTimeout(timer);
-
-  if (!response.ok) {
-    const errBody = await response.json().catch(() => ({}));
-    if (response.status === 401) throw new HttpError('AI service authentication error.', 503);
-    if (response.status === 429) throw new HttpError('AI service busy. Please wait a moment and try again.', 429);
-    throw new HttpError(`AI service error (${response.status}).`, 503, errBody);
-  }
-
-  const data = await response.json();
-  return data?.choices?.[0]?.message?.content ?? '';
-}
-
-/**
  * Main handler for POST /api/v1/ai/chat and POST /api/ai/chat
  * The primary FeraSetu AI endpoint. Verifies auth, loads shop context,
  * atomically reserves credits in D1, executes through Fera Router,

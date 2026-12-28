@@ -147,11 +147,11 @@ router.get('/', authenticate, (req: AuthenticatedRequest, res: Response): void =
     {
       id: 'fera-ai',
       name: 'FeraSetu AI Engine',
-      description: 'Sovereign OpenAI-compatible AI cluster at ai.fera-search.tech for product grounding and audio inventory sidekick.',
+      description: 'Server-side OpenAI-compatible AI gateway chain (GrexLabs, Cheaper Inference, Vaaya AI) for product grounding and audio inventory sidekick.',
       category: 'ai',
       status: 'connected',
       badge: 'Sovereign AI',
-      connectedDetails: 'Live endpoint connected at https://ai.fera-search.tech/v1',
+      connectedDetails: 'Active server-side gateway routing configured',
     },
     {
       id: 'stitch-mcp',

@@ -55,10 +55,10 @@ When the user shares a screenshot or photo of the UI:
 
 ## 7. Cloudflare Worker Backend Architecture & AI Secrets Invariant
 - **Backend Environment:** FeraSetu's primary production backend runs serverless on Cloudflare Workers (`worker/`), NOT on Node.js Express.
-- **AI Upstream Endpoint:** The OpenAI-compatible backend endpoint variable is `AI_ENDPOINT` (or `ai_endpoint`), set to `https://ai.fera-search.tech/v1`.
+- **AI Upstream Gateways:** Active OpenAI-compatible backend gateways are GrexLabs (`auto:free` / `deepseek/deepseek-v4:free`), Cheaper Inference (`nemotron-3.5-lightning-free`), and Vaaya AI (`vaaya/free`, requires `VAAYA_API_KEY`). Optional custom overrides use `AI_ENDPOINT` / `API_AI`. (Deprecated `https://ai.fera-search.tech/v1` has been removed.)
 - **AI Secret Key:** The secret key is `API_AI` (or `api_ai`), configured in `worker/.dev.vars` for local development and Cloudflare Worker secrets for production.
 - **Strict Frontend Isolation:** Neither `AI_ENDPOINT` nor `API_AI` must ever be leaked, shown in client responses, or called directly by the frontend. The frontend communicates exclusively with `/api/v1/ai/chat` (or `/api/ai/chat`) on the Cloudflare Worker backend.
-- **Zero Sarvam Invariant:** We do NOT use Sarvam AI. NEVER show or mention "Powered by Sarvam", "Sarvam", or "savram" anywhere in UI pages, legal modals, privacy policies, system prompts, or merchant facing copy. The AI engine is branded exclusively as **FeraSetu AI** / **Fera AI** powered by our OpenAI-compatible backend cluster (`https://ai.fera-search.tech/v1`).
+- **Zero Sarvam Invariant:** We do NOT use Sarvam AI. NEVER show or mention "Powered by Sarvam", "Sarvam", or "savram" anywhere in UI pages, legal modals, privacy policies, system prompts, or merchant facing copy. The AI engine is branded exclusively as **FeraSetu AI** / **Fera AI** powered by our server-side OpenAI-compatible gateway chain.
 
 ## 8. Mandatory Pre-Push Quality Gates (ui-1-test.md through ui-9-test.md)
 - **Pre-Push Quality Rule:** Before any git push or major release, EVERY agent and developer MUST audit and verify changes against all 9 quality gates:

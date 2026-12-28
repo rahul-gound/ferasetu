@@ -503,8 +503,7 @@ const testEnv = {
   ADMIN_USER_IDS: 'user_superadmin_1',
   ADMIN_EMAILS: 'superadmin@ferasetu.com',
   CLOUDFLARE_MASTER_KEY: 'test-master-key-32-bytes-length!',
-  AI_ENDPOINT: 'https://ai.fera-search.tech/v1',
-  API_AI: 'mock-ai-test-key'
+  VAAYA_API_KEY: 'mock-vaaya-test-key'
 };
 
 console.log('\n======================================================');

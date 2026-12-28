@@ -154,7 +154,7 @@ export default function HowItWorksFeraAIShowcase({ onStart, market = 'IN' }: How
               </h3>
 
               <p className="text-sm text-slate-300 leading-relaxed">
-                Powered by FeraSetu's high-speed AI cluster at <code>ai.fera-search.tech</code>, Fera AI understands local inventory, regional dialects, and commerce workflows. It writes WhatsApp invoices, predicts restocking needs, and resolves customer questions automatically.
+                Powered by FeraSetu's isolated AI gateway stack, Fera AI understands local inventory, regional dialects, and commerce workflows. It writes WhatsApp invoices, predicts restocking needs, and resolves customer questions automatically.
               </p>
 
               {/* Interactive Task Tabs */}

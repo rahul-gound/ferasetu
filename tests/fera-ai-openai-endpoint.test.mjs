@@ -2,19 +2,21 @@
  * Test Suite: Fera AI OpenAI-Compatible Endpoint & Secret Verification
  * =============================================================================
  * Validates:
- * 1. Resolution of FERA_AI_ENDPOINT ("https://ai.fera-search.tech/v1") & FERA_AI_API_KEY
- * 2. Normalization of chat completions endpoint
+ * 1. Resolution of optional custom AI_ENDPOINT / FERA_AI_ENDPOINT (no deprecated ai.fera-search.tech default)
+ * 2. Normalization of chat completions endpoint (empty string when unset)
  * 3. OpenAI-compatible payload structure (POST, Bearer auth, model, messages)
  * 4. OpenAI-compatible response parsing & think-tag cleanup
  * 5. Strict Zero-Secret-Leak Invariant (keys never exposed in responses or errors)
- * 6. Offline simulation in dev environment
- * 7. Verification that frontend is not calling or exposed to private AI endpoint
+ * 6. Offline simulation when no endpoint/key configured
+ * 7. Active gateway chain (GrexLabs, Cheaper Inference, Vaaya AI) verification
  * =============================================================================
  */
 
 import assert from 'node:assert/strict';
 import { getProviderConfig, normalizeChatEndpoint } from '../worker/ai/config.js';
 import { callFeraAi, FeraAiError } from '../worker/ai/providers/feraAi.js';
+import { callVaaya, tryFreeGatewayChain } from '../worker/ai/providers/freeGateways.js';
+import { calculateDynamicCredits } from '../worker/ai/usage.js';
 import { createAiGatewayService } from '../worker/services/aiGatewayService.js';
 import { feraRouter } from '../worker/ai/router.js';
 
@@ -41,75 +43,73 @@ console.log('\n🤖 Running Fera AI OpenAI-Compatible Endpoint Test Suite...\n')
 // -----------------------------------------------------------------------------
 console.log('--- Suite 1: Endpoint & Secret Configuration Resolution ---');
 
-await test('normalizeChatEndpoint: Correctly appends /chat/completions to base URL', () => {
+await test('normalizeChatEndpoint: Appends /chat/completions and returns empty string when unset', () => {
   assert.equal(
-    normalizeChatEndpoint('https://ai.fera-search.tech/v1'),
-    'https://ai.fera-search.tech/v1/chat/completions'
+    normalizeChatEndpoint('https://custom-llm.example.com/v1'),
+    'https://custom-llm.example.com/v1/chat/completions'
   );
   assert.equal(
-    normalizeChatEndpoint('https://ai.fera-search.tech/v1/'),
-    'https://ai.fera-search.tech/v1/chat/completions'
+    normalizeChatEndpoint('https://custom-llm.example.com/v1/'),
+    'https://custom-llm.example.com/v1/chat/completions'
   );
   assert.equal(
-    normalizeChatEndpoint('https://ai.fera-search.tech/v1/chat/completions'),
-    'https://ai.fera-search.tech/v1/chat/completions'
+    normalizeChatEndpoint('https://custom-llm.example.com/v1/chat/completions'),
+    'https://custom-llm.example.com/v1/chat/completions'
   );
-  assert.equal(
-    normalizeChatEndpoint(''),
-    'https://ai.fera-search.tech/v1/chat/completions'
-  );
+  assert.equal(normalizeChatEndpoint(''), '');
 });
 
-await test('getProviderConfig: Resolves AI_ENDPOINT and API_AI from env/dev.vars', () => {
+await test('getProviderConfig: Resolves optional custom AI_ENDPOINT and API_AI from env/dev.vars', () => {
   const mockEnv = {
-    AI_ENDPOINT: 'https://ai.fera-search.tech/v1',
+    AI_ENDPOINT: 'https://custom-llm.example.com/v1',
     API_AI: 'secret_api_ai_token_999',
   };
 
   const config = getProviderConfig(mockEnv);
 
-  assert.equal(config.feraAi.endpoint, 'https://ai.fera-search.tech/v1/chat/completions');
+  assert.equal(config.feraAi.endpoint, 'https://custom-llm.example.com/v1/chat/completions');
   assert.equal(config.feraAi.apiKey, 'secret_api_ai_token_999');
   assert.equal(config.feraAi.model, 'glm-5.3-flash');
 });
 
 await test('getProviderConfig: Resolves lowercase ai_endpoint and api_ai from env/dev.vars', () => {
   const mockEnv = {
-    ai_endpoint: 'https://ai.fera-search.tech/v1',
+    ai_endpoint: 'https://custom-llm.example.com/v1',
     api_ai: 'lowercase_api_ai_secret',
   };
 
   const config = getProviderConfig(mockEnv);
 
-  assert.equal(config.feraAi.endpoint, 'https://ai.fera-search.tech/v1/chat/completions');
+  assert.equal(config.feraAi.endpoint, 'https://custom-llm.example.com/v1/chat/completions');
   assert.equal(config.feraAi.apiKey, 'lowercase_api_ai_secret');
 });
 
 await test('getProviderConfig: Resolves FERA_AI_ENDPOINT and FERA_AI_API_KEY from env', () => {
   const mockEnv = {
-    FERA_AI_ENDPOINT: 'https://ai.fera-search.tech/v1',
+    FERA_AI_ENDPOINT: 'https://custom-llm.example.com/v1',
     FERA_AI_API_KEY: 'test_secret_key_fera_123',
     FERA_AI_MODEL: 'glm-5.3-flash',
   };
 
   const config = getProviderConfig(mockEnv);
 
-  assert.equal(config.feraAi.endpoint, 'https://ai.fera-search.tech/v1/chat/completions');
+  assert.equal(config.feraAi.endpoint, 'https://custom-llm.example.com/v1/chat/completions');
   assert.equal(config.feraAi.apiKey, 'test_secret_key_fera_123');
   assert.equal(config.feraAi.model, 'glm-5.3-flash');
   assert.equal(config.feraAi.isOpenAiCompatible, true);
 
   // Backward compatibility alias: modal config matches feraAi
-  assert.equal(config.modal.endpoint, 'https://ai.fera-search.tech/v1/chat/completions');
+  assert.equal(config.modal.endpoint, 'https://custom-llm.example.com/v1/chat/completions');
   assert.equal(config.modal.apiKey, 'test_secret_key_fera_123');
 });
 
-await test('getProviderConfig: Falls back cleanly to default https://ai.fera-search.tech/v1 when unset', () => {
+await test('getProviderConfig: Has no deprecated ai.fera-search.tech default when unset', () => {
   const emptyEnv = {};
   const config = getProviderConfig(emptyEnv);
 
-  assert.equal(config.feraAi.endpoint, 'https://ai.fera-search.tech/v1/chat/completions');
-  assert.equal(config.feraAi.baseUrl, 'https://ai.fera-search.tech/v1');
+  assert.equal(config.feraAi.endpoint, '');
+  assert.equal(config.feraAi.baseUrl, '');
+  assert.equal(JSON.stringify(config).includes('fera-search.tech'), false);
   assert.equal(config.feraAi.model, 'glm-5.3-flash');
 });
 
@@ -160,7 +160,7 @@ await test('callFeraAi: Correctly dispatches OpenAI-compatible POST request and 
   try {
     const config = {
       feraAi: {
-        endpoint: 'https://ai.fera-search.tech/v1/chat/completions',
+        endpoint: 'https://custom-llm.example.com/v1/chat/completions',
         apiKey: 'secret_key_openai_compatible',
         model: 'glm-5.3-flash',
       },
@@ -175,7 +175,7 @@ await test('callFeraAi: Correctly dispatches OpenAI-compatible POST request and 
     });
 
     // Verify URL and Headers
-    assert.equal(capturedUrl, 'https://ai.fera-search.tech/v1/chat/completions');
+    assert.equal(capturedUrl, 'https://custom-llm.example.com/v1/chat/completions');
     assert.equal(capturedHeaders['Authorization'], 'Bearer secret_key_openai_compatible');
     assert.equal(capturedHeaders['Content-Type'], 'application/json');
     assert.equal(capturedHeaders['X-Request-ID'], 'req-test-uuid');
@@ -205,7 +205,7 @@ console.log('\n--- Suite 3: Secret Protection & Offline Emulation ---');
 await test('callFeraAi: Graceful offline emulation when API key is missing in development', async () => {
   const config = {
     feraAi: {
-      endpoint: 'https://ai.fera-search.tech/v1/chat/completions',
+      endpoint: '',
       apiKey: '',
       model: 'glm-5.3-flash',
     },
@@ -240,7 +240,7 @@ await test('aiGatewayService: Dispatches through OpenAI-compatible endpoint with
 
   try {
     const env = {
-      AI_ENDPOINT: 'https://ai.fera-search.tech/v1',
+      AI_ENDPOINT: 'https://custom-llm.example.com/v1',
       API_AI: 'gw_secret_token_live',
       FERA_AI_MODEL: 'glm-5.3-flash',
     };
@@ -290,7 +290,7 @@ await test('feraRouter: Successfully routes through Fera AI config and returns s
 
   try {
     const env = {
-      FERA_AI_ENDPOINT: 'https://ai.fera-search.tech/v1',
+      FERA_AI_ENDPOINT: 'https://custom-llm.example.com/v1',
       FERA_AI_API_KEY: 'secret_router_integration_key',
     };
 
@@ -310,7 +310,139 @@ await test('feraRouter: Successfully routes through Fera AI config and returns s
     // Verify that the private endpoint and secret key are NEVER leaked in response
     const jsonString = JSON.stringify(response);
     assert.equal(jsonString.includes('secret_router_integration_key'), false);
-    assert.equal(jsonString.includes('https://ai.fera-search.tech'), false);
+    assert.equal(jsonString.includes('https://custom-llm.example.com'), false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+// -----------------------------------------------------------------------------
+// Suite 5: Vaaya AI Fallback Gateway Integration
+// -----------------------------------------------------------------------------
+console.log('\n--- Suite 5: Vaaya AI Fallback Gateway Integration ---');
+
+await test('getProviderConfig: Resolves Vaaya AI defaults and VAAYA_API_KEY', () => {
+  const defaultCfg = getProviderConfig({});
+  assert.equal(defaultCfg.vaaya.enabled, true);
+  assert.equal(defaultCfg.vaaya.endpoint, 'https://vaaya.ai/api/llm/v1/chat/completions');
+  assert.equal(defaultCfg.vaaya.model, 'vaaya/free');
+  assert.equal(defaultCfg.vaaya.apiKey, '');
+
+  const customCfg = getProviderConfig({
+    VAAYA_API_KEY: 'vaaya_secret_test_key',
+    VAAYA_ENDPOINT: 'https://vaaya.ai/api/llm/v1',
+  });
+  assert.equal(customCfg.vaaya.endpoint, 'https://vaaya.ai/api/llm/v1/chat/completions');
+  assert.equal(customCfg.vaaya.apiKey, 'vaaya_secret_test_key');
+});
+
+await test('callVaaya: Rejects when VAAYA_API_KEY is missing', async () => {
+  const config = getProviderConfig({});
+  await assert.rejects(
+    () => callVaaya({
+      messages: [{ role: 'user', content: 'Hello' }],
+      config,
+      requestId: 'req-vaaya-missing-key',
+    }),
+    (err) => err.statusCode === 401 && err.provider === 'vaaya'
+  );
+});
+
+await test('callVaaya: Dispatches OpenAI-compatible POST with Bearer auth and flags free tier', async () => {
+  let capturedUrl = null;
+  let capturedHeaders = null;
+  let capturedBody = null;
+  const originalFetch = globalThis.fetch;
+
+  globalThis.fetch = async (url, options) => {
+    capturedUrl = url;
+    capturedHeaders = options.headers;
+    capturedBody = JSON.parse(options.body);
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({
+        model: 'vaaya/free',
+        choices: [{ message: { content: 'Vaaya fallback response' } }],
+        usage: { prompt_tokens: 30, completion_tokens: 12 },
+      }),
+    };
+  };
+
+  try {
+    const config = getProviderConfig({ VAAYA_API_KEY: 'vaaya_live_mock_key' });
+    const result = await callVaaya({
+      messages: [{ role: 'user', content: 'Check today status' }],
+      config,
+      requestId: 'req-vaaya-ok',
+    });
+
+    assert.equal(capturedUrl, 'https://vaaya.ai/api/llm/v1/chat/completions');
+    assert.equal(capturedHeaders['Authorization'], 'Bearer vaaya_live_mock_key');
+    assert.equal(capturedBody.model, 'vaaya/free');
+    assert.equal(result.content, 'Vaaya fallback response');
+    assert.equal(result.provider, 'vaaya');
+    assert.equal(result.isFreeTier, true);
+
+    const billing = calculateDynamicCredits({
+      model: result.model,
+      provider: result.provider,
+      promptTokens: result.promptTokens,
+      completionTokens: result.completionTokens,
+      isFreeTier: result.isFreeTier,
+    });
+    assert.equal(billing.upstreamFree, true);
+    assert.equal(billing.officialPricingSource, 'together_ai');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+await test('tryFreeGatewayChain: Skips Vaaya without key, falls back to Vaaya when primary gateways fail', async () => {
+  const calledUrls = [];
+  const originalFetch = globalThis.fetch;
+
+  globalThis.fetch = async (url) => {
+    calledUrls.push(url);
+    if (url.includes('grexlabs.in')) {
+      return { ok: false, status: 503, text: async () => 'Service Unavailable' };
+    }
+    if (url.includes('vaaya.ai')) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          model: 'vaaya/free',
+          choices: [{ message: { content: 'Served by Vaaya fallback' } }],
+          usage: { prompt_tokens: 20, completion_tokens: 10 },
+        }),
+      };
+    }
+    return { ok: false, status: 500, text: async () => 'Unexpected URL' };
+  };
+
+  try {
+    const noKeyResult = await tryFreeGatewayChain({
+      messages: [{ role: 'user', content: 'Hi' }],
+      config: getProviderConfig({}),
+      requestId: 'req-chain-nokey',
+    });
+    assert.equal(noKeyResult, null);
+    assert.equal(calledUrls.some((u) => u.includes('vaaya.ai')), false);
+
+    calledUrls.length = 0;
+    const withKeyResult = await tryFreeGatewayChain({
+      messages: [{ role: 'user', content: 'Hi' }],
+      config: getProviderConfig({ VAAYA_API_KEY: 'vaaya_chain_key' }),
+      requestId: 'req-chain-vaaya',
+    });
+    assert.ok(withKeyResult);
+    assert.equal(withKeyResult.provider, 'vaaya');
+    assert.equal(withKeyResult.model, 'vaaya/free');
+    assert.equal(withKeyResult.content, 'Served by Vaaya fallback');
+    assert.equal(withKeyResult.fallbackUsed, true);
+    assert.equal(withKeyResult.isFreeTier, true);
+    assert.equal(calledUrls.some((u) => u.includes('vaaya.ai/api/llm/v1/chat/completions')), true);
   } finally {
     globalThis.fetch = originalFetch;
   }

@@ -5,6 +5,8 @@
 //    - Flagship tier (when GREX_API_KEY is set): 'deepseek-v4-pro'
 // 2. Cheaper Inference (https://api.cheaperinference.com/v1/chat/completions)
 //    - Model: 'nemotron-3.5-lightning-free'
+// 3. Vaaya AI (https://vaaya.ai/api/llm/v1/chat/completions)
+//    - Model: 'vaaya/free' (requires VAAYA_API_KEY)
 // Strictly server-side: API keys and private endpoints never leak to clients.
 // =============================================================================
 
@@ -15,6 +17,11 @@ export class FreeGatewayError extends Error {
     this.provider = provider;
     this.statusCode = statusCode;
   }
+}
+
+function isFreeModelId(model = '') {
+  const s = String(model || '');
+  return s.includes(':free') || s.endsWith('-free') || s.endsWith('/free') || s === 'auto:free';
 }
 
 function stripThinkingTags(text = '') {
@@ -55,6 +62,8 @@ async function callOpenAiCompatible({
 
   const headers = {
     'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    'User-Agent': 'FeraSetu-Worker/1.0',
     'X-Request-ID': requestId,
   };
   if (apiKey && String(apiKey).trim().length > 0) {
@@ -77,7 +86,9 @@ async function callOpenAiCompatible({
     clearTimeout(timer);
 
     if (!response.ok) {
-      throw new FreeGatewayError(`${provider} returned HTTP ${response.status}`, provider, response.status);
+      const errBody = await response.text().catch(() => '');
+      const snippet = errBody ? `: ${errBody.slice(0, 200)}` : '';
+      throw new FreeGatewayError(`${provider} returned HTTP ${response.status}${snippet}`, provider, response.status);
     }
 
     const data = await response.json();
@@ -89,7 +100,7 @@ async function callOpenAiCompatible({
     }
 
     const { promptTokens, completionTokens } = extractUsage(data, messages, content);
-    const isFreeModel = String(model).includes(':free') || String(model).endsWith('-free') || model === 'auto:free';
+    const isFreeModel = isFreeModelId(model);
 
     return {
       content,
@@ -175,9 +186,42 @@ export async function callCheaperInference({
 }
 
 /**
+ * Call Vaaya AI OpenAI-compatible gateway.
+ * Model defaults to 'vaaya/free' and requires VAAYA_API_KEY.
+ */
+export async function callVaaya({
+  messages,
+  config,
+  requestId,
+  model,
+  maxTokens = 1024,
+  temperature = 0.45,
+}) {
+  const vaayaCfg = config?.vaaya || {};
+  const apiKey = vaayaCfg.apiKey ? String(vaayaCfg.apiKey).trim() : '';
+  if (!apiKey) {
+    throw new FreeGatewayError('Vaaya AI requires VAAYA_API_KEY', 'vaaya', 401);
+  }
+
+  const selectedModel = model || vaayaCfg.model || 'vaaya/free';
+
+  return callOpenAiCompatible({
+    provider: 'vaaya',
+    endpoint: vaayaCfg.endpoint || 'https://vaaya.ai/api/llm/v1/chat/completions',
+    model: selectedModel,
+    apiKey,
+    messages,
+    requestId,
+    timeoutMs: vaayaCfg.timeoutMs || 20000,
+    maxTokens,
+    temperature,
+  });
+}
+
+/**
  * Smart free-first gateway chain routed by task complexity:
- * - Complex / analytical queries: GrexLabs DeepSeek V4 Pro (if key set) -> Cheaper Inference nemotron-3.5-lightning-free -> GrexLabs auto:free
- * - Simple / standard queries: GrexLabs auto:free (keyless!) -> Cheaper Inference nemotron-3.5-lightning-free
+ * - Complex / analytical queries: GrexLabs DeepSeek V4 Pro (if key set) -> Cheaper Inference nemotron-3.5-lightning-free -> GrexLabs auto:free -> Vaaya AI vaaya/free (if VAAYA_API_KEY set)
+ * - Simple / standard queries: GrexLabs auto:free (keyless!) -> Cheaper Inference nemotron-3.5-lightning-free -> Vaaya AI vaaya/free (if VAAYA_API_KEY set)
  *
  * Returns null if all free/cheap gateways fail so caller can fall back to primary Fera AI cluster.
  */
@@ -191,19 +235,25 @@ export async function tryFreeGatewayChain({
 }) {
   const grexCfg = config?.grexLabs || {};
   const ciCfg = config?.cheaperInference || {};
+  const vaayaCfg = config?.vaaya || {};
   const attempts = [];
 
   const hasCiKey = Boolean(ciCfg.apiKey && String(ciCfg.apiKey).trim().length > 0);
+  const hasVaayaKey = Boolean(vaayaCfg.apiKey && String(vaayaCfg.apiKey).trim().length > 0);
 
   if (grexCfg.enabled !== false) {
-    if (complexity === 'complex' && grexCfg.apiKey) {
+    const reasoningModel = grexCfg.reasoningModel || 'deepseek/deepseek-v4:free';
+    const freeModel = grexCfg.freeModel || 'auto:free';
+
+    // Keyless free reasoning models (e.g. deepseek/deepseek-v4:free) work with zero GREX_API_KEY
+    if (complexity === 'complex' && (grexCfg.apiKey || isFreeModelId(reasoningModel))) {
       attempts.push({
-        label: 'grexlabs:deepseek-v4',
+        label: `grexlabs:${reasoningModel}`,
         fn: () => callGrexLabs({
           messages,
           config,
           requestId,
-          model: grexCfg.reasoningModel || 'deepseek-v4-pro',
+          model: reasoningModel,
           maxTokens: Math.max(maxTokens, 1536),
           temperature,
         }),
@@ -224,17 +274,19 @@ export async function tryFreeGatewayChain({
     }
 
     // Keyless GrexLabs auto:free (verified live with zero API key!)
-    attempts.push({
-      label: 'grexlabs:auto:free',
-      fn: () => callGrexLabs({
-        messages,
-        config,
-        requestId,
-        model: grexCfg.freeModel || 'auto:free',
-        maxTokens,
-        temperature,
-      }),
-    });
+    if (!attempts.some((a) => a.label === `grexlabs:${freeModel}`)) {
+      attempts.push({
+        label: `grexlabs:${freeModel}`,
+        fn: () => callGrexLabs({
+          messages,
+          config,
+          requestId,
+          model: freeModel,
+          maxTokens,
+          temperature,
+        }),
+      });
+    }
   }
 
   // Secondary gateway: Cheaper Inference (only attempt when API key is configured)
@@ -246,6 +298,22 @@ export async function tryFreeGatewayChain({
         config,
         requestId,
         model: ciCfg.model || 'nemotron-3.5-lightning-free',
+        maxTokens,
+        temperature,
+      }),
+    });
+  }
+
+  // Fallback gateway: Vaaya AI (requires VAAYA_API_KEY)
+  if (vaayaCfg.enabled !== false && hasVaayaKey && !attempts.some((a) => a.label.startsWith('vaaya'))) {
+    const vaayaModel = vaayaCfg.model || 'vaaya/free';
+    attempts.push({
+      label: `vaaya:${vaayaModel}`,
+      fn: () => callVaaya({
+        messages,
+        config,
+        requestId,
+        model: vaayaModel,
         maxTokens,
         temperature,
       }),

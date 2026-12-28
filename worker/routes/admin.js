@@ -296,7 +296,7 @@ export async function handleAdminRoutes(request, env) {
             { name: "Cross-Origin Resource Sharing (CORS)", status: "ENFORCED", detail: "Strict allowlist restricted to verified ferasetu.com and dev origins" },
             { name: "Zero-Trust Edge IP Firewall", status: "ACTIVE", detail: "D1-backed synchronized blocklist with sub-millisecond edge rejection" },
             { name: "Rate-Limiting Armor", status: "ACTIVE", detail: "In-memory sliding window brute-force containment on auth routes" },
-            { name: "Sovereign Fera AI Cluster Isolation", status: "VERIFIED", detail: "Direct cluster proxying to https://ai.fera-search.tech/v1 with secret isolation" }
+            { name: "Sovereign Fera AI Gateway Isolation", status: "VERIFIED", detail: "Server-side AI gateway routing (GrexLabs, Cheaper Inference, Vaaya AI) with strict secret isolation" }
           ],
           recentAlerts: recentAlertsResult.results || []
         }

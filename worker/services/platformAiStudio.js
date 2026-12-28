@@ -4,16 +4,16 @@
  *
  * Implements conversational, contextual website customization:
  * 1. Understands website purpose, existing configuration, and brand tokens.
- * 2. Connects securely to backend FeraSetu AI cluster (https://ai.fera-search.tech/v1).
- *    Strictly backend-only: API_AI is never exposed to the frontend.
+ * 2. Connects securely to FeraSetu's server-side AI gateway chain (GrexLabs, Cheaper Inference, Vaaya AI).
+ *    Strictly backend-only: API keys are never exposed to the frontend.
  * 3. Proposes page structure, navigation, Lucide-based component hierarchy, and content.
  * 4. Generates an editable website specification and change preview.
  * 5. Requires explicit administrator approval before applying changes to deployment pipeline.
  */
 
 import { logPlatformAudit } from "./platformSitesAuth.js";
-
-const DEFAULT_AI_ENDPOINT = "https://ai.fera-search.tech/v1";
+import { getProviderConfig } from "../ai/config.js";
+import { tryFreeGatewayChain } from "../ai/providers/freeGateways.js";
 
 /**
  * Platform Sites System Prompt for FeraSetu AI Engine.
@@ -77,9 +77,10 @@ export async function generateWebsiteProposal(env, {
   const siteId = site.id;
   const userId = actorContext.userId;
 
-  // 1. Resolve AI backend secrets (Strictly worker-side)
-  const aiEndpoint = env.AI_ENDPOINT || env.FERA_AI_ENDPOINT || DEFAULT_AI_ENDPOINT;
-  const aiApiKey = env.API_AI || env.FERA_AI_API_KEY || "fera-ai-platform-key";
+  // 1. Resolve AI backend config (Strictly worker-side; deprecated ai.fera-search.tech removed)
+  const providerConfig = getProviderConfig(env);
+  const aiEndpoint = providerConfig.feraAi.endpoint || "";
+  const aiApiKey = providerConfig.feraAi.apiKey || "";
   const aiModel = env.FERA_AI_MODEL || "glm-5.3-flash";
 
   // 2. Fetch or create AI session
@@ -121,31 +122,50 @@ Please inspect this site context and generate a complete, production-ready websi
   let rawAiResponse = "";
 
   try {
-    const res = await fetch(`${aiEndpoint}/chat/completions`, {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${aiApiKey}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        model: aiModel,
-        messages: [
-          { role: "system", content: PLATFORM_SITES_AI_SYSTEM_PROMPT },
-          { role: "user", content: userMessage }
-        ],
-        temperature: 0.3,
-        response_format: { type: "json_object" }
-      })
+    const messages = [
+      { role: "system", content: PLATFORM_SITES_AI_SYSTEM_PROMPT },
+      { role: "user", content: userMessage }
+    ];
+
+    const gatewayResult = await tryFreeGatewayChain({
+      messages,
+      config: providerConfig,
+      requestId: `pais_${crypto.randomUUID()}`,
+      complexity: "complex",
+      maxTokens: 2048,
+      temperature: 0.3,
     });
 
-    if (!res.ok) {
-      const errText = await res.text();
-      throw new Error(`FeraSetu AI Engine error (${res.status}): ${errText}`);
+    if (gatewayResult?.content) {
+      rawAiResponse = gatewayResult.content;
+    } else if (aiEndpoint && aiApiKey) {
+      const res = await fetch(aiEndpoint, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${aiApiKey}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: aiModel,
+          messages,
+          temperature: 0.3,
+          response_format: { type: "json_object" }
+        })
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`FeraSetu AI Engine error (${res.status}): ${errText}`);
+      }
+
+      const data = await res.json();
+      rawAiResponse = data.choices?.[0]?.message?.content || "{}";
+    } else {
+      throw new Error("No AI gateway returned a response");
     }
 
-    const data = await res.json();
-    rawAiResponse = data.choices?.[0]?.message?.content || "{}";
-    proposalData = JSON.parse(rawAiResponse);
+    const jsonMatch = rawAiResponse.match(/\{[\s\S]*\}/);
+    proposalData = JSON.parse(jsonMatch ? jsonMatch[0] : rawAiResponse);
 
   } catch (aiErr) {
     console.warn(`[AI STUDIO FALLBACK] AI upstream failed or offline: ${aiErr.message}. Generating deterministic high-craft platform proposal.`);

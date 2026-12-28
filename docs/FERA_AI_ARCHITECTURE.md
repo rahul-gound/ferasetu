@@ -28,7 +28,8 @@ Below is the directory layout of the Fera AI related source files.
 │       ├── router.js                # Model Router & Task-to-Model Selector
 │       ├── capabilities.js          # Registry of models and translation capabilities
 │       ├── providers/
-│       │   ├── feraAi.js            # OpenAI-compatible client (https://ai.fera-search.tech/v1)
+│       │   ├── feraAi.js            # Optional custom OpenAI-compatible client (AI_ENDPOINT env override)
+│       │   ├── freeGateways.js      # Active gateway chain (GrexLabs, Cheaper Inference, Vaaya AI)
 │       │   ├── modalGlm.js          # Backward-compatible reasoning adapter
 │       │   └── sarvamTranslate.js   # Sarvam API translation wrapper
 │       └── skills/

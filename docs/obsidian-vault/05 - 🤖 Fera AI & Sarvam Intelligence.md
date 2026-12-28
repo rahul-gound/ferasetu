@@ -8,16 +8,17 @@
 ---
 
 ## 1. System Role & Value Proposition
-Fera AI is an Indic-first conversational assistant and copilot for shopkeepers. Powered by an OpenAI-compatible reasoning cluster (`https://ai.fera-search.tech/v1`) with regional Sarvam AI translation & voice pipeline (`mayura:v1`, `bulbul:v1`), it handles inventory creation, marketing campaigns, voice commands, and store performance queries without requiring technical jargon.
+Fera AI is an Indic-first conversational assistant and copilot for shopkeepers. Powered by server-side OpenAI-compatible gateways (GrexLabs, Cheaper Inference, and Vaaya AI; deprecated `ai.fera-search.tech` removed), it handles inventory creation, marketing campaigns, voice commands, and store performance queries without requiring technical jargon.
 
 ## 2. Component Structure
 
 | Component | Path | Function |
 | :--- | :--- | :--- |
-| **Fera AI Provider** | `worker/ai/providers/feraAi.js` | OpenAI-compatible client calling `https://ai.fera-search.tech/v1/chat/completions` with Bearer auth |
+| **Fera AI Provider** | `worker/ai/providers/feraAi.js` | Optional custom OpenAI-compatible client (active only when `AI_ENDPOINT` and `API_AI` are set) |
+| **Fallback Gateways** | `worker/ai/providers/freeGateways.js` | OpenAI-compatible gateway chain: GrexLabs (`auto:free`), Cheaper Inference (`nemotron-3.5-lightning-free`), and Vaaya AI (`vaaya/free`, requires `VAAYA_API_KEY` secret) |
 | **Model Router** | `worker/ai/router.js` | Intent classification & model selection |
 | **AI Gateway Service** | `worker/services/aiGatewayService.js` | Unified edge gateway with bounded timeouts, retries & secret redaction |
-| **Provider Config** | `worker/ai/config.js` | Centralized resolver for `AI_ENDPOINT` (`ai_endpoint`), `API_AI` (`api_ai`), `FERA_AI_MODEL` |
+| **Provider Config** | `worker/ai/config.js` | Centralized resolver for `AI_ENDPOINT` (`ai_endpoint`), `API_AI` (`api_ai`), `FERA_AI_MODEL`, GrexLabs, Cheaper Inference, and Vaaya AI (`VAAYA_ENDPOINT`, `VAAYA_MODEL`, `VAAYA_API_KEY`) |
 | **Local Dev Secrets** | `worker/.dev.vars`, `worker/dev.vars.example` | Mock secrets for Cloudflare Worker local dev (`AI_ENDPOINT`, `API_AI`, never committed, never sent to client) |
 | **Sarvam Provider** | `worker/ai/providers/sarvamTranslate.js` | REST API wrapper for Sarvam translation endpoints |
 | **Skill Orchestrator** | `worker/ai/skills/orchestrator.ts` | Dispatches actions (create product, check orders, sales summary) |
@@ -33,8 +34,8 @@ Fera AI is an Indic-first conversational assistant and copilot for shopkeepers. 
 | **Admin Credit Control** | `frontend/src/pages/AdminAICreditsPage.tsx`, `backend/src/routes/admin.ts` | Real-time platform AI credit telemetry, shopkeeper usage leaderboard, and manual balance adjustment |
 
 ## 3. Strict Frontend / Backend Security Isolation
-- **Cloudflare Worker Private Backend Upstream:** `AI_ENDPOINT` (`https://ai.fera-search.tech/v1`) and its secret `API_AI` are strictly held by the Cloudflare Worker backend (`worker/.dev.vars` locally, Cloudflare Worker secrets in production).
-- **Zero Frontend Leakage:** The client never receives, sees, or calls `ai.fera-search.tech/v1`. The frontend communicates exclusively with `/api/v1/ai/chat` (authenticated via WorkOS JWT and gated by D1 credits).
+- **Cloudflare Worker Private Backend Upstreams:** All gateway secrets (`GREX_API_KEY`, `CHEAPER_INFERENCE_API_KEY`, `VAAYA_API_KEY`, and optional `AI_ENDPOINT` / `API_AI`) are strictly held by the Cloudflare Worker backend (`worker/.dev.vars` locally, Cloudflare Worker secrets in production).
+- **Zero Frontend Leakage:** The client never receives, sees, or calls upstream AI endpoints directly. The frontend communicates exclusively with `/api/v1/ai/chat` (authenticated via WorkOS JWT and gated by D1 credits).
 - **Secret Redaction:** All error responses and status checks scrub authorization tokens, keys, and upstream hosts.
 
 ## 4. Merchant Spend Safety Limits & Master Feature Toggles

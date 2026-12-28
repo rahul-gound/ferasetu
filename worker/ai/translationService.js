@@ -1,10 +1,11 @@
 // =============================================================================
 // FeraSetu AI — Dynamic Context-Aware Translation Service
-// Strictly server-side: Powered by FeraSetu AI cluster (https://ai.fera-search.tech/v1)
+// Strictly server-side: Powered by FeraSetu AI gateway chain (GrexLabs, Cheaper Inference, Vaaya AI)
 // Enforces zero-leak isolation, zero Sarvam branding, and retail shopkeeper ergonomics.
 // =============================================================================
 
 import { callFeraAi } from './providers/feraAi.js';
+import { tryFreeGatewayChain } from './providers/freeGateways.js';
 import { getProviderConfig } from './config.js';
 import { detectLanguage } from './language.js';
 
@@ -334,16 +335,28 @@ The translations array MUST match the exact length and order of the input array.
 
     const userPayload = JSON.stringify({ texts: missingTexts });
 
-    const aiRes = await callFeraAi({
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPayload }
-      ],
+    const messages = [
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: userPayload }
+    ];
+    const requestId = `tr_${Date.now()}`;
+    const hasCustomPrimary = Boolean(providerConfig?.feraAi?.endpoint && providerConfig?.feraAi?.apiKey);
+
+    const aiRes = await tryFreeGatewayChain({
+      messages,
       config: providerConfig,
-      requestId: `tr_${Date.now()}`,
+      requestId,
       maxTokens: 2048,
       temperature: 0.3
-    });
+    }) || (hasCustomPrimary
+      ? await callFeraAi({
+          messages,
+          config: providerConfig,
+          requestId,
+          maxTokens: 2048,
+          temperature: 0.3
+        })
+      : null);
 
     let parsedTranslations = null;
     if (aiRes?.content) {
