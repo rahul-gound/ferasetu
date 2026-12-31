@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, LayoutDashboard, Menu, X } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { PRIMARY_CTA_LABEL } from '../../config/plans';
 import { Button } from '../ui/button';
 
 export default function PublicNavbar() {
@@ -38,13 +39,13 @@ export default function PublicNavbar() {
     <header
       className={`sticky top-0 z-50 w-full transition-colors duration-200 ${
         scrolled
-          ? 'bg-white/95 backdrop-blur-md border-b border-[#E5EAF2]'
-          : 'bg-white border-b border-[#E5EAF2]/60'
+          ? 'bg-white/95 backdrop-blur-md border-b border-slate-200'
+          : 'bg-white border-b border-slate-200/70'
       }`}
     >
       <div className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between gap-4 px-5 sm:px-8">
         {/* Brand */}
-        <Link to="/" className="flex items-center gap-2.5 shrink-0 focus-visible:outline-none">
+        <Link to="/" className="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] rounded-lg">
           <img
             src="/logo-official.png"
             alt="FeraSetu"
@@ -61,7 +62,7 @@ export default function PublicNavbar() {
               <a
                 key={item.label}
                 href={item.href}
-                className="px-3.5 py-2 text-[14px] font-medium text-[#334155] hover:text-[#0052FF] transition-colors rounded-lg"
+                className="px-3.5 py-2 text-[14px] font-medium text-[#334155] hover:text-[#1D4ED8] transition-colors rounded-lg"
               >
                 {item.label}
               </a>
@@ -71,8 +72,8 @@ export default function PublicNavbar() {
                 to={item.href}
                 className={`px-3.5 py-2 text-[14px] font-medium transition-colors rounded-lg ${
                   isActive(item.href)
-                    ? 'text-[#0052FF] bg-[#EFF5FF]'
-                    : 'text-[#334155] hover:text-[#0052FF]'
+                    ? 'text-[#1E40AF] bg-[#EFF6FF]'
+                    : 'text-[#334155] hover:text-[#1D4ED8]'
                 }`}
               >
                 {item.label}
@@ -94,13 +95,13 @@ export default function PublicNavbar() {
             <>
               <Link
                 to={getLocalizedLink('/login')}
-                className="hidden sm:inline-flex items-center px-3.5 py-2 text-[14px] font-semibold text-[#091124] hover:text-[#0052FF] transition-colors"
+                className="hidden sm:inline-flex items-center px-3.5 py-2 text-[14px] font-semibold text-[#0F172A] hover:text-[#1D4ED8] transition-colors"
               >
                 Sign in
               </Link>
-              <Button asChild variant="brand" size="default" className="px-4 sm:px-5">
+              <Button asChild variant="brand" size="default" className="px-3.5 sm:px-5">
                 <Link to={getLocalizedLink('/register')}>
-                  <span>Open free store</span>
+                  <span className="whitespace-nowrap text-[13px] sm:text-sm">{PRIMARY_CTA_LABEL}</span>
                   <ArrowRight className="h-4 w-4 hidden sm:inline" strokeWidth={2} />
                 </Link>
               </Button>
@@ -113,7 +114,7 @@ export default function PublicNavbar() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
-            className="inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-xl border border-[#E5EAF2] text-[#091124] hover:bg-[#F7F9FC] transition-colors"
+            className="inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-xl border border-slate-200 text-[#0F172A] hover:bg-[#F8FAFC] transition-colors"
           >
             {mobileOpen ? <X className="h-5 w-5" strokeWidth={1.75} /> : <Menu className="h-5 w-5" strokeWidth={1.75} />}
           </button>
@@ -122,7 +123,7 @@ export default function PublicNavbar() {
 
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-[#E5EAF2] bg-white px-5 pb-6 pt-3 shadow-ambient-md">
+        <div className="lg:hidden border-t border-slate-200 bg-white px-5 pb-6 pt-3 shadow-ambient-md">
           <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
             {navItems.map((item) =>
               item.isHash ? (
@@ -130,7 +131,7 @@ export default function PublicNavbar() {
                   key={item.label}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className="flex min-h-[48px] items-center rounded-xl px-4 text-[15px] font-medium text-[#091124] hover:bg-[#F7F9FC]"
+                  className="flex min-h-[48px] items-center rounded-xl px-4 text-[15px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
                 >
                   {item.label}
                 </a>
@@ -141,23 +142,34 @@ export default function PublicNavbar() {
                   onClick={() => setMobileOpen(false)}
                   className={`flex min-h-[48px] items-center rounded-xl px-4 text-[15px] font-medium ${
                     isActive(item.href)
-                      ? 'bg-[#EFF5FF] text-[#0052FF]'
-                      : 'text-[#091124] hover:bg-[#F7F9FC]'
+                      ? 'bg-[#EFF6FF] text-[#1E40AF]'
+                      : 'text-[#0F172A] hover:bg-[#F8FAFC]'
                   }`}
                 >
                   {item.label}
                 </Link>
               )
             )}
+            <Link
+              to={getLocalizedLink('/contact')}
+              onClick={() => setMobileOpen(false)}
+              className={`flex min-h-[48px] items-center rounded-xl px-4 text-[15px] font-medium ${
+                isActive(getLocalizedLink('/contact'))
+                  ? 'bg-[#EFF6FF] text-[#1E40AF]'
+                  : 'text-[#0F172A] hover:bg-[#F8FAFC]'
+              }`}
+            >
+              Contact / Support
+            </Link>
           </nav>
 
           {!user && (
-            <div className="mt-4 pt-4 border-t border-[#E5EAF2] flex flex-col gap-2.5">
+            <div className="mt-4 pt-4 border-t border-slate-200 flex flex-col gap-2.5">
               <Button asChild variant="outline" size="lg" className="w-full">
                 <Link to={getLocalizedLink('/login')}>Sign in</Link>
               </Button>
               <Button asChild variant="brand" size="lg" className="w-full">
-                <Link to={getLocalizedLink('/register')}>Open free store</Link>
+                <Link to={getLocalizedLink('/register')}>{PRIMARY_CTA_LABEL}</Link>
               </Button>
             </div>
           )}

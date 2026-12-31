@@ -9,9 +9,9 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-[#0052FF] text-white shadow-[0_2px_4px_rgba(0,82,255,0.20),0_1px_2px_rgba(9,17,36,0.08)] hover:bg-[#0042D6] hover:shadow-[0_8px_20px_-4px_rgba(0,82,255,0.32),0_2px_6px_rgba(9,17,36,0.08)] hover:-translate-y-0.5 active:bg-[#0033A8] active:translate-y-[1.5px] active:scale-[0.985] active:shadow-[inset_0_2px_4px_rgba(9,17,36,0.22)]",
+          "bg-[#1D4ED8] text-white shadow-[0_2px_4px_rgba(29,78,216,0.20),0_1px_2px_rgba(9,17,36,0.08)] hover:bg-[#1E40AF] hover:shadow-[0_8px_20px_-4px_rgba(29,78,216,0.32),0_2px_6px_rgba(9,17,36,0.08)] hover:-translate-y-0.5 active:bg-[#1E3A8A] active:translate-y-[1.5px] active:scale-[0.985] active:shadow-[inset_0_2px_4px_rgba(9,17,36,0.22)]",
         brand:
-          "bg-[#EA580C] text-white shadow-[0_2px_4px_rgba(234,88,12,0.22),0_1px_2px_rgba(9,17,36,0.08)] hover:bg-[#C2410C] hover:shadow-[0_8px_20px_-4px_rgba(234,88,12,0.34),0_2px_6px_rgba(9,17,36,0.08)] hover:-translate-y-0.5 active:bg-[#9A3412] active:translate-y-[1.5px] active:scale-[0.985] active:shadow-[inset_0_2px_4px_rgba(9,17,36,0.22)]",
+          "bg-[#C2410C] text-white shadow-[0_2px_4px_rgba(194,65,12,0.22),0_1px_2px_rgba(9,17,36,0.08)] hover:bg-[#9A3412] hover:shadow-[0_8px_20px_-4px_rgba(154,52,18,0.34),0_2px_6px_rgba(9,17,36,0.08)] hover:-translate-y-0.5 active:bg-[#7C2D12] active:translate-y-[1.5px] active:scale-[0.985] active:shadow-[inset_0_2px_4px_rgba(9,17,36,0.22)]",
         navy:
           "bg-[#091124] text-white shadow-[0_2px_4px_rgba(9,17,36,0.18),0_1px_2px_rgba(9,17,36,0.08)] hover:bg-[#101C36] hover:shadow-[0_8px_20px_-4px_rgba(9,17,36,0.28)] hover:-translate-y-0.5 active:bg-[#060B18] active:translate-y-[1.5px] active:scale-[0.985] active:shadow-inner",
         destructive:

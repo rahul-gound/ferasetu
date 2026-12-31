@@ -29,7 +29,7 @@ const kiranaFaqSchema = {
       name: 'Kya kirana store ke liye FeraSetu sach me free hai?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Haan, FeraSetu ka Free plan ₹0 me available hai. Isme aap 25 products add kar sakte hain, custom subdomain milta hai, direct WhatsApp orders aate hain, aur har order par automatic tax invoice banta hai. Sales par koi commission nahi lagta.',
+        text: 'Haan, FeraSetu ke har plan ke saath 14-day free trial milta hai. Trial ke baad Starter ₹99/month se shuru hota hai. Custom subdomain, direct WhatsApp orders, aur automatic GST invoices shamil hain — 0% sales commission ke saath.',
       },
     },
     {
@@ -64,7 +64,7 @@ const kiranaArticleSchema = {
   '@type': 'Article',
   headline: 'Kirana Store Online Kaise Banaye — Free Digital Dukaan',
   description:
-    'Apne kirana store ko FeraSetu par online le jayein. 25 products free, WhatsApp cart orders, direct UPI payments, aur 0% platform commission.',
+    'Apne kirana store ko FeraSetu par online le jayein. 14-day free trial, WhatsApp cart orders, direct UPI / Cashfree payments, aur 0% platform commission.',
   url: 'https://ferasetu.com/kirana-store-online/',
   image: 'https://ferasetu.com/logo-official.png',
   inLanguage: 'hi',
@@ -153,7 +153,7 @@ export default function KiranaStoreOnline() {
     <PublicLayout>
       <SEO
         title="Kirana Store Online Kaise Banaye | FeraSetu"
-        description="Apne kirana store ko FeraSetu par online le jayein. 25 products free, WhatsApp cart orders, direct UPI payments, home delivery & pickup options, 0% commission."
+        description="Apne kirana store ko FeraSetu par online le jayein. 14-day free trial, WhatsApp cart orders, direct UPI / Cashfree payments, home delivery & pickup options, 0% commission."
         type="article"
         structuredData={{
           '@graph': [kiranaArticleSchema, kiranaFaqSchema, kiranaBreadcrumbSchema],
@@ -187,7 +187,7 @@ export default function KiranaStoreOnline() {
                   to="/register"
                   className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-base shadow-lg shadow-blue-600/25 transition-all hover:-translate-y-0.5"
                 >
-                  <span>Free Me Kirana Store Banayein</span>
+                  <span>Start 14-day free trial</span>
                   <ArrowRight size={18} />
                 </Link>
                 <Link
@@ -202,7 +202,7 @@ export default function KiranaStoreOnline() {
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-4 border-t border-slate-200/70 text-xs sm:text-sm text-slate-600">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 size={16} className="text-green-600 shrink-0" />
-                  <span>Permanent ₹0 Free Entry</span>
+                  <span>14-Day Free Trial · 0% Commission</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle2 size={16} className="text-green-600 shrink-0" />
@@ -540,20 +540,20 @@ export default function KiranaStoreOnline() {
             Aaj Hi Apni Kirana Dukaan Ko Online Le Aayein
           </h2>
           <p className="text-blue-100 text-base sm:text-lg mb-8 max-w-xl mx-auto">
-            Free plan me 25 products, WhatsApp orders, aur professional invoices shamil hain. Koi credit card nahi chahiye.
+            14-day free trial me apna store link, WhatsApp orders, aur automatic GST invoices test karein. Trial ke baad plans ₹99/month se shuru hote hain.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               to="/register"
               className="w-full sm:w-auto px-8 py-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-base shadow-lg shadow-orange-500/25 transition-all hover:-translate-y-0.5"
             >
-              Kirana Store Free Me Shuru Karein →
+              Start 14-day free trial →
             </Link>
             <Link
               to="/free-online-store"
               className="w-full sm:w-auto px-6 py-4 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-base transition-colors border border-white/20"
             >
-              Free Plan Ki Puri Details
+              14-Day Free Trial Details
             </Link>
           </div>
         </div>
@@ -569,7 +569,7 @@ export default function KiranaStoreOnline() {
             </Link>
             <span className="text-slate-300">•</span>
             <Link to="/free-online-store" className="text-blue-600 hover:text-blue-800 hover:underline">
-              ₹0 Free Online Store Plan Guide
+              14-Day Free Trial Guide
             </Link>
             <span className="text-slate-300">•</span>
             <Link to="/shopify-alternative-india" className="text-blue-600 hover:text-blue-800 hover:underline">

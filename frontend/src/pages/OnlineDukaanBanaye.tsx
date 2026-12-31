@@ -28,7 +28,7 @@ const dukaanFaqSchema = {
       name: 'Online dukaan banane ke liye kitna kharcha aata hai?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'FeraSetu par online dukaan banana ₹0 se shuru hota hai. Free plan me aap 25 products add kar sakte hain, custom subdomain milta hai, direct WhatsApp orders aate hain, aur koi transaction commission nahi lagta.',
+        text: 'FeraSetu par har plan (Starter ₹99/month, Pro ₹399/month, Business ₹999/month) ke saath 14-day free trial milta hai. Custom subdomain, WhatsApp orders, aur 0% commission pehle din se shamil hain.',
       },
     },
     {
@@ -197,14 +197,14 @@ export default function OnlineDukaanBanaye() {
                   to="/register"
                   className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-base shadow-lg shadow-orange-500/25 transition-all hover:-translate-y-0.5"
                 >
-                  <span>Abhi Free Me Dukaan Banayein</span>
+                  <span>Start 14-day free trial</span>
                   <ArrowRight size={18} />
                 </Link>
                 <Link
                   to="/free-online-store"
                   className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-base transition-colors"
                 >
-                  <span>Free Plan Ki Details Dekhein</span>
+                  <span>14-Day Free Trial Details</span>
                 </Link>
               </div>
 
@@ -216,7 +216,7 @@ export default function OnlineDukaanBanaye() {
                   <CheckCircle2 size={16} className="text-emerald-600" /> Zero Coding Required
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <CheckCircle2 size={16} className="text-emerald-600" /> ₹0 Se Shuruat
+                  <CheckCircle2 size={16} className="text-emerald-600" /> 14-Day Free Trial
                 </span>
               </div>
             </div>
@@ -452,13 +452,13 @@ export default function OnlineDukaanBanaye() {
               to="/register"
               className="w-full sm:w-auto px-8 py-4 rounded-xl bg-white text-orange-700 font-bold text-base shadow-lg transition-all hover:bg-orange-50 hover:-translate-y-0.5"
             >
-              Apni Dukaan Free Me Banayein →
+              Start 14-day free trial →
             </Link>
             <Link
               to="/free-online-store"
               className="w-full sm:w-auto px-6 py-4 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-base transition-colors border border-white/20"
             >
-              Free Plan Ki Puri Details
+              14-Day Free Trial Details
             </Link>
           </div>
         </div>

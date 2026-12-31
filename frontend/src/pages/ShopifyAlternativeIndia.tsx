@@ -27,7 +27,7 @@ const shopifyAlternativeFaqSchema = {
       name: 'Shopify ke mukable FeraSetu ka kharcha kitna kam hai?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Shopify Basic plan ₹1,999/month + GST se shuru hota hai, plus third-party gateway par 2% extra transaction fee lagti hai, aur WhatsApp/GST bills ke liye paid apps ($10–$30/mo) lene padte hain. FeraSetu par permanent ₹0 Free plan hai, aur Business plan sirf ₹399/month hai jisme WhatsApp cart, GST invoices, aur 0% commission pehle se shamil hain.',
+        text: 'Shopify Basic plan ₹1,999/month + GST se shuru hota hai, plus third-party gateway par 2% extra transaction fee lagti hai, aur WhatsApp/GST bills ke liye paid apps ($10–$30/mo) lene padte hain. FeraSetu par 14-day free trial hai, aur Starter plan ₹99/month (Pro ₹399/month) se shuru hota hai — WhatsApp cart, GST invoices, aur 0% commission ke saath.',
       },
     },
     {
@@ -43,7 +43,7 @@ const shopifyAlternativeFaqSchema = {
       name: 'Kya FeraSetu me custom domain (jaise mystore.com) lag sakta hai?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Haan! FeraSetu ke Pro plan (₹399/month) me aap apna custom domain (jaise www.yourbrand.com) bina kisi extra charge ke connect kar sakte hain. Free plan me aapko yourshop.ferasetu.store subdomain milta hai.',
+        text: 'Haan! FeraSetu ke Pro plan (₹399/month) aur Business plan (₹999/month) me aap apna custom domain (jaise www.yourbrand.com) bina kisi extra charge ke connect kar sakte hain. Starter plan me yourshop.ferasetu.store subdomain milta hai.',
       },
     },
     {
@@ -97,7 +97,7 @@ const FACTUAL_COMPARISON = [
     category: 'Software Cost',
     feature: 'Monthly Starting Price',
     shopify: '₹1,999 / mo + 18% GST (~₹2,358)',
-    fera: '₹0 / mo (Permanent Free Tier)',
+    fera: '₹99 / mo Starter (14-day free trial)',
     advantage: 'fera',
   },
   {
@@ -163,7 +163,7 @@ export default function ShopifyAlternativeIndia() {
     <PublicLayout>
       <SEO
         title="Shopify Alternative India — 0% Fee | FeraSetu"
-        description="Compare FeraSetu vs Shopify on ₹0 pricing, 0% sales commission, direct UPI payments, and built-in WhatsApp customer orders in India."
+        description="Compare FeraSetu vs Shopify in India: 14-day free trial, Starter from ₹99/mo, 0% sales commission, direct UPI / Cashfree payments, and built-in WhatsApp ordering."
         structuredData={{
           '@graph': [shopifyAlternativeFaqSchema, shopifyBreadcrumbSchema],
         }}
@@ -192,7 +192,7 @@ export default function ShopifyAlternativeIndia() {
                 to="/register"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-base shadow-lg shadow-blue-600/25 transition-all hover:-translate-y-0.5"
               >
-                <span>FeraSetu Free Me Try Karein (₹0)</span>
+                <span>Start 14-day free trial</span>
                 <ArrowRight size={18} />
               </Link>
               <Link
@@ -329,7 +329,7 @@ export default function ShopifyAlternativeIndia() {
                 </li>
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 size={16} className="text-blue-600 shrink-0 mt-0.5" />
-                  <span>Aap software par 0% commission chahte hain aur ₹0 se ₹399/mo ke honest budget me kaam karna chahte hain.</span>
+                  <span>Aap software par 0% commission chahte hain aur ₹99 se ₹399/mo ke clear budget me kaam karna chahte hain.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 size={16} className="text-blue-600 shrink-0 mt-0.5" />
@@ -399,14 +399,14 @@ export default function ShopifyAlternativeIndia() {
             Mehenge Subscriptions Chhodiye, FeraSetu Par Shuru Karein
           </h2>
           <p className="text-blue-100 text-base sm:text-lg mb-8 max-w-xl mx-auto">
-            ₹0 Free tier se shuruat karein. Jab aapka catalog bade, tab sirf ₹399/month me upgrade karein.
+            14-day free trial se shuruat karein. Trial ke baad Starter sirf ₹99/month aur Pro ₹399/month me milta hai.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               to="/register"
               className="w-full sm:w-auto px-8 py-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-base shadow-lg shadow-orange-500/25 transition-all hover:-translate-y-0.5"
             >
-              Free Me Dukaan Banayein →
+              Start 14-day free trial →
             </Link>
             <Link
               to="/pricing"
@@ -424,7 +424,7 @@ export default function ShopifyAlternativeIndia() {
           <p className="font-semibold text-slate-800 mb-3">Related Guides & Resources:</p>
           <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
             <Link to="/free-online-store" className="text-blue-600 hover:text-blue-800 hover:underline">
-              ₹0 Free Online Store Plan Details
+              14-Day Free Trial Details
             </Link>
             <span className="text-slate-300">•</span>
             <Link to="/online-dukaan-banaye" className="text-blue-600 hover:text-blue-800 hover:underline">

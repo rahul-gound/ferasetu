@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 212 48" fill="none" role="img" aria-label="FeraSetu">
+  <!-- F monogram mark with transparent background -->
+  <path
+    d="M8 22C8 11.5 14.2 5 25.5 5H43C41.8 11.6 36.8 15.2 29.8 15.2H22.2C18.8 15.2 17.5 17 17.2 20.6C13.6 21.8 10.6 23.6 8 26.2V22Z"
+    fill="#3B82F6"
+  />
+  <path
+    d="M8 31.2C13.6 24.4 23.4 21.2 38.2 22C36 27.6 32 30.8 27.4 33.4C22.4 28.6 14.4 28 8 33.6V31.2Z"
+    fill="#F97316"
+  />
+  <path
+    d="M8 36.5C13.4 31.8 19.6 31.6 23.6 33.6C19.8 35.6 18.2 38.6 17 42.4C15.5 45.2 12.2 46 8 46V36.5Z"
+    fill="#60A5FA"
+  />
+  <!-- White wordmark + blue accent for dark navy footer -->
+  <text
+    x="56"
+    y="31"
+    font-family="'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif"
+    font-size="27"
+    font-weight="800"
+    letter-spacing="-0.03em"
+  >
+    <tspan fill="#FFFFFF">Fera</tspan><tspan fill="#60A5FA">Setu</tspan>
+  </text>
+  <text
+    x="57"
+    y="43"
+    font-family="'Inter', system-ui, -apple-system, sans-serif"
+    font-size="9.5"
+    font-weight="500"
+    letter-spacing="0.015em"
+    fill="#CBD5E1"
+  >
+    Your Business. Our Bridge.
+  </text>
+</svg>

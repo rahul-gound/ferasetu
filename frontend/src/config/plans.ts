@@ -16,9 +16,254 @@
 import { MARKET_CONFIGS, type Market, DEFAULT_MARKET } from './pricing';
 
 export const STORE_DOMAIN = 'ferasetu.store';
+export const TRIAL_DAYS = 14;
+export const PRIMARY_CTA_LABEL = 'Start 14-day free trial';
+export const YEARLY_SAVINGS_LABEL = 'Save 17% · 2 months free';
+export const AI_CREDITS_EXPLANATION =
+  'AI credits cover product descriptions, catalog setup help, and customer reply drafts.';
+export const SUPPORT_EMAIL = 'support@ferasetu.com';
 
 export function getStoreSubdomainExample(slug = 'yourshop'): string {
   return `${slug}.${STORE_DOMAIN}`;
+}
+
+export interface MarketStoreItem {
+  id: string;
+  name: string;
+  unit: string;
+  price: number;
+  defaultQty: number;
+}
+
+export interface MarketStorePreview {
+  id: 'grocery' | 'boutique' | 'delivery';
+  label: string;
+  storeName: string;
+  storeUrl: string;
+  headline: string;
+  summary: string;
+  highlights: string[];
+  items: MarketStoreItem[];
+}
+
+export interface MarketCopy {
+  market: Market;
+  regionName: string;
+  currency: string;
+  symbol: string;
+  gatewayLabel: string;
+  gatewayList: string;
+  gatewayDetail: string;
+  directPayMethod: string;
+  directPayOption: string;
+  taxInvoiceLabel: string;
+  taxInvoiceShort: string;
+  taxRateLabel: string;
+  taxRatePercent: number;
+  taxIdLabel: string;
+  taxIdSample: string;
+  sampleItemName: string;
+  sampleItemPrice: number;
+  sampleCounterLabel: string;
+  sampleWalkInDesc: string;
+  sampleOrderTotal: number;
+  sampleTodaySales: number;
+  sampleInvoiceNumber: string;
+  sampleShopName: string;
+  sampleCustomerName: string;
+  sampleSettlementNote: string;
+  storePreviews: MarketStorePreview[];
+}
+
+export function getMarketCopy(market: Market = DEFAULT_MARKET): MarketCopy {
+  const cfg = MARKET_CONFIGS[market] || MARKET_CONFIGS.GLOBAL;
+
+  if (market === 'IN') {
+    return {
+      market: 'IN',
+      regionName: 'India',
+      currency: cfg.currency,
+      symbol: cfg.symbol,
+      gatewayLabel: 'UPI / Cashfree',
+      gatewayList: 'UPI, Cashfree, or cash',
+      gatewayDetail: 'Direct UPI ID or Cashfree checkout straight to your bank account',
+      directPayMethod: 'UPI QR or cash',
+      directPayOption: 'Direct UPI ID (0% fee) or Cashfree (cards, UPI, netbanking)',
+      taxInvoiceLabel: 'GST Invoice',
+      taxInvoiceShort: 'GST invoice',
+      taxRateLabel: 'GST (5%)',
+      taxRatePercent: 5,
+      taxIdLabel: 'GSTIN',
+      taxIdSample: '29AABCF1234K1Z5',
+      sampleItemName: 'Basmati Rice 5kg',
+      sampleItemPrice: 480,
+      sampleCounterLabel: 'cash and UPI QR',
+      sampleWalkInDesc:
+        'Create counter bills in seconds, show a real UPI QR code, take cash payments, and print or share GST invoices right from your desk or phone.',
+      sampleOrderTotal: 1240,
+      sampleTodaySales: 14850,
+      sampleInvoiceNumber: 'FS-IN-2048',
+      sampleShopName: 'Fresh Corner Groceries',
+      sampleCustomerName: 'Priya Sharma',
+      sampleSettlementNote: 'Settled directly via UPI / Cashfree to your bank account',
+      storePreviews: [
+        {
+          id: 'grocery',
+          label: 'Grocery',
+          storeName: 'Fresh Corner Groceries',
+          storeUrl: 'fresh-corner.ferasetu.store',
+          headline: 'Daily essentials ordered straight from your shelf.',
+          summary:
+            'Group staples by aisle, keep live stock synced with walk-in bills, and share one store link on WhatsApp for neighborhood pickup or delivery.',
+          highlights: [
+            'Category aisles built for repeat pantry orders',
+            'Live quantity updates across counter and web orders',
+            'GST Invoices generated for every confirmed bill',
+          ],
+          items: [
+            { id: 'rice', name: 'Basmati Rice 5kg', unit: '5 kg bag', price: 480, defaultQty: 1 },
+            { id: 'atta', name: 'Whole Wheat Atta', unit: '5 kg pack', price: 280, defaultQty: 1 },
+            { id: 'oil', name: 'Cold-Pressed Mustard Oil', unit: '1 L bottle', price: 210, defaultQty: 0 },
+          ],
+        },
+        {
+          id: 'boutique',
+          label: 'Boutique',
+          storeName: 'Loom House Studio',
+          storeUrl: 'loom-house.ferasetu.store',
+          headline: 'Show your collection without marketplace clutter.',
+          summary:
+            'Keep full control over product photos, sizes, and pricing. Buyers browse your brand alone with no competing ads underneath your listings.',
+          highlights: [
+            'Clean product pages tuned for mobile shoppers',
+            'Custom domain support on Pro and Business plans',
+            'Direct buyer records for restock and launch updates',
+          ],
+          items: [
+            { id: 'kurta', name: 'Cotton Handloom Kurta', unit: 'Size M · Indigo', price: 1290, defaultQty: 1 },
+            { id: 'dupatta', name: 'Block-Print Dupatta', unit: '2.5 m · Ochre', price: 650, defaultQty: 0 },
+            { id: 'tote', name: 'Canvas Market Tote', unit: 'Everyday carry', price: 490, defaultQty: 1 },
+          ],
+        },
+        {
+          id: 'delivery',
+          label: 'Local Delivery',
+          storeName: 'City Dispatch Mart',
+          storeUrl: 'city-dispatch.ferasetu.store',
+          headline: 'Pack, hand over, and confirm every order cleanly.',
+          summary:
+            'Track pending, packed, and completed orders from one board. Delivery handshake codes give both your shop and buyer clear proof of drop-off.',
+          highlights: [
+            'Order status updates visible to both store and customer',
+            'Delivery confirmation codes before closing an order',
+            'Instant refunds and stock restoration on cancelled bills',
+          ],
+          items: [
+            { id: 'box', name: 'Monthly Pantry Box', unit: '12 essentials', price: 1450, defaultQty: 1 },
+            { id: 'dairy', name: 'Fresh Milk & Bread Combo', unit: 'Morning drop', price: 115, defaultQty: 2 },
+            { id: 'tea', name: 'Assam Leaf Tea', unit: '500 g pouch', price: 290, defaultQty: 0 },
+          ],
+        },
+      ],
+    };
+  }
+
+  const isUK = market === 'UK';
+  const isEU = market === 'EU';
+  const taxInvoiceLabel = isUK || isEU ? 'VAT Invoice' : 'Sales Tax Invoice';
+  const taxInvoiceShort = isUK || isEU ? 'VAT invoice' : 'sales tax invoice';
+  const taxRateLabel = isUK ? 'VAT (20%)' : isEU ? 'VAT (19%)' : 'Sales Tax (8.25%)';
+  const taxRatePercent = isUK ? 20 : isEU ? 19 : 8.25;
+  const taxIdLabel = isUK || isEU ? 'VAT ID' : 'Tax ID';
+  const taxIdSample = isUK ? 'GB 123 4567 89' : isEU ? 'DE 123 456 789' : 'EIN 84-1234567';
+  const regionName = cfg.name;
+
+  return {
+    market,
+    regionName,
+    currency: cfg.currency,
+    symbol: cfg.symbol,
+    gatewayLabel: 'Stripe',
+    gatewayList: 'Stripe or cash',
+    gatewayDetail: 'Direct Stripe card checkout straight to your bank account',
+    directPayMethod: 'card or cash',
+    directPayOption: 'Connect Stripe (cards, Apple Pay, Google Pay) or take cash at your counter',
+    taxInvoiceLabel,
+    taxInvoiceShort,
+    taxRateLabel,
+    taxRatePercent,
+    taxIdLabel,
+    taxIdSample,
+    sampleItemName: 'Whole Bean Coffee 12oz',
+    sampleItemPrice: isUK ? 12 : isEU ? 14 : 16,
+    sampleCounterLabel: 'cash and card',
+    sampleWalkInDesc: `Create counter bills in seconds, accept card or cash payments, and print or share ${taxInvoiceShort}s right from your desk or phone.`,
+    sampleOrderTotal: isUK ? 42 : isEU ? 46 : 48,
+    sampleTodaySales: isUK ? 540 : isEU ? 580 : 620,
+    sampleInvoiceNumber: isUK ? 'FS-UK-2048' : isEU ? 'FS-EU-2048' : 'FS-US-2048',
+    sampleShopName: 'Corner Pantry Market',
+    sampleCustomerName: isUK ? 'Oliver Grant' : isEU ? 'Lukas Weber' : 'Sarah Miller',
+    sampleSettlementNote: 'Settled directly via Stripe to your bank account',
+    storePreviews: [
+      {
+        id: 'grocery',
+        label: 'Grocery',
+        storeName: 'Corner Pantry Market',
+        storeUrl: 'fresh-corner.ferasetu.store',
+        headline: 'Daily essentials ordered straight from your shelf.',
+        summary:
+          'Group staples by aisle, keep live stock synced with walk-in bills, and share one store link on WhatsApp or text for local pickup and delivery.',
+        highlights: [
+          'Category aisles built for repeat pantry orders',
+          'Live quantity updates across counter and web orders',
+          `${taxInvoiceLabel}s generated for every confirmed order`,
+        ],
+        items: [
+          { id: 'coffee', name: 'Whole Bean Coffee 12oz', unit: 'Medium roast', price: isUK ? 12 : isEU ? 14 : 16, defaultQty: 1 },
+          { id: 'olive-oil', name: 'Extra Virgin Olive Oil', unit: '500 ml bottle', price: isUK ? 11 : isEU ? 13 : 15, defaultQty: 1 },
+          { id: 'pasta', name: 'Organic Penne Pasta', unit: '1 lb box', price: isUK ? 4 : isEU ? 4.5 : 5, defaultQty: 0 },
+        ],
+      },
+      {
+        id: 'boutique',
+        label: 'Boutique',
+        storeName: 'Loom House Studio',
+        storeUrl: 'loom-house.ferasetu.store',
+        headline: 'Show your collection without marketplace clutter.',
+        summary:
+          'Keep full control over product photos, sizes, and pricing. Buyers browse your brand alone with no competing ads underneath your listings.',
+        highlights: [
+          'Clean product pages tuned for mobile shoppers',
+          'Custom domain support on Pro and Business plans',
+          'Direct buyer records for restock and launch updates',
+        ],
+        items: [
+          { id: 'shirt', name: 'Linen Overshirt', unit: 'Size M · Sand', price: isUK ? 58 : isEU ? 64 : 68, defaultQty: 1 },
+          { id: 'scarf', name: 'Woven Cotton Scarf', unit: 'Navy check', price: isUK ? 24 : isEU ? 26 : 28, defaultQty: 0 },
+          { id: 'tote', name: 'Canvas Market Tote', unit: 'Everyday carry', price: isUK ? 18 : isEU ? 20 : 22, defaultQty: 1 },
+        ],
+      },
+      {
+        id: 'delivery',
+        label: 'Local Delivery',
+        storeName: 'City Dispatch Mart',
+        storeUrl: 'city-dispatch.ferasetu.store',
+        headline: 'Pack, hand over, and confirm every order cleanly.',
+        summary:
+          'Track pending, packed, and completed orders from one board. Delivery confirmation codes give both your shop and buyer clear proof of drop-off.',
+        highlights: [
+          'Order status updates visible to both store and customer',
+          'Delivery confirmation codes before closing an order',
+          'Fast refunds and stock restoration on cancelled orders',
+        ],
+        items: [
+          { id: 'box', name: 'Weekly Produce Box', unit: '10 fresh items', price: isUK ? 34 : isEU ? 38 : 42, defaultQty: 1 },
+          { id: 'bakery', name: 'Sourdough & Butter Pack', unit: 'Same-day drop', price: isUK ? 9 : isEU ? 10 : 12, defaultQty: 1 },
+          { id: 'granola', name: 'Maple Oat Granola', unit: '12 oz pouch', price: isUK ? 8 : isEU ? 9 : 10, defaultQty: 0 },
+        ],
+      },
+    ],
+  };
 }
 
 export type PlanId = 'free' | 'starter' | 'business' | 'pro';
@@ -350,31 +595,31 @@ export function getMarketPlans(market: Market = DEFAULT_MARKET): PlanDefinition[
       {
         ...starterDef,
         price: cfg.plans.starter || PLAN_PRICES.starter,
-        tagline: 'Start your online store with a 14-day free trial.',
-        badge: '14 Days Free',
-        ctaText: 'Start 14-Day Free Trial',
+        tagline: `For small stores launching online. Includes a ${TRIAL_DAYS}-day free trial.`,
+        badge: `${TRIAL_DAYS} Days Free`,
+        ctaText: PRIMARY_CTA_LABEL,
         ctaHref: '/register?plan=starter&market=IN',
       },
       {
         ...proDef,
         price: cfg.plans.pro,
         highlighted: true,
-        badge: '14 Days Free • Most Popular',
-        ctaText: 'Start 14-Day Free Trial',
+        badge: `${TRIAL_DAYS} Days Free • Most Popular`,
+        ctaText: PRIMARY_CTA_LABEL,
         ctaHref: '/register?plan=pro&market=IN',
       },
       {
         ...bizDef,
         price: cfg.plans.business,
         highlighted: false,
-        badge: '14 Days Free',
-        ctaText: 'Start 14-Day Free Trial',
+        badge: `${TRIAL_DAYS} Days Free`,
+        ctaText: PRIMARY_CTA_LABEL,
         ctaHref: '/register?plan=business&market=IN',
       },
     ];
   }
 
-  // US, EU, and OTHER: 3 paid plans (Starter, Pro, Business) with 14-day trial. NO Free plan!
+  // US, UK, EU, and GLOBAL: 3 paid plans (Starter, Pro, Business) with 14-day trial. NO Free plan!
   const starterDef = PLANS.find(p => p.id === 'starter') || PLANS[1];
   const proDef = PLANS.find(p => p.id === 'pro') || PLANS[2];
   const bizDef = PLANS.find(p => p.id === 'business') || PLANS[3];
@@ -384,26 +629,26 @@ export function getMarketPlans(market: Market = DEFAULT_MARKET): PlanDefinition[
       ...starterDef,
       price: cfg.plans.starter || { monthly: 19, yearly: 190, yearlyPerMonth: 15.8 },
       tagline: 'For small stores and independent sellers launching online.',
-      badge: '14 Days Free',
-      ctaText: 'Start 14-Day Free Trial',
+      badge: `${TRIAL_DAYS} Days Free`,
+      ctaText: PRIMARY_CTA_LABEL,
       ctaHref: `/register?plan=starter&market=${market}`,
     },
     {
       ...proDef,
       price: cfg.plans.pro,
-      tagline: 'For businesses and brands operating at larger scale.',
-      badge: '14 Days Free • Most Popular',
+      tagline: 'For growing businesses operating at larger scale.',
+      badge: `${TRIAL_DAYS} Days Free • Most Popular`,
       highlighted: true,
-      ctaText: 'Start 14-Day Free Trial',
+      ctaText: PRIMARY_CTA_LABEL,
       ctaHref: `/register?plan=pro&market=${market}`,
     },
     {
       ...bizDef,
       price: cfg.plans.business,
-      tagline: 'For growing independent businesses and merchants.',
-      badge: '14 Days Free',
+      tagline: 'Complete catalog capacity and priority support for high-volume stores.',
+      badge: `${TRIAL_DAYS} Days Free`,
       highlighted: false,
-      ctaText: 'Start 14-Day Free Trial',
+      ctaText: PRIMARY_CTA_LABEL,
       ctaHref: `/register?plan=business&market=${market}`,
     },
   ];

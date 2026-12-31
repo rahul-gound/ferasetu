@@ -11,6 +11,7 @@ import {
 import toast from 'react-hot-toast';
 import SEO from '../components/SEO';
 import PublicLayout from '../components/public/PublicLayout';
+import { PRIMARY_CTA_LABEL } from '../config/plans';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -68,16 +69,16 @@ const DOCS_DATA: DocSection[] = [
     ],
     content: [
       {
-        heading: '1. Register Your Sovereign Merchant Account',
+        heading: '1. Create your store account',
         paragraphs: [
-          'FeraSetu is built specifically for independent retail shopkeepers and neighborhood grocers. Creating your store takes less than 2 minutes and requires only your phone number or email address.',
-          'Unlike traditional platforms that lock your business behind complex contracts or take a 10% to 30% toll on every sale, FeraSetu gives you a 100% sovereign store where you own customer relationships directly.'
+          'FeraSetu is built for independent retail shopkeepers and local grocers. Creating your store takes less than 2 minutes and requires only your phone number or email address.',
+          'Unlike marketplaces that take a 15% to 30% cut on every sale, FeraSetu gives you your own store where you own customer relationships directly.'
         ],
         steps: [
           {
             step: 1,
             title: 'Create Your Account',
-            desc: 'Visit ferasetu.com and tap "Create Free Store". Enter your business name and email or phone number to receive your instant verification magic link.'
+            desc: 'Visit ferasetu.com and click "Start 14-day free trial". Enter your business name and email or phone number to set up your store.'
           },
           {
             step: 2,
@@ -131,7 +132,7 @@ const DOCS_DATA: DocSection[] = [
     ],
     content: [
       {
-        heading: 'The Sovereign WhatsApp Mental Model',
+        heading: 'How WhatsApp ordering works',
         paragraphs: [
           'Over 80% of local customers prefer communicating and ordering over WhatsApp rather than downloading another proprietary app or creating new passwords.',
           'FeraSetu embeds Jakob’s Law into every storefront: customers browse a fast, responsive mobile catalog, tap items into a bottom thumb-zone cart (48px touch ergonomics), and tap "Order on WhatsApp".'
@@ -340,7 +341,7 @@ const DOCS_DATA: DocSection[] = [
       {
         heading: 'Doorstep Delivery Handshake (Customer OTP)',
         paragraphs: [
-          'To protect independent merchants from "package never arrived" fraud or false dispute claims, FeraSetu includes a sovereign Delivery OTP handshake.',
+          'To protect independent merchants from "package never arrived" fraud or false dispute claims, FeraSetu includes a Delivery OTP handshake.',
           'When an order is dispatched, the customer receives a private 4-digit code. Upon physical delivery, the delivery driver or shopkeeper inputs the code into the dashboard.'
         ],
         steps: [
@@ -380,8 +381,8 @@ const DOCS_DATA: DocSection[] = [
     title: 'FeraSetu AI: Catalog-Grounded Intelligence',
     subtitle: 'Private store assistant trained on your own inventory with 0% data leakage.',
     readingTime: '3 min read',
-    keywords: ['ai', 'copilot', 'assistant', 'voice', 'catalog', 'sovereign', 'multilingual'],
-    summary: 'Discover how FeraSetu AI helps both you and your shoppers. Grounded strictly in your live catalog data with voice recognition and 48 sovereign language localizations.',
+    keywords: ['ai', 'copilot', 'assistant', 'voice', 'catalog', 'multilingual'],
+    summary: 'Discover how FeraSetu AI helps both you and your shoppers. Grounded strictly in your live catalog data with voice recognition and available in 48 languages.',
     mediaRequirements: [
       {
         type: 'image',
@@ -393,10 +394,10 @@ const DOCS_DATA: DocSection[] = [
     ],
     content: [
       {
-        heading: 'Sovereign AI Infrastructure Invariant',
+        heading: 'How FeraSetu AI protects your store data',
         paragraphs: [
-          'Unlike generic chatbots that hallucinate or leak your business records to public training pools, FeraSetu AI runs through isolated, server-side OpenAI-compatible gateways.',
-          'We strictly enforce the Sovereign AI Invariant: our AI is branded exclusively as FeraSetu AI and communicates only with verified Cloudflare Worker serverless gateways.'
+          'FeraSetu AI runs through isolated, server-side gateways grounded in your live catalog rather than exposing your store credentials to the browser.',
+          'All AI requests are branded as FeraSetu AI and routed through verified backend servers so your store data stays private.'
         ],
         tips: [
           'Shoppers can ask your storefront AI assistant questions like "Do you have gluten-free flour?" or "Which spices are in stock?", and it replies with direct catalog links.'
@@ -456,15 +457,15 @@ const DOCS_DATA: DocSection[] = [
     category: 'Core Architecture & FAQ',
     categoryIcon: HelpCircle,
     title: 'FeraSetu Core Architecture & FAQs',
-    subtitle: 'Authoritative answers to the 12 core questions about sovereign commerce, data ownership, and pricing.',
+    subtitle: 'Clear answers to the 12 core questions about direct commerce, data ownership, and pricing.',
     readingTime: '4 min read',
     keywords: ['what is ferasetu', 'who is ferasetu for', '0% commission', 'customer data', 'shopify alternative', 'marketplace alternative', 'faq', 'answers'],
-    summary: 'Definitive guide explaining what FeraSetu is, who it is built for, how 0% commission works, customer data sovereignty, order routing, and platform capabilities.',
+    summary: 'Guide explaining what FeraSetu is, who it is built for, how 0% commission works, customer data ownership, order routing, and platform capabilities.',
     content: [
       {
         heading: '1. What is FeraSetu?',
         paragraphs: [
-          'FeraSetu (फेरासेतु) is sovereign digital commerce infrastructure for independent retail shopkeepers and local grocers.',
+          'FeraSetu (फेरासेतु) is direct online commerce software for independent retail shopkeepers and local grocers.',
           'It enables merchants to operate their own branded online stores with 0% platform commission, direct payment settlement, unmasked customer relationships, and native WhatsApp ordering. FeraSetu is NOT a marketplace, NOT a closed drag-and-drop website builder, and NOT a logistics broker.'
         ]
       },
@@ -479,7 +480,7 @@ const DOCS_DATA: DocSection[] = [
         heading: '3. What Problem Does FeraSetu Solve?',
         paragraphs: [
           'Marketplaces (like Amazon, Flipkart, or Swiggy) strip merchant identity, mask customer contact details, and extract 15% to 30% tolls on every transaction. Meanwhile, complex platforms like Shopify charge monthly app subscriptions, currency conversion fees, and a 2% surcharge if using non-Shopify payment gateways.',
-          'FeraSetu solves both problems by providing sovereign commerce infrastructure: 0% platform transaction fees, permanent free tier entry, unmasked customer ownership, and native tools out of the box.'
+          'FeraSetu solves both problems with simple direct commerce tools: 0% platform transaction fees, a 14-day free trial across all paid plans, unmasked customer ownership, and native tools out of the box.'
         ]
       },
       {
@@ -493,7 +494,7 @@ const DOCS_DATA: DocSection[] = [
         heading: '5. How is FeraSetu Different from Shopify?',
         paragraphs: [
           'Shopify charges $39 to $399/mo plus up to 2% extra transaction surcharges when using external payment gateways, and requires expensive third-party apps ($10 to $50/mo each) for WhatsApp checkout, GST invoices, and Indian payment gateways.',
-          'FeraSetu charges 0% platform transaction commissions forever, includes native WhatsApp cart checkout, automated Indian GST invoicing, and Domain Connect v2 built-in, starting at ₹0/month.'
+          'FeraSetu charges 0% platform transaction commissions, includes native WhatsApp cart checkout, automated tax invoicing, and custom domain DNS setup built-in, with a 14-day free trial across Starter, Pro, and Business plans.'
         ]
       },
       {
@@ -506,7 +507,7 @@ const DOCS_DATA: DocSection[] = [
       {
         heading: '7. What Does 0% Platform Commission Actually Mean?',
         paragraphs: [
-          'FeraSetu takes ₹0 ($0/€0) cut of merchant sales revenue across ALL subscription tiers (Free, Business, and Pro).',
+          'FeraSetu takes 0% of merchant sales revenue across all plans (Starter, Pro, and Business).',
           'Merchants keep 100% of the money paid by their customers, minus only standard third-party payment gateway processing fees (e.g. standard Cashfree, Razorpay, or Stripe acquiring fees, or 0% on direct peer-to-peer UPI). FeraSetu never extracts a transactional toll.'
         ]
       },
@@ -535,7 +536,7 @@ const DOCS_DATA: DocSection[] = [
         heading: '11. What Are the Limitations of the Platform?',
         paragraphs: [
           'FeraSetu maintains complete transparency regarding platform constraints:',
-          '1. The Free plan has a catalog limit of 25 products and operates on a .ferasetu.store subdomain (custom domains require the ₹399/mo Pro tier).',
+          '1. The Starter plan supports up to 100 products and operates on a .ferasetu.store subdomain (custom domains are included on Pro and Business plans).',
           '2. FeraSetu is commerce software infrastructure, not a logistics fleet—merchants manage their own local delivery or integrate their existing third-party couriers (e.g. Shiprocket, Dunzo, or Porter).',
           '3. FeraSetu does not provide aggregated buyer marketplace traffic—merchants build and own their direct customer audience via local reputation, WhatsApp, social channels, and search engines.'
         ]
@@ -543,8 +544,8 @@ const DOCS_DATA: DocSection[] = [
       {
         heading: '12. How Does a Merchant Get Started?',
         paragraphs: [
-          'Visit https://ferasetu.com, click "Create Free Store", enter a business name and email or phone number, choose a store subdomain, upload at least 1 product, and share the store link or counter QR code.',
-          'No credit card is required to start on the permanent ₹0 Free plan.'
+          'Visit https://ferasetu.com, click "Start 14-day free trial", enter your business details, choose a store subdomain, upload your first product, and share your store link.',
+          'Every plan (Starter, Pro, and Business) includes a 14-day free trial.'
         ]
       }
     ]
@@ -597,6 +598,26 @@ export default function DocsPage() {
     setActiveSectionId(id);
     navigate(`/docs/${id}`, { replace: true });
     window.scrollTo({ top: 180, behavior: 'smooth' });
+  };
+
+  const handleSelectCategory = (cat: string) => {
+    setSelectedCategory(cat);
+    const matching = DOCS_DATA.filter((doc) => {
+      const matchesCat = cat === 'All' || doc.category === cat;
+      if (!matchesCat) return false;
+      if (!searchQuery.trim()) return true;
+      const q = searchQuery.toLowerCase();
+      return (
+        doc.title.toLowerCase().includes(q) ||
+        doc.subtitle.toLowerCase().includes(q) ||
+        doc.summary.toLowerCase().includes(q) ||
+        doc.keywords.some((k) => k.toLowerCase().includes(q))
+      );
+    });
+    if (matching.length > 0 && !matching.some((d) => d.id === activeSectionId)) {
+      setActiveSectionId(matching[0].id);
+      navigate(`/docs/${matching[0].id}`, { replace: true });
+    }
   };
 
   const handleCopyCode = (code: string, id: string) => {
@@ -685,7 +706,7 @@ export default function DocsPage() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search guides (e.g. WhatsApp checkout, delivery OTP, UPI QR, custom domain)..."
+                placeholder="Search docs (e.g., UPI, GST, OTP)"
                 className="w-full pl-12 pr-10 py-3.5 bg-white border border-slate-300 rounded-2xl text-slate-900 placeholder-slate-400 text-sm sm:text-base shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all"
               />
               {searchQuery && (
@@ -720,11 +741,11 @@ export default function DocsPage() {
                     <button
                       key={cat}
                       type="button"
-                      onClick={() => setSelectedCategory(cat)}
-                      className={`text-xs px-2.5 py-1 rounded-lg font-medium transition-colors ${
+                      onClick={() => handleSelectCategory(cat)}
+                      className={`text-xs px-2.5 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
                         selectedCategory === cat
-                          ? 'bg-blue-600 text-white font-semibold'
-                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                          ? 'bg-[#1D4ED8] text-white font-semibold'
+                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                       }`}
                     >
                       {cat}
@@ -760,7 +781,7 @@ export default function DocsPage() {
                           <Icon size={16} strokeWidth={2} />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className={`text-sm font-semibold truncate ${isActive ? 'text-blue-950 font-bold' : 'text-slate-800'}`}>
+                          <p className={`text-sm font-semibold leading-snug line-clamp-2 ${isActive ? 'text-blue-950 font-bold' : 'text-slate-800'}`}>
                             {doc.title}
                           </p>
                           <div className="flex items-center gap-2 mt-0.5">
@@ -782,44 +803,46 @@ export default function DocsPage() {
                 )}
               </nav>
 
-              {/* Media Asset Quick Summary Callout */}
-              <div className="p-4 rounded-2xl bg-amber-50/80 border border-amber-200/80 text-amber-900 text-xs">
-                <div className="flex items-center gap-2 font-bold mb-1.5 text-amber-950">
-                  <Video size={16} className="text-amber-700 shrink-0" />
-                  <span>Media Production Blueprint</span>
+              {/* Media Asset Quick Summary Callout (DEV only) */}
+              {import.meta.env.DEV && (
+                <div className="p-4 rounded-2xl bg-amber-50/80 border border-amber-200/80 text-amber-900 text-xs">
+                  <div className="flex items-center gap-2 font-bold mb-1.5 text-amber-950">
+                    <Video size={16} className="text-amber-700 shrink-0" />
+                    <span>Media Production Blueprint</span>
+                  </div>
+                  <p className="text-amber-800 leading-relaxed mb-3">
+                    This documentation includes exact dimensions and specs for screenshots &amp; video walkthroughs requested for each chapter.
+                  </p>
+                  <a
+                    href="#media-blueprint"
+                    className="inline-flex items-center gap-1 font-bold text-amber-900 underline hover:text-amber-950"
+                  >
+                    <span>View All {allMediaRequirements.length} Required Assets ↓</span>
+                  </a>
                 </div>
-                <p className="text-amber-800 leading-relaxed mb-3">
-                  This documentation includes exact dimensions and specs for screenshots &amp; video walkthroughs requested for each chapter.
-                </p>
-                <a
-                  href="#media-blueprint"
-                  className="inline-flex items-center gap-1 font-bold text-amber-900 underline hover:text-amber-950"
-                >
-                  <span>View All {allMediaRequirements.length} Required Assets ↓</span>
-                </a>
-              </div>
+              )}
 
               {/* Need direct help box */}
-              <div className="p-4 rounded-2xl bg-slate-900 text-white shadow-sm">
+              <div className="p-4 rounded-2xl bg-[#0B1F3A] text-white shadow-sm">
                 <div className="flex items-center gap-2 font-bold mb-1.5 text-white">
-                  <HelpCircle size={16} className="text-orange-400 shrink-0" />
-                  <span>Need Personal Guidance?</span>
+                  <HelpCircle size={16} className="text-[#FDBA74] shrink-0" />
+                  <span>Need help?</span>
                 </div>
-                <p className="text-xs text-slate-300 leading-relaxed mb-3">
-                  Join our merchant community or speak directly with our store specialists over WhatsApp.
+                <p className="text-xs text-[#CBD5E1] leading-relaxed mb-3">
+                  Browse the shopkeeper community or contact our support team directly — no login required.
                 </p>
                 <div className="flex items-center gap-2">
                   <Link
                     to="/community"
                     className="flex-1 text-center py-2 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition-colors"
                   >
-                    Merchant Forum
+                    Community
                   </Link>
                   <Link
-                    to="/support"
-                    className="flex-1 text-center py-2 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-xs font-semibold text-white transition-colors"
+                    to="/contact"
+                    className="flex-1 text-center py-2 px-3 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-xs font-semibold text-white transition-colors"
                   >
-                    Support Ticket
+                    Contact us
                   </Link>
                 </div>
               </div>
@@ -1069,7 +1092,7 @@ export default function DocsPage() {
                     Yes, helpful
                   </button>
                   <span className="mx-1.5">•</span>
-                  <Link to="/support" className="text-slate-600 hover:underline">
+                  <Link to="/contact" className="text-[#475569] hover:underline">
                     Report an issue
                   </Link>
                 </div>
@@ -1099,7 +1122,8 @@ export default function DocsPage() {
 
             </article>
 
-            {/* Media Production Checklist Section (Anchor #media-blueprint) */}
+            {/* Media Production Checklist Section (DEV only — excluded from production bundle) */}
+            {import.meta.env.DEV && (
             <div id="media-blueprint" className="mt-12 bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-10">
               <div className="flex items-center gap-3 mb-3">
                 <div className="p-2.5 rounded-2xl bg-amber-500/10 text-amber-700">
@@ -1165,40 +1189,41 @@ export default function DocsPage() {
                 ))}
               </div>
             </div>
+            )}
 
           </main>
         </div>
       </section>
 
       {/* Bottom CTA Banner */}
-      <section className="bg-slate-900 text-white py-14 px-4 sm:px-6 border-t border-slate-800 mt-12">
+      <section className="bg-[#0B1F3A] text-white py-14 px-4 sm:px-6 border-t border-[#1E3A5F] mt-12">
         <div className="max-w-[1000px] mx-auto text-center space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-400 text-xs font-bold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFF7ED] text-[#9A3412] text-xs font-bold">
             <Zap size={13} />
-            <span>0% Platform Commission Forever</span>
+            <span>0% Platform Commission</span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight">
-            Ready to Open Your Own Independent Store?
+          <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight">
+            Ready to Open Your Own Online Store?
           </h2>
 
-          <p className="text-sm sm:text-base text-slate-300 max-w-xl mx-auto leading-relaxed">
-            Join thousands of independent retailers, grocers, and artisans taking direct control of their commerce without marketplace middlemen.
+          <p className="text-sm sm:text-base text-[#CBD5E1] max-w-xl mx-auto leading-relaxed">
+            Start your 14-day free trial and manage counter bills, online orders, and customer records in one place.
           </p>
 
           <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
             <Link
               to="/register"
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm sm:text-base transition-all shadow-lg hover:shadow-blue-600/30 active:scale-[0.98]"
+              className="inline-flex min-h-[48px] items-center gap-2 px-6 py-3 rounded-2xl bg-[#C2410C] hover:bg-[#9A3412] text-white font-semibold text-sm sm:text-base transition-colors"
             >
-              <span>Create Free Store Now</span>
+              <span>{PRIMARY_CTA_LABEL}</span>
               <ArrowRight size={16} />
             </Link>
             <Link
               to="/pricing"
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 text-white font-bold text-sm sm:text-base transition-all border border-white/20"
+              className="inline-flex min-h-[48px] items-center gap-2 px-6 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm sm:text-base transition-colors border border-white/25"
             >
-              <span>View Sovereign Plans</span>
+              <span>View plans</span>
             </Link>
           </div>
         </div>

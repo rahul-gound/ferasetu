@@ -5,6 +5,7 @@ import PublicLayout from '../../components/public/PublicLayout';
 import SEOHead from '../../components/seo/SEOHead';
 import { COMPARISONS_DATA } from '../../content/comparisonsData';
 import { useAuth } from '../../contexts/AuthContext';
+import { PRIMARY_CTA_LABEL } from '../../config/plans';
 import { ComparisonVersusBadge } from '../../components/compare/CompetitorLogos';
 
 export default function CompareIndexPage() {
@@ -54,9 +55,9 @@ export default function CompareIndexPage() {
             <button
               type="button"
               onClick={() => register()}
-              className="btn-tactile inline-flex min-h-[48px] items-center justify-center gap-2 px-6 rounded-2xl bg-[#EA580C] text-white font-semibold text-sm shadow-orange-btn hover:bg-[#C2410C] cursor-pointer"
+              className="btn-tactile inline-flex min-h-[48px] items-center justify-center gap-2 px-6 rounded-2xl bg-[#C2410C] text-white font-semibold text-sm hover:bg-[#9A3412] transition-colors cursor-pointer"
             >
-              <span>Open free store</span>
+              <span>{PRIMARY_CTA_LABEL}</span>
               <ArrowRight size={16} />
             </button>
             <Link

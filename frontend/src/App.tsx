@@ -14,6 +14,8 @@ import { ConsentProvider } from './contexts/ConsentContext';
 import ConsentBanner from './components/consent/ConsentBanner';
 import { trackPageView, initLifecycleTracking } from './lib/analytics/tracker';
 import SmoothScroll from './components/SmoothScroll';
+import PublicLayout from './components/public/PublicLayout';
+import PublicPageSkeleton from './components/public/PublicPageSkeleton';
 
 // Public landing page — lazy loaded for fast initial entry
 const LandingPage = lazy(() => import('./pages/LandingPage'));
@@ -40,6 +42,7 @@ const ProductsPage = lazy(() => import('./pages/ProductsPage'));
 const OrdersPage = lazy(() => import('./pages/OrdersPage'));
 const CustomersPage = lazy(() => import('./pages/CustomersPage'));
 const SupportPage = lazy(() => import('./pages/SupportPage'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
 const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'));
 const AICreditsPage = lazy(() => import('./pages/AICreditsPage'));
 const GiftCardsPage = lazy(() => import('./pages/GiftCardsPage'));
@@ -122,12 +125,74 @@ const PlatformIntegrations = lazy(() => import('./pages/platform-sites/PlatformI
 const PlatformAuditLogView = lazy(() => import('./pages/platform-sites/PlatformAuditLogView'));
 const PlatformSitesSettings = lazy(() => import('./pages/platform-sites/PlatformSitesSettings'));
 
+function PublicShellOutlet() {
+  return (
+    <PublicLayout>
+      <Suspense fallback={<PublicPageSkeleton />}>
+        <Outlet />
+      </Suspense>
+    </PublicLayout>
+  );
+}
+
 function CommunityPageWrapper() {
+  const { user, hasOrganization, isLoading } = useAuth();
+  if (isLoading) {
+    return (
+      <PublicLayout>
+        <PublicPageSkeleton />
+      </PublicLayout>
+    );
+  }
+  if (user && hasOrganization) {
+    return (
+      <ErrorBoundary>
+        <Layout>
+          <Suspense fallback={<PublicPageSkeleton />}>
+            <CommunityPage />
+          </Suspense>
+        </Layout>
+      </ErrorBoundary>
+    );
+  }
   return (
     <ErrorBoundary>
-      <Layout>
-        <CommunityPage />
-      </Layout>
+      <PublicLayout>
+        <Suspense fallback={<PublicPageSkeleton />}>
+          <CommunityPage isPublicView />
+        </Suspense>
+      </PublicLayout>
+    </ErrorBoundary>
+  );
+}
+
+function SupportRouteWrapper() {
+  const { user, hasOrganization, isLoading } = useAuth();
+  if (isLoading) {
+    return (
+      <PublicLayout>
+        <PublicPageSkeleton />
+      </PublicLayout>
+    );
+  }
+  if (user && hasOrganization) {
+    return (
+      <ErrorBoundary>
+        <Layout>
+          <Suspense fallback={<PublicPageSkeleton />}>
+            <SupportPage />
+          </Suspense>
+        </Layout>
+      </ErrorBoundary>
+    );
+  }
+  return (
+    <ErrorBoundary>
+      <PublicLayout>
+        <Suspense fallback={<PublicPageSkeleton />}>
+          <ContactPage />
+        </Suspense>
+      </PublicLayout>
     </ErrorBoundary>
   );
 }
@@ -318,15 +383,36 @@ function AppRoutes() {
           <Route path="/settings/email" element={<Navigate to="/email" replace />} />
           <Route path="/refer-earn" element={<ReferEarnPage />} />
           <Route path="/upgrade" element={<UpgradePage />} />
-          <Route path="/support" element={<SupportPage />} />
           <Route path="/get-started" element={<GetStartedPage />} />
         </Route>
 
         {/* Dedicated Onboarding Wizard Route (Stand-alone clean view) */}
         <Route path="/onboarding" element={<ProtectedRoute><OnboardingWizardPage /></ProtectedRoute>} />
 
-        {/* Public Root Routes */}
-        <Route path="/" element={<ErrorBoundary><LandingPage /></ErrorBoundary>} />
+        {/* Public & Hybrid Support / Community Routes */}
+        <Route path="/community" element={<CommunityPageWrapper />} />
+        <Route path="/support" element={<SupportRouteWrapper />} />
+        <Route path="/help-and-community" element={<Navigate to="/community" replace />} />
+        <Route path="/merchant-community" element={<Navigate to="/community" replace />} />
+
+        {/* Public Marketing & Legal Routes with Persistent Shell & Skeleton Fallback */}
+        <Route element={<PublicShellOutlet />}>
+          <Route path="/" element={<ErrorBoundary><LandingPage /></ErrorBoundary>} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/docs" element={<DocsPage />} />
+          <Route path="/docs/:section" element={<DocsPage />} />
+          <Route path="/pricing" element={<PricingPage />} />
+          <Route path="/online-dukaan-banaye" element={<OnlineDukaanBanaye />} />
+          <Route path="/free-online-store" element={<FreeOnlineStore />} />
+          <Route path="/shopify-alternative-india" element={<ShopifyAlternativeIndia />} />
+          <Route path="/kirana-store-online" element={<KiranaStoreOnline />} />
+          <Route path="/terms" element={<TermsPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/compare" element={<CompareIndexPage />} />
+          <Route path="/compare/:slug" element={<CompetitorComparisonPage />} />
+        </Route>
+
+        {/* Auth Routes */}
         <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <LoginPage />} />
         <Route path="/register" element={user ? <Navigate to="/dashboard" replace /> : <RegisterPage />} />
         <Route path="/signup" element={user ? <Navigate to="/dashboard" replace /> : <RegisterPage />} />
@@ -335,26 +421,6 @@ function AppRoutes() {
         <Route path="/sign-in" element={<Navigate to="/login" replace />} />
         <Route path="/ref/:code" element={<ReferralRedirect />} />
         <Route path="/callback" element={<AuthCallbackPage />} />
-
-        {/* Documentation Portal */}
-        <Route path="/docs" element={<DocsPage />} />
-        <Route path="/docs/:section" element={<DocsPage />} />
-
-        {/* Merchant Community Knowledge Hub */}
-        <Route path="/community" element={<CommunityPageWrapper />} />
-        <Route path="/help-and-community" element={<Navigate to="/community" replace />} />
-        <Route path="/merchant-community" element={<Navigate to="/community" replace />} />
-        
-        {/* SEO landing pages & public pages */}
-        <Route path="/pricing" element={<PricingPage />} />
-        <Route path="/online-dukaan-banaye" element={<OnlineDukaanBanaye />} />
-        <Route path="/free-online-store" element={<FreeOnlineStore />} />
-        <Route path="/shopify-alternative-india" element={<ShopifyAlternativeIndia />} />
-        <Route path="/kirana-store-online" element={<KiranaStoreOnline />} />
-        <Route path="/terms" element={<TermsPage />} />
-        <Route path="/privacy" element={<PrivacyPage />} />
-        <Route path="/compare" element={<CompareIndexPage />} />
-        <Route path="/compare/:slug" element={<CompetitorComparisonPage />} />
 
         {/* Admin Routes — Defined with explicit static segments so /admin/community (score 20) beats /:lang/community (score 13) */}
         <Route path="/admin" element={<ErrorBoundary><AdminLogin /></ErrorBoundary>} />
@@ -438,6 +504,8 @@ function AppRoutes() {
           <Route path="register" element={user ? <Navigate to="/dashboard" replace /> : <RegisterPage />} />
           <Route path="signup" element={user ? <Navigate to="/dashboard" replace /> : <RegisterPage />} />
           <Route path="pricing" element={<PricingPage />} />
+          <Route path="contact" element={<ContactPage />} />
+          <Route path="support" element={<SupportRouteWrapper />} />
           <Route path="community" element={<CommunityPageWrapper />} />
           <Route path="docs" element={<DocsPage />} />
           <Route path="docs/:section" element={<DocsPage />} />

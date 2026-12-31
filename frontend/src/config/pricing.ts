@@ -379,22 +379,12 @@ export function getTrialPolicy(market: Market = DEFAULT_MARKET): {
   trustCopy: string;
 } {
   const cfg = getMarketConfig(market);
-  if (cfg.permanentFreePlan) {
-    return {
-      hasPermanentFree: true,
-      trialDays: 0,
-      trialBadge: 'Permanent Free Plan',
-      ctaText: 'Start Free',
-      trustCopy: 'Start free. Upgrade when you need more. No credit card required.',
-    };
-  }
-
   return {
     hasPermanentFree: false,
     trialDays: cfg.trialDays,
     trialBadge: `${cfg.trialDays}-Day Free Trial`,
     ctaText: `Start ${cfg.trialDays}-day free trial`,
-    trustCopy: `${cfg.trialDays} days free. No surprise charges. Cancel anytime.`,
+    trustCopy: `${cfg.trialDays} days free. Cancel anytime.`,
   };
 }
 

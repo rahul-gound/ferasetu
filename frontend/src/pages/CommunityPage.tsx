@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowUp,
@@ -172,129 +172,57 @@ function parseRelativeRecency(value: string): number {
 
 export const INITIAL_DISCUSSIONS: DiscussionItem[] = [
   {
-    id: 'disc-1',
+    id: 'disc-team-1',
     channel: 'announcements',
     category: 'Announcements',
-    title: '0% commission direct UPI settlement and multi-store stock sync',
-    body: 'We launched the updated T+1 direct UPI bank settlement flow. Sales go straight to your linked bank account with zero FeraSetu platform commission.',
+    title: 'From the FeraSetu team: 14-day free trial and 0% commission across all plans',
+    body: 'Every FeraSetu plan (Starter, Pro, and Business) includes a 14-day free trial and 0% platform commission. Payments settle directly through your connected payment provider.',
     author: 'FeraSetu Team',
     storeName: '',
-    locality: 'Bengaluru / Mumbai',
+    locality: 'Official update',
     sourceLang: 'en',
     status: 'implemented',
-    adminNote: 'Zero FeraSetu platform commission on orders.',
-    createdAt: '2 days ago',
-    upvotes: 84,
-    replyCount: 16,
+    adminNote: 'Questions about plans or setup? Visit /contact anytime.',
+    createdAt: 'Team update',
+    upvotes: 0,
+    replyCount: 0,
     isStaffVerified: true,
     isPinned: true,
-    replies: [
-      {
-        id: 'rep-1',
-        author: 'Ramesh Sundaram',
-        storeName: 'Sundaram Provision Store',
-        text: 'The instant QR auto-sweep worked smoothly during our morning rush. Zero deduction on ₹14,200.',
-        time: '1 day ago',
-        sourceLang: 'en',
-        isVerified: true,
-        isAdmin: false,
-      },
-    ],
+    replies: [],
   },
   {
-    id: 'disc-2',
-    channel: 'feature-requests',
-    category: 'Feature Requests',
-    title: 'Voice-assisted multi-item barcode lookup with Hindi & Telugu number pronunciation',
-    body: 'నా షాపులో కౌంటర్ వద్ద ఐటెమ్ స్కాన్ చేసిన వెంటనే ధర మరియు పేరును తెలుగులో లేదా హిందీలో గట్టిగా వినిపించేలా సౌండ్‌బాక్స్ ఇంటిగ్రేషన్ కావాలి. దీనివల్ల కస్టమర్ కూడా నమ్మకంగా ఉంటారు.',
-    author: 'K. Venkatesh Rao',
-    storeName: 'Venkateshwara Super Bazaar',
-    locality: 'Guntur, Andhra Pradesh',
-    sourceLang: 'te',
-    status: 'approved',
-    adminNote: 'Approved by the product team. We are building low-latency Bluetooth soundbox and thermal printer sync for Telugu and Hindi announcements.',
-    createdAt: '4 hours ago',
-    upvotes: 62,
-    replyCount: 5,
-    isStaffVerified: true,
-    isPinned: true,
-    replies: [
-      {
-        id: 'rep-2-1',
-        author: 'FeraSetu Team',
-        storeName: '',
-        text: 'This idea is approved. We are designing it to read out both the item name and total bill in Telugu and Hindi.',
-        time: '2 hours ago',
-        sourceLang: 'en',
-        isVerified: true,
-        isAdmin: true,
-        adminBadge: 'FeraSetu Team',
-      },
-      {
-        id: 'rep-2-2',
-        author: 'John Miller',
-        storeName: 'Miller Corner Goods (USA)',
-        text: 'Very useful for busy retail counters. When cashiers scan items quickly, audio confirmation prevents missed items and speeds up checkout.',
-        time: '1 hour ago',
-        sourceLang: 'en',
-        isVerified: true,
-        isAdmin: false,
-      },
-    ],
-  },
-  {
-    id: 'disc-3',
+    id: 'disc-team-2',
     channel: 'domains',
     category: 'Domains & DNS',
-    title: 'How do I map my custom Namecheap or GoDaddy domain without breaking WhatsApp catalog links?',
-    body: 'I bought my brand domain on Namecheap and want to point it to FeraSetu. Will existing customers who saved my .ferasetu.store link on WhatsApp hit 404 errors during DNS propagation?',
-    author: 'Himmat Patel',
-    storeName: 'Himmat General Store',
-    locality: 'Vasai West, Mumbai',
+    title: 'How to connect a custom domain alongside your ferasetu.store link',
+    body: 'Point your domain CNAME record to shops.ferasetu.store to attach your own domain on Pro and Business plans. Your default .ferasetu.store address keeps working so shared links never break.',
+    author: 'FeraSetu Team',
+    storeName: '',
+    locality: 'Official guide',
     sourceLang: 'en',
-    status: 'approved',
-    adminNote: 'Dual wildcard DNS keeps your .ferasetu.store subdomain working alongside your custom domain.',
-    createdAt: '3 hours ago',
-    upvotes: 42,
-    replyCount: 4,
+    status: 'implemented',
+    createdAt: 'Team guide',
+    upvotes: 0,
+    replyCount: 0,
     isStaffVerified: true,
-    replies: [
-      {
-        id: 'rep-3-1',
-        author: 'Suresh M.',
-        storeName: 'Parel Grocers',
-        text: 'No 404 at all. FeraSetu keeps your native subdomain active as a fallback. Point your CNAME to shops.ferasetu.store with TTL 300 and both links work together.',
-        time: '2 hours ago',
-        sourceLang: 'en',
-        isVerified: true,
-      },
-    ],
+    replies: [],
   },
   {
-    id: 'disc-4',
-    channel: 'payments',
-    category: 'Payments & UPI',
-    title: 'Managing pay-later khata balances: weekly reminders or order-by-order nudges?',
-    body: 'We have about 30 regulars who buy on weekly credit. What is the most polite way to ask for settlement without feeling pushy?',
-    author: 'Sunita Verma',
-    storeName: 'Verma Organics & Kirana',
-    locality: 'Kothrud, Pune',
+    id: 'disc-team-3',
+    channel: 'feature-requests',
+    category: 'Feature requests',
+    title: 'Share feature requests for counter billing, invoices, and WhatsApp orders',
+    body: 'Sign in with your store account to suggest improvements or report what slows you down behind the counter.',
+    author: 'FeraSetu Team',
+    storeName: '',
+    locality: 'Open thread',
     sourceLang: 'en',
     status: 'open',
-    createdAt: '5 hours ago',
-    upvotes: 38,
-    replyCount: 8,
-    replies: [
-      {
-        id: 'rep-4-1',
-        author: 'Aarav Sharma',
-        storeName: 'Sharma Superstore',
-        text: 'The Nudge on WhatsApp button in Orders works well for us. It sends a polite note with the itemized bill and a UPI link. Most regulars clear it within 15 minutes.',
-        time: '3 hours ago',
-        sourceLang: 'en',
-        isVerified: false,
-      },
-    ],
+    createdAt: 'Team thread',
+    upvotes: 0,
+    replyCount: 0,
+    isStaffVerified: true,
+    replies: [],
   },
 ];
 
@@ -307,14 +235,23 @@ interface DiscussionTranslation {
 
 interface CommunityPageProps {
   isAdmin?: boolean;
+  isPublicView?: boolean;
 }
 
 type SortMode = 'popular' | 'newest' | 'discussed';
 
-export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
+export default function CommunityPage({ isAdmin = false, isPublicView = false }: CommunityPageProps) {
   const { user } = useAuth();
   const { language } = useLanguage();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+
+  const requireAuthForAction = (actionLabel: string) => {
+    if (user || isEffectiveAdmin) return true;
+    toast(`Sign in to ${actionLabel}`);
+    navigate('/login');
+    return false;
+  };
 
   const isEffectiveAdmin = Boolean(
     isAdmin ||
@@ -567,6 +504,7 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
 
   const handleToggleUpvote = (id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
+    if (!requireAuthForAction('upvote posts')) return;
     setDiscussions((prev) =>
       prev.map((d) => {
         if (d.id !== id) return d;
@@ -651,6 +589,7 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
   };
 
   const handleAddReply = async (discussionId: string) => {
+    if (!requireAuthForAction('post a reply')) return;
     if (!replyText.trim()) return;
     const userAuthor = isEffectiveAdmin ? 'FeraSetu Team' : user?.name || 'Shopkeeper';
     const userStore = isEffectiveAdmin ? '' : user?.business_name || 'My Store';
@@ -867,6 +806,8 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
 
   const containerClass = isEffectiveAdmin
     ? 'mx-auto w-full max-w-[1200px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8'
+    : isPublicView
+    ? 'mx-auto w-full max-w-[1200px] px-5 py-10 sm:px-8 sm:py-14'
     : 'w-full';
 
   return (
@@ -904,6 +845,7 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
             variant="brand"
             size="default"
             onClick={() => {
+              if (!requireAuthForAction('create a post')) return;
               setNewChannel(isEffectiveAdmin ? 'announcements' : 'feature-requests');
               setNewCategory(isEffectiveAdmin ? 'Announcements' : 'Feature requests');
               setShowNewPostModal(true);
@@ -911,7 +853,7 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
             className="w-full shrink-0 sm:w-auto"
           >
             <Plus size={16} strokeWidth={2} />
-            <span>{isEffectiveAdmin ? 'Post update' : 'New post'}</span>
+            <span>{isEffectiveAdmin ? 'Post update' : user ? 'New post' : 'Sign in to post'}</span>
           </Button>
         </header>
 
@@ -1494,7 +1436,10 @@ export default function CommunityPage({ isAdmin = false }: CommunityPageProps) {
                           type="button"
                           variant="brand"
                           size="default"
-                          onClick={() => setShowNewPostModal(true)}
+                          onClick={() => {
+                            if (!requireAuthForAction('create a post')) return;
+                            setShowNewPostModal(true);
+                          }}
                         >
                           <Plus size={16} strokeWidth={2} />
                           <span>New post</span>
