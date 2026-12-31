@@ -12,8 +12,8 @@ import {
 } from 'lucide-react';
 import { useStorefront } from '../runtime/StorefrontProvider';
 import { formatPrice, calculateDiscount, sanitizeText } from '../utilities/formatting';
-import { handleImageFallback, getProductPlaceholderSvg } from '../utilities/imageFallback';
-import { resolveMediaUrl } from '../../utils/media';
+import { handleImageFallback } from '../utilities/imageFallback';
+import { getOptimizedImageProps, resolveProductImageUrl } from '../utilities/imageOptimizer';
 
 export default function ProductDetailModal() {
   const {
@@ -140,7 +140,11 @@ export default function ProductDetailModal() {
               style={{ aspectRatio: '1/1' }}
             >
               <img
-                src={resolveMediaUrl(activeVariant?.media_key || activeVariant?.image_url) || resolveMediaUrl(selectedProduct.media_key || selectedProduct.image_url) || getProductPlaceholderSvg(selectedProduct.name)}
+                {...getOptimizedImageProps(
+                  resolveProductImageUrl(activeVariant as any) || resolveProductImageUrl(selectedProduct),
+                  'featured',
+                  selectedProduct.name
+                )}
                 alt={title}
                 onError={(e) => handleImageFallback(e, selectedProduct.name)}
                 className="w-full h-full object-contain p-4"

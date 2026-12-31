@@ -5,6 +5,8 @@ import {
   Truck, ArrowLeft, CreditCard, QrCode, Sparkles, Filter
 } from 'lucide-react';
 import type { ShopProduct } from '../../../types/template';
+import { handleImageFallback } from '../../utilities/imageFallback';
+import { getOptimizedImageProps, pickRealSlotImage, resolveProductImageUrl } from '../../utilities/imageOptimizer';
 
 interface RetailStorefrontTemplateProps {
   products: ShopProduct[];
@@ -99,7 +101,18 @@ export default function RetailStorefrontTemplate({
     ];
   }, [products]);
 
-  const categories = ['All', 'Apparel', 'Electronics', 'Home & Living', 'Kitchenware'];
+  const hasRealProducts = Array.isArray(products) && products.length > 0;
+  const heroSlot = pickRealSlotImage(hasRealProducts ? products : [], {
+    slotIndex: 0,
+    fallbackLabel: shopName,
+    accentColor: '#0052FF',
+  });
+  const categories = useMemo(() => {
+    const unique = Array.from(
+      new Set(displayProducts.map((p) => (p.category || '').trim()).filter(Boolean))
+    );
+    return ['All', ...(unique.length > 0 ? unique : ['General'])];
+  }, [displayProducts]);
 
   const filteredProducts = useMemo(() => {
     return displayProducts.filter(p => {
@@ -194,11 +207,11 @@ export default function RetailStorefrontTemplate({
                   <CheckCircle2 size={13} />
                 </span>
               </div>
-              <p className="text-[10px] text-[#475569] font-medium flex items-center gap-1">
-                <span>GSTIN Verified</span>
+              <p className="text-[11px] text-[#475569] font-medium flex items-center gap-1">
+                <span>Direct Local Store</span>
                 <span>•</span>
-                <span className="text-amber-600 font-bold flex items-center">
-                  <Star size={10} className="fill-amber-500 text-amber-500 mr-0.5" /> 4.9 (840+)
+                <span className="text-emerald-700 font-semibold">
+                  0% Marketplace Fee
                 </span>
               </p>
             </div>
@@ -367,8 +380,16 @@ export default function RetailStorefrontTemplate({
               </div>
               <div className="w-full sm:w-56 h-48 rounded-xl overflow-hidden bg-white/5 border border-white/10 shadow-lg shrink-0">
                 <img
-                  src="https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=600&q=80"
-                  alt="Store hero"
+                  {...getOptimizedImageProps(
+                    heroSlot.isRealProduct
+                      ? heroSlot.url
+                      : resolveProductImageUrl(displayProducts[0]),
+                    'hero',
+                    shopName,
+                    '#0052FF'
+                  )}
+                  alt={heroSlot.product?.name || `${shopName} featured product`}
+                  onError={(e) => handleImageFallback(e, shopName)}
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -431,9 +452,10 @@ export default function RetailStorefrontTemplate({
                     >
                       <div className="aspect-[4/5] rounded-xl overflow-hidden bg-slate-100 relative mb-2.5">
                         <img
-                          src={product.image_url}
+                          {...getOptimizedImageProps(resolveProductImageUrl(product), 'card', product.name)}
                           alt={product.name}
-                          className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-300"
+                          onError={(e) => handleImageFallback(e, product.name)}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         />
                         {product.sale_price && (
                           <span className="absolute top-2 left-2 bg-[#FC6018] text-white text-[10px] font-black px-2 py-0.5 rounded-md shadow-xs">
@@ -480,7 +502,7 @@ export default function RetailStorefrontTemplate({
                 </div>
                 <div>
                   <h4 className="font-bold text-xs text-[#001428]">Direct Merchant Settlement</h4>
-                  <p className="text-[11px] text-[#475569]">0% marketplace tax. Your payments deposit straight to Sharma Handlooms via UPI.</p>
+                  <p className="text-[11px] text-[#475569]">0% marketplace fee. Payments go straight to {shopName}.</p>
                 </div>
               </div>
             </div>
@@ -524,8 +546,9 @@ export default function RetailStorefrontTemplate({
                   >
                     <div className="aspect-[4/5] rounded-xl overflow-hidden bg-slate-100 relative mb-2">
                       <img
-                        src={product.image_url}
+                        {...getOptimizedImageProps(resolveProductImageUrl(product), 'card', product.name)}
                         alt={product.name}
+                        onError={(e) => handleImageFallback(e, product.name)}
                         className="w-full h-full object-cover"
                       />
                     </div>
@@ -571,7 +594,12 @@ export default function RetailStorefrontTemplate({
                   {/* Photo Column */}
                   <div className="sm:col-span-6 space-y-3">
                     <div className="aspect-[4/5] rounded-2xl overflow-hidden bg-slate-100 border border-[#DDE9FF]">
-                      <img src={p.image_url} alt={p.name} className="w-full h-full object-cover" />
+                      <img
+                        {...getOptimizedImageProps(resolveProductImageUrl(p), 'featured', p.name)}
+                        alt={p.name}
+                        onError={(e) => handleImageFallback(e, p.name)}
+                        className="w-full h-full object-cover"
+                      />
                     </div>
                     <div className="flex items-center gap-2 text-xs text-emerald-700 font-bold bg-emerald-50 p-2.5 rounded-xl border border-emerald-100">
                       <Truck size={15} />
@@ -588,12 +616,9 @@ export default function RetailStorefrontTemplate({
                       <h2 className="text-xl sm:text-2xl font-black text-[#001428] tracking-tight">
                         {p.name}
                       </h2>
-                      <div className="flex items-center gap-2">
-                        <div className="flex text-amber-500">
-                          {'★'.repeat(5)}
-                        </div>
-                        <span className="text-xs font-bold text-[#475569]">4.9 (128 reviews)</span>
-                      </div>
+                      <p className="text-xs font-medium text-[#475569]">
+                        {p.stock_quantity > 0 ? `${p.stock_quantity} in stock • Ready to dispatch` : 'Currently out of stock'}
+                      </p>
 
                       <div className="pt-2 flex items-baseline gap-2">
                         <span className="text-2xl font-black text-[#001428] tabular-nums">
@@ -692,7 +717,12 @@ export default function RetailStorefrontTemplate({
                       className="bg-white rounded-2xl border border-[#DDE9FF] p-3.5 shadow-xs flex items-center justify-between gap-3"
                     >
                       <div className="w-16 h-16 rounded-xl overflow-hidden bg-slate-100 shrink-0">
-                        <img src={product.image_url} alt={product.name} className="w-full h-full object-cover" />
+                        <img
+                          {...getOptimizedImageProps(resolveProductImageUrl(product), 'thumbnail', product.name)}
+                          alt={product.name}
+                          onError={(e) => handleImageFallback(e, product.name)}
+                          className="w-full h-full object-cover"
+                        />
                       </div>
                       <div className="flex-1 min-w-0">
                         <h4 className="font-bold text-xs text-[#001428] truncate">{product.name}</h4>

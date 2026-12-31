@@ -1565,30 +1565,16 @@ export const RETAIL_THEME: ThemeDefinition = {
     {
       id: 'hero-1',
       type: 'hero',
-      variant: 'commerce-banner',
+      variant: 'product-focused',
       enabled: true,
       config: {
-        title: 'Sharma Handlooms & Electronics',
-        subtitle: 'Pure Cotton Kurtas, Home Utilities & Daily Essentials directly from our neighborhood shop.',
-        primaryButtonText: 'Explore Collection',
-        secondaryButtonText: 'Chat on WhatsApp',
-      },
-    },
-    {
-      id: 'category-grid-1',
-      type: 'category-grid',
-      enabled: true,
-      config: {
-        title: 'Explore Categories',
-      },
-    },
-    {
-      id: 'product-grid-1',
-      type: 'product-grid',
-      enabled: true,
-      config: {
-        title: 'Local Bestsellers',
-        limit: 8,
+        eyebrow: 'DIRECT STORE',
+        headline: 'Quality Essentials From Our Neighborhood Shop',
+        subheadline: 'Order directly with UPI, Cash on Delivery, or WhatsApp — 0% marketplace markup.',
+        ctaText: 'Browse Products',
+        ctaHref: '#products',
+        useRealProductImage: true,
+        animation: 'slide-up',
       },
     },
     {
@@ -1597,12 +1583,66 @@ export const RETAIL_THEME: ThemeDefinition = {
       variant: 'commerce-badges',
       enabled: true,
       config: {
-        items: [
-          'GSTIN Verified Merchant',
-          '0% Aggregator Fee',
-          'Fast 24-Hr Local Dispatch',
-          'Direct UPI Payment',
-        ],
+        badge1Title: 'Direct UPI & COD',
+        badge1Subtitle: '0% marketplace fee at checkout',
+        badge2Title: 'Fast Local Dispatch',
+        badge2Subtitle: 'Packed directly at our counter',
+        badge3Title: 'Easy 7-Day Returns',
+        badge3Subtitle: 'Support straight from our shop',
+      },
+    },
+    {
+      id: 'collection-tabs-1',
+      type: 'collection-tabs',
+      variant: 'underline',
+      enabled: true,
+      config: {
+        title: 'Browse',
+        showCounts: true,
+      },
+    },
+    {
+      id: 'product-grid-1',
+      type: 'product-grid',
+      variant: 'clean',
+      enabled: true,
+      config: {
+        title: 'In Stock Today',
+        subtitle: 'Updated live from our shop inventory.',
+        columns: 3,
+        showStock: true,
+      },
+    },
+    {
+      id: 'featured-product-1',
+      type: 'featured-product',
+      variant: 'spotlight',
+      enabled: true,
+      config: {
+        eyebrow: 'STORE PICK',
+        useRealProductImage: true,
+        animation: 'scale-up',
+      },
+    },
+    {
+      id: 'faq-1',
+      type: 'faq',
+      variant: 'accordion',
+      enabled: true,
+      config: {
+        title: 'Pickup, Delivery & Returns',
+      },
+    },
+    {
+      id: 'quick-order-bar-1',
+      type: 'quick-order-bar',
+      variant: 'clean',
+      enabled: true,
+      config: {
+        label: 'Prefer ordering on WhatsApp?',
+        whatsappText: 'Order on WhatsApp',
+        showCartButton: true,
+        position: 'inline',
       },
     },
     {

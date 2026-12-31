@@ -245,10 +245,112 @@
   animation: float-slow 6s ease-in-out infinite;
 }
 
+/* FeraSetu Motion AI Kit — GPU-only keyframes & CSS linear() spring presets */
+@keyframes fera-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fera-slide-up {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes fera-scale-up {
+  from { opacity: 0; transform: scale3d(0.97, 0.97, 1); }
+  to { opacity: 1; transform: scale3d(1, 1, 1); }
+}
+
+@keyframes fera-spring-snappy {
+  from { opacity: 0.01; transform: translate3d(0, 10px, 0) scale3d(0.975, 0.975, 1); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
+}
+
+@keyframes fera-spring-smooth {
+  from { opacity: 0.01; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes fera-spring-gentle {
+  from { opacity: 0.01; transform: translate3d(0, 8px, 0) scale3d(0.985, 0.985, 1); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
+}
+
+@keyframes fera-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -4px, 0); }
+}
+
+@keyframes fera-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.72; }
+}
+
+@keyframes fera-marquee {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+.animate-fera-fade-in {
+  animation: fera-fade-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-fera-slide-up {
+  animation: fera-slide-up 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fera-scale-up {
+  animation: fera-scale-up 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* CSS linear() spring curves generated from Motion AI Kit oscillator math */
+.animate-fera-spring-snappy {
+  animation: fera-spring-snappy 364ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-timing-function: linear(0, 0.0784, 0.248, 0.4401, 0.6166, 0.7603, 0.8671, 0.9401, 0.9856, 1.0108, 1.022, 1.0247, 1.0225, 1.0183, 1);
+}
+
+.animate-fera-spring-smooth {
+  animation: fera-spring-smooth 469ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-timing-function: linear(0, 0.0677, 0.2127, 0.3771, 0.5309, 0.6611, 0.7643, 0.8422, 0.8985, 0.9376, 0.9639, 0.9808, 0.9913, 0.9973, 1);
+}
+
+.animate-fera-spring-gentle {
+  animation: fera-spring-gentle 534ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-timing-function: linear(0, 0.0625, 0.1956, 0.3469, 0.4898, 0.613, 0.7133, 0.7919, 0.8516, 0.8958, 0.928, 0.951, 0.9671, 0.9783, 1);
+}
+
+.animate-fera-float {
+  animation: fera-float 4.5s ease-in-out infinite;
+}
+
+.animate-fera-pulse {
+  animation: fera-pulse 2.4s ease-in-out infinite;
+}
+
+.animate-fera-marquee {
+  animation: fera-marquee 28s linear infinite;
+  will-change: transform;
+}
+
+.animate-fera-marquee:hover {
+  animation-play-state: paused;
+}
+
 /* Reduced motion respect */
 @media (prefers-reduced-motion: reduce) {
-  .animate-float-slow {
+  .animate-float-slow,
+  .animate-fera-fade-in,
+  .animate-fera-slide-up,
+  .animate-fera-scale-up,
+  .animate-fera-spring-snappy,
+  .animate-fera-spring-smooth,
+  .animate-fera-spring-gentle,
+  .animate-fera-float,
+  .animate-fera-pulse,
+  .animate-fera-marquee {
     animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
   }
   * {
     scroll-behavior: auto !important;

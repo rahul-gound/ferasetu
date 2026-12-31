@@ -13,9 +13,138 @@ import {
   Box,
   Layers,
   Wand2,
+  ShoppingCart,
+  ShoppingBag,
+  Package,
+  Truck,
+  CreditCard,
+  Banknote,
+  Receipt,
+  Tag,
+  Percent,
+  Gift,
+  Store,
+  Wallet,
+  QrCode,
+  Coins,
+  BadgePercent,
+  Menu,
+  Filter,
+  SlidersHorizontal,
+  Plus,
+  Minus,
+  ChevronDown,
+  ChevronUp,
+  ChevronRight,
+  ChevronLeft,
+  Home,
+  Grid,
+  List,
+  MoreVertical,
+  MessageSquare,
+  MessageCircle,
+  Phone,
+  Mail,
+  Send,
+  Share2,
+  Globe,
+  User,
+  Users,
+  Lock,
+  Unlock,
+  Key,
+  Shield,
+  ShieldCheck,
+  LogOut,
+  LogIn,
+  Star,
+  Heart,
+  Award,
+  Clock,
+  MapPin,
+  Image,
+  Play,
+  FileText,
+  Download,
+  Upload,
+  ExternalLink,
+  RefreshCw,
+  AlertCircle,
+  Info,
+  HelpCircle,
 } from 'lucide-react';
-import * as LucideIcons from 'lucide-react';
 import { SEARCHABLE_ICONS, ICON_CATEGORIES } from '../registry/iconsCatalog';
+
+const LUCIDE_ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
+  ShoppingCart,
+  ShoppingBag,
+  Package,
+  Truck,
+  CreditCard,
+  Banknote,
+  Receipt,
+  Tag,
+  Percent,
+  Gift,
+  Store,
+  Wallet,
+  QrCode,
+  Coins,
+  BadgePercent,
+  Menu,
+  X,
+  Check,
+  Search,
+  Filter,
+  SlidersHorizontal,
+  Plus,
+  Minus,
+  ChevronDown,
+  ChevronUp,
+  ChevronRight,
+  ChevronLeft,
+  Home,
+  Grid,
+  List,
+  MoreVertical,
+  MessageSquare,
+  MessageCircle,
+  Phone,
+  Mail,
+  Send,
+  Share2,
+  Instagram: Share2,
+  Facebook: Share2,
+  Twitter: Share2,
+  Youtube: Play,
+  Globe,
+  User,
+  Users,
+  Lock,
+  Unlock,
+  Key,
+  Shield,
+  ShieldCheck,
+  LogOut,
+  LogIn,
+  Star,
+  Heart,
+  Award,
+  Sparkles,
+  Zap,
+  Clock,
+  MapPin,
+  Image,
+  Play,
+  FileText,
+  Download,
+  Upload,
+  ExternalLink,
+  RefreshCw,
+  AlertCircle,
+  Info,
+  HelpCircle,
+};
 
 interface InCanvasInspectorModalProps {
   isOpen: boolean;
@@ -350,11 +479,13 @@ export default function InCanvasInspectorModal({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {[
                     { id: 'none', label: 'Static Calm (Default)', desc: 'Zero movement, instant render' },
-                    { id: 'fade-in', label: 'Gentle Fade In', desc: 'Smooth opacity & subtle vertical lift' },
-                    { id: 'slide-up', label: 'Upward Slide Glide', desc: 'Cinematic scroll-triggered slide' },
-                    { id: 'scale-up', label: 'Scale Pop-in', desc: 'Light focal magnification entrance' },
-                    { id: 'shimmer', label: 'Astryx Shimmer Beam', desc: 'Sweeping soft light beam across surface' },
-                    { id: 'float', label: 'Breathing Float', desc: 'Calm continuous ambient suspension' },
+                    { id: 'fade-in', label: 'Gentle Fade In', desc: 'Smooth opacity & subtle lift (320ms)' },
+                    { id: 'slide-up', label: 'Upward Slide Glide', desc: 'Crisp GPU transform entrance (420ms)' },
+                    { id: 'scale-up', label: 'Scale Pop-in', desc: 'Light focal magnification entrance (360ms)' },
+                    { id: 'spring-snappy', label: 'Spring Snappy', desc: 'CSS linear() spring with light bounce (364ms)' },
+                    { id: 'spring-smooth', label: 'Spring Smooth', desc: 'CSS linear() damped spring settle (469ms)' },
+                    { id: 'spring-gentle', label: 'Spring Gentle', desc: 'Warm editorial CSS linear() spring (534ms)' },
+                    { id: 'float', label: 'Breathing Float', desc: 'Single spotlight ambient drift (max 1/page)' },
                     { id: 'pulse', label: 'Ambient Pulse', desc: 'Soft breathing opacity glow' },
                   ].map((anim) => (
                     <button
@@ -399,6 +530,12 @@ export default function InCanvasInspectorModal({
                       ? 'animate-fera-slide-up'
                       : config.animation === 'scale-up'
                       ? 'animate-fera-scale-up'
+                      : config.animation === 'spring-snappy'
+                      ? 'animate-fera-spring-snappy'
+                      : config.animation === 'spring-smooth'
+                      ? 'animate-fera-spring-smooth'
+                      : config.animation === 'spring-gentle'
+                      ? 'animate-fera-spring-gentle'
                       : config.animation === 'float'
                       ? 'animate-fera-float'
                       : config.animation === 'pulse'
@@ -445,7 +582,7 @@ export default function InCanvasInspectorModal({
 
               <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 max-h-64 overflow-y-auto pr-1">
                 {filteredIcons.slice(0, 72).map((icon) => {
-                  const IconComp = (LucideIcons as any)[icon.name] || LucideIcons.Sparkles;
+                  const IconComp = LUCIDE_ICON_MAP[icon.name] || Sparkles;
                   const isSelected = config.iconName === icon.name;
 
                   return (

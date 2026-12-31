@@ -1,5 +1,8 @@
 import React from 'react';
 import { sanitizeText } from '../utilities/formatting';
+import { useStorefront } from '../runtime/StorefrontProvider';
+import { handleImageFallback } from '../utilities/imageFallback';
+import { getOptimizedImageProps, pickRealSlotImage } from '../utilities/imageOptimizer';
 
 interface BrandStorySectionProps {
   config?: Record<string, unknown>;
@@ -18,7 +21,15 @@ export default function BrandStorySection({
   );
   const quote = sanitizeText((config.quote as string) || '');
   const author = sanitizeText((config.author as string) || '');
+  const { products, shopName } = useStorefront();
   const imageUrl = (config.imageUrl as string) || '';
+  const slotImage = config.useRealProductImage !== false || imageUrl
+    ? pickRealSlotImage(products, {
+        explicitUrl: imageUrl || undefined,
+        slotIndex: products.length > 1 ? 1 : 0,
+        fallbackLabel: shopName,
+      })
+    : null;
 
   // ─────────────────────────────────────────────────────────────
   // 1. QUOTE CENTER VARIANT (Atelier)
@@ -89,14 +100,21 @@ export default function BrandStorySection({
         </div>
 
         <div className="md:col-span-5 flex justify-center">
-          <div className="w-full aspect-[4/3] rounded-[var(--theme-radius-card)] bg-slate-100 border border-[var(--theme-color-border)] flex items-center justify-center text-center p-6 text-slate-400">
-            {imageUrl ? (
-              <img src={imageUrl} alt={title} className="w-full h-full object-cover rounded-[var(--theme-radius-card)]" />
+          <div className="w-full aspect-[4/3] rounded-[var(--theme-radius-card)] bg-slate-100 border border-[var(--theme-color-border)] overflow-hidden flex items-center justify-center text-center text-slate-500">
+            {slotImage && (slotImage.isRealProduct || Boolean(imageUrl)) ? (
+              <img
+                {...getOptimizedImageProps(slotImage.url, 'bento', title)}
+                alt={title}
+                onError={(e) => handleImageFallback(e, title)}
+                className="w-full h-full object-cover"
+              />
             ) : (
-              <div className="space-y-2">
-                <span className="text-4xl block">🏪</span>
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Verified Local Merchant
+              <div className="p-6 space-y-2">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 block">
+                  {shopName}
+                </span>
+                <span className="text-sm text-slate-500">
+                  Direct neighborhood store
                 </span>
               </div>
             )}

@@ -14,7 +14,7 @@ import { captureAiGeneration } from './observability.js';
 import {
   isWebsiteDesignIntent,
   isVagueWebsiteRequest,
-  buildDesignLibraryPromptBlock,
+  buildEconomizedDesignPrompt,
 } from './designLibrary.js';
 import { MERCHANT_PSYCHOLOGY_PROMPT } from './psychology.js';
 
@@ -110,8 +110,14 @@ export class FeraRouter {
   buildSystemPrompt(language, skills, market, options = {}) {
     const currencySymbol = market === 'US' ? '$' : '₹';
     const regionContext = market === 'US' ? 'US small business and retail' : 'Indian local retail and shopkeepers';
-    const designBlock = options.designIntent
-      ? `\n\n${buildDesignLibraryPromptBlock(Boolean(options.vagueWebsiteRequest))}`
+    const designBlock = options.designPromptBlock
+      ? `\n\n${options.designPromptBlock}`
+      : options.designIntent
+      ? `\n\n${buildEconomizedDesignPrompt({
+          message: options.message || '',
+          conversationHistory: options.conversationHistory || [],
+          vagueRequest: Boolean(options.vagueWebsiteRequest),
+        }).promptBlock}`
       : '';
     const checkInBlock = options.askSatisfactionCheckIn
       ? `\n\nSATISFACTION CHECK-IN (do this warmly in 1 short sentence at the very end):\nAfter answering the merchant's question, add one friendly line asking: "By the way, how are you liking FeraSetu so far? Anything we could make better for your shop?"`
@@ -243,9 +249,16 @@ ${MERCHANT_PSYCHOLOGY_PROMPT}${designBlock}${feedbackBlock}${ticketBlock}${check
       task: routeDecision.task,
     }));
 
-    // 9. Build English System Prompt for Reasoning (with optional design library, ticket & check-in hints)
+    // 9. Build English System Prompt for Reasoning (TokenEconomizer + design playbooks + ticket & check-in hints)
     const designIntent = isWebsiteDesignIntent(normalizedMessage);
     const vagueWebsiteRequest = designIntent && isVagueWebsiteRequest(normalizedMessage);
+    const economizedDesign = designIntent
+      ? buildEconomizedDesignPrompt({
+          message: normalizedMessage,
+          conversationHistory,
+          vagueRequest: vagueWebsiteRequest,
+        })
+      : null;
     const systemPrompt = this.buildSystemPrompt(
       inputLanguage,
       skills,
@@ -253,6 +266,7 @@ ${MERCHANT_PSYCHOLOGY_PROMPT}${designBlock}${feedbackBlock}${ticketBlock}${check
       {
         designIntent,
         vagueWebsiteRequest,
+        designPromptBlock: economizedDesign?.promptBlock || '',
         askSatisfactionCheckIn,
         feedbackLogged,
         ticketCreated,
@@ -325,6 +339,18 @@ ${MERCHANT_PSYCHOLOGY_PROMPT}${designBlock}${feedbackBlock}${ticketBlock}${check
       designGuidance: {
         designIntent,
         vagueWebsiteRequest,
+        isRedesign: Boolean(economizedDesign?.isRedesign),
+        openUiEnabled: Boolean(economizedDesign?.wantsOpenUi),
+        activeGuides: economizedDesign?.activeGuides || [],
+        guideFiles: economizedDesign?.guideFiles || [],
+        recommendedComponents: economizedDesign?.recommendedComponents || [],
+        loopDetected: Boolean(economizedDesign?.loopDetected),
+        tokenEconomy: economizedDesign?.tokenEconomy || null,
+        motionKit: {
+          enabled: Boolean(economizedDesign?.activeGuides?.includes('motion')),
+          source: 'motion-ai (CSS linear() springs + MotionScore rules)',
+          springPresets: ['spring-snappy', 'spring-smooth', 'spring-gentle'],
+        },
       },
     };
   }

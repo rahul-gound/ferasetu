@@ -2,6 +2,8 @@ import React from 'react';
 import { ArrowRight, MessageCircle, ShoppingBag, User, Package, ExternalLink } from 'lucide-react';
 import { useStorefront } from '../runtime/StorefrontProvider';
 import { sanitizeText, formatWhatsAppPhone } from '../utilities/formatting';
+import { handleImageFallback } from '../utilities/imageFallback';
+import { getOptimizedImageProps, pickRealSlotImage } from '../utilities/imageOptimizer';
 
 interface ImageBannerSectionProps {
   config?: Record<string, unknown>;
@@ -11,9 +13,16 @@ interface ImageBannerSectionProps {
 export default function ImageBannerSection({
   config = {},
 }: ImageBannerSectionProps) {
-  const { shopName, shopPhone, openCart, openCustomerAuth } = useStorefront();
+  const { shopName, shopPhone, products, openCart, openCustomerAuth } = useStorefront();
 
-  const imageUrl = (config.imageUrl as string) || (config.image as string) || 'https://images.unsplash.com/photo-1607344645866-009c320c5ab8?w=1600&q=80';
+  const rawImageUrl = (config.imageUrl as string) || (config.image as string) || '';
+  const bannerSlot = pickRealSlotImage(products, {
+    explicitUrl: rawImageUrl || undefined,
+    preferredProductId: config.productId as string | undefined,
+    slotIndex: 0,
+    fallbackLabel: shopName,
+  });
+  const imageUrl = bannerSlot.url;
   const headline = sanitizeText((config.headline as string) || (config.title as string) || '');
   const subheadline = sanitizeText((config.subheadline as string) || (config.subtitle as string) || '');
   const ctaText = sanitizeText((config.ctaText as string) || '');
@@ -98,12 +107,12 @@ export default function ImageBannerSection({
       <div
         className={`relative w-full max-w-[var(--theme-max-width)] mx-auto rounded-3xl overflow-hidden shadow-lg border border-slate-200/80 ${heightClass} flex flex-col justify-center`}
       >
-        {/* Background Image */}
+        {/* Background Image (Real uploaded product photo preferred) */}
         <img
-          src={imageUrl}
-          alt={headline || 'Store Banner'}
-          className="absolute inset-0 w-full h-full object-cover object-center transform hover:scale-102 transition-transform duration-700 ease-out"
-          loading="lazy"
+          {...getOptimizedImageProps(imageUrl, 'banner', headline || shopName)}
+          alt={headline || `${shopName} Banner`}
+          onError={(e) => handleImageFallback(e, headline || shopName)}
+          className="absolute inset-0 w-full h-full object-cover object-center transform hover:scale-[1.02] transition-transform duration-700 ease-out"
         />
 
         {/* Gradient Overlay */}

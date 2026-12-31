@@ -3,7 +3,8 @@ import { ArrowRight, ShoppingBag, ShieldCheck, Truck, Sparkles } from 'lucide-re
 import type { HeroVariant } from '../theme/themeTypes';
 import { useStorefront } from '../runtime/StorefrontProvider';
 import { sanitizeText } from '../utilities/formatting';
-import { resolveMediaUrl } from '../../utils/media';
+import { handleImageFallback } from '../utilities/imageFallback';
+import { getOptimizedImageProps, pickRealSlotImage, resolveProductImageUrl } from '../utilities/imageOptimizer';
 
 interface HeroSectionProps {
   config?: Record<string, unknown>;
@@ -26,8 +27,13 @@ export default function HeroSection({
   const ctaHref = (config.ctaHref as string) || '#products';
   const imageUrl = (config.imageUrl as string) || '';
 
-  // Featured flagship product for product-focused hero
-  const featuredProduct = products[0] || null;
+  // Featured flagship product for hero — always prefers REAL uploaded product image
+  const featuredSlot = pickRealSlotImage(products, {
+    explicitUrl: imageUrl || undefined,
+    fallbackLabel: shopName,
+  });
+  const featuredProduct = featuredSlot.product || products[0] || null;
+  const heroImageUrl = featuredSlot.url;
 
   // ─────────────────────────────────────────────────────────────
   // 0. ATHLETIC HERO (Gym & High Performance Sports)
@@ -37,8 +43,14 @@ export default function HeroSection({
       <section className="relative min-h-[560px] flex items-center py-16 sm:py-24 px-4 sm:px-8 bg-[#090A0D] text-white border-b border-white/10 overflow-hidden">
         <div className="absolute inset-0 z-0">
           <img
-            src={resolveMediaUrl(imageUrl) || 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1600&q=85'}
-            alt="Athletic Training Floor"
+            {...getOptimizedImageProps(
+              resolveProductImageUrl(featuredProduct, imageUrl) || heroImageUrl,
+              'hero',
+              shopName,
+              '#090A0D'
+            )}
+            alt={headline}
+            onError={(e) => handleImageFallback(e, shopName)}
             className="w-full h-full object-cover object-center filter brightness-[0.4] contrast-[1.15]"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#090A0D] via-[#090A0D]/70 to-transparent" />
@@ -200,8 +212,13 @@ export default function HeroSection({
               >
                 <div className="w-full aspect-square rounded-xl bg-gray-100 overflow-hidden mb-4 relative">
                   <img
-                    src={resolveMediaUrl(featuredProduct.media_key || featuredProduct.image_url) || resolveMediaUrl(imageUrl)}
+                    {...getOptimizedImageProps(
+                      resolveProductImageUrl(featuredProduct, imageUrl) || heroImageUrl,
+                      'hero',
+                      featuredProduct.name
+                    )}
                     alt={featuredProduct.name}
+                    onError={(e) => handleImageFallback(e, featuredProduct.name)}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute top-3 right-3 bg-black/80 text-white text-xs font-black px-2.5 py-1 rounded-full">

@@ -1,42 +1,106 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import type { ShopProduct, TemplateSection } from '../../types/template';
-import { StorefrontProvider } from '../../storefront/runtime/StorefrontProvider';
+import { StorefrontProvider, useStorefront } from '../../storefront/runtime/StorefrontProvider';
 import { resolveStorefrontTheme } from '../../storefront/theme/themeResolver';
 import type { MerchantThemeOverrides } from '../../storefront/theme/themeTypes';
 import { normalizeLegacySections } from '../../storefront/compatibility/legacySectionAdapter';
+import { getMotionAiClassName } from '../../storefront/utilities/motionAi';
+import { GripVertical, Wand2, ChevronUp, ChevronDown, Copy, Trash2, Plus } from 'lucide-react';
 
-// Sections
-import AnnouncementBarSection from '../../storefront/sections/AnnouncementBarSection';
-import HeaderSection from '../../storefront/sections/HeaderSection';
-import HeroSection from '../../storefront/sections/HeroSection';
-import CategoryGridSection from '../../storefront/sections/CategoryGridSection';
-import ProductGridSection from '../../storefront/sections/ProductGridSection';
-import FeaturedProductSection from '../../storefront/sections/FeaturedProductSection';
-import TrustStripSection from '../../storefront/sections/TrustStripSection';
-import BrandStorySection from '../../storefront/sections/BrandStorySection';
-import TestimonialsSection from '../../storefront/sections/TestimonialsSection';
-import FAQSection from '../../storefront/sections/FAQSection';
-import NewsletterSection from '../../storefront/sections/NewsletterSection';
-import FooterSection from '../../storefront/sections/FooterSection';
-import DividerSection from '../../storefront/sections/DividerSection';
-import ImageBannerSection from '../../storefront/sections/ImageBannerSection';
-import AiAssistantSection from '../../storefront/sections/AiAssistantSection';
-import BentoGridSection from '../../storefront/sections/BentoGridSection';
-import MarqueeSection from '../../storefront/sections/MarqueeSection';
+// Lazy-loaded sections — shoppers only download the sections their store actually renders
+const AnnouncementBarSection = lazy(() => import('../../storefront/sections/AnnouncementBarSection'));
+const HeaderSection = lazy(() => import('../../storefront/sections/HeaderSection'));
+const HeroSection = lazy(() => import('../../storefront/sections/HeroSection'));
+const CategoryGridSection = lazy(() => import('../../storefront/sections/CategoryGridSection'));
+const ProductGridSection = lazy(() => import('../../storefront/sections/ProductGridSection'));
+const FeaturedProductSection = lazy(() => import('../../storefront/sections/FeaturedProductSection'));
+const TrustStripSection = lazy(() => import('../../storefront/sections/TrustStripSection'));
+const BrandStorySection = lazy(() => import('../../storefront/sections/BrandStorySection'));
+const TestimonialsSection = lazy(() => import('../../storefront/sections/TestimonialsSection'));
+const FAQSection = lazy(() => import('../../storefront/sections/FAQSection'));
+const NewsletterSection = lazy(() => import('../../storefront/sections/NewsletterSection'));
+const FooterSection = lazy(() => import('../../storefront/sections/FooterSection'));
+const DividerSection = lazy(() => import('../../storefront/sections/DividerSection'));
+const ImageBannerSection = lazy(() => import('../../storefront/sections/ImageBannerSection'));
+const AiAssistantSection = lazy(() => import('../../storefront/sections/AiAssistantSection'));
+const BentoGridSection = lazy(() => import('../../storefront/sections/BentoGridSection'));
+const MarqueeSection = lazy(() => import('../../storefront/sections/MarqueeSection'));
+const CollectionTabsSection = lazy(() => import('../../storefront/sections/CollectionTabsSection'));
+const QuickOrderBarSection = lazy(() => import('../../storefront/sections/QuickOrderBarSection'));
+const StatsStripSection = lazy(() => import('../../storefront/sections/StatsStripSection'));
+const ComparisonTableSection = lazy(() => import('../../storefront/sections/ComparisonTableSection'));
+const PromoCountdownSection = lazy(() => import('../../storefront/sections/PromoCountdownSection'));
 
-// Overlays & Modals
-import ProductDetailModal from '../../storefront/components/ProductDetailModal';
-import CartDrawer from '../../storefront/components/CartDrawer';
-import CustomerAuthModal from '../../storefront/components/CustomerAuthModal';
-import CustomerAccountDrawer from '../../storefront/components/CustomerAccountDrawer';
-import TrackOrderModal from './TrackOrderModal';
-import InCanvasInspectorModal from '../../builder/modals/InCanvasInspectorModal';
+// Lazy-loaded overlays & modals — downloaded strictly on demand when opened
+const ProductDetailModal = lazy(() => import('../../storefront/components/ProductDetailModal'));
+const CartDrawer = lazy(() => import('../../storefront/components/CartDrawer'));
+const CustomerAuthModal = lazy(() => import('../../storefront/components/CustomerAuthModal'));
+const CustomerAccountDrawer = lazy(() => import('../../storefront/components/CustomerAccountDrawer'));
+const TrackOrderModal = lazy(() => import('./TrackOrderModal'));
 
-// Dedicated Templates
-import RetailStorefrontTemplate from '../../storefront/templates/retail/RetailStorefrontTemplate';
-import MonoElectronicTemplate from '../../storefront/templates/electronic/MonoElectronicTemplate';
-import IronGymTemplate from '../../storefront/templates/gym/IronGymTemplate';
-import { GripVertical, Wand2, ChevronUp, ChevronDown, Copy, Trash2, Plus, Sparkles, Sliders } from 'lucide-react';
+// Builder-only inspector — never downloaded in live shopper storefronts
+const InCanvasInspectorModal = lazy(() => import('../../builder/modals/InCanvasInspectorModal'));
+
+// Lazy-loaded dedicated templates — only the active theme template is fetched
+const RetailStorefrontTemplate = lazy(() => import('../../storefront/templates/retail/RetailStorefrontTemplate'));
+const MonoElectronicTemplate = lazy(() => import('../../storefront/templates/electronic/MonoElectronicTemplate'));
+const IronGymTemplate = lazy(() => import('../../storefront/templates/gym/IronGymTemplate'));
+
+function LazyStorefrontOverlays({
+  showTrackModal,
+  onCloseTrackModal,
+  shopId,
+  shopName,
+  currencySymbol,
+}: {
+  showTrackModal: boolean;
+  onCloseTrackModal: () => void;
+  shopId: string;
+  shopName: string;
+  currencySymbol?: string;
+}) {
+  const {
+    selectedProduct,
+    isCartOpen,
+    isCustomerAuthOpen,
+    isCustomerAccountOpen,
+  } = useStorefront();
+
+  return (
+    <Suspense fallback={null}>
+      {selectedProduct && <ProductDetailModal />}
+      {isCartOpen && <CartDrawer />}
+      {isCustomerAuthOpen && <CustomerAuthModal />}
+      {isCustomerAccountOpen && <CustomerAccountDrawer />}
+      {showTrackModal && (
+        <TrackOrderModal
+          isOpen={showTrackModal}
+          onClose={onCloseTrackModal}
+          shopId={shopId}
+          shopName={shopName}
+          currencySymbol={currencySymbol}
+        />
+      )}
+    </Suspense>
+  );
+}
+
+const SectionFallback = () => (
+  <div className="w-full min-h-[48px] bg-transparent" aria-hidden="true" />
+);
+
+const TemplateFallback = () => (
+  <div className="min-h-screen w-full flex flex-col gap-6 p-6 bg-[var(--theme-color-bg,#ffffff)] transition-opacity duration-200" aria-hidden="true">
+    <div className="h-14 w-full rounded-xl bg-slate-100/70" />
+    <div className="h-72 w-full rounded-2xl bg-slate-100/70" />
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="h-56 rounded-xl bg-slate-100/70" />
+      <div className="h-56 rounded-xl bg-slate-100/70" />
+      <div className="h-56 rounded-xl bg-slate-100/70 hidden md:block" />
+      <div className="h-56 rounded-xl bg-slate-100/70 hidden md:block" />
+    </div>
+  </div>
+);
 
 export interface TemplateRendererProps {
   sections?: TemplateSection[] | any[];
@@ -54,6 +118,7 @@ export interface TemplateRendererProps {
   isPreview?: boolean;
   previewMode?: boolean;
   showPreviewBanner?: boolean;
+  renderModularSections?: boolean;
   shop?: {
     id?: string;
     name?: string;
@@ -90,6 +155,7 @@ export default function TemplateRenderer({
   isPreview = false,
   previewMode = false,
   showPreviewBanner = false,
+  renderModularSections = false,
   shop,
   initialProductId,
   initialOrderId,
@@ -242,22 +308,7 @@ export default function TemplateRenderer({
     return normalizedSections.find((s) => s.id === editingSectionId) || null;
   }, [editingSectionId, normalizedSections]);
 
-  const getAnimationClass = (anim?: string) => {
-    switch (anim) {
-      case 'fade-in':
-        return 'animate-fera-fade-in';
-      case 'slide-up':
-        return 'animate-fera-slide-up';
-      case 'scale-up':
-        return 'animate-fera-scale-up';
-      case 'float':
-        return 'animate-fera-float';
-      case 'pulse':
-        return 'animate-fera-pulse';
-      default:
-        return '';
-    }
-  };
+  const getAnimationClass = (anim?: string) => getMotionAiClassName(anim);
 
   const effectiveIsService = Boolean(
     isService ||
@@ -268,6 +319,30 @@ export default function TemplateRenderer({
     (shop as any)?.businessType === 'service' ||
     (shop as any)?.category === 'coaching'
   );
+
+  // Render the modular 20-component engine on retail when customized or requested
+  const useModularForRetail =
+    renderModularSections ||
+    normalizedSections.some((s) =>
+      [
+        'collection-tabs',
+        'featured-product',
+        'bento-grid',
+        'image-banner',
+        'marquee',
+        'stats-strip',
+        'comparison-table',
+        'promo-countdown',
+        'brand-story',
+        'testimonials',
+        'faq',
+        'newsletter',
+        'quick-order-bar',
+      ].includes(s.type)
+    ) ||
+    normalizedSections.some(
+      (s) => s.type === 'hero' && (Boolean(s.config?.headline) || Boolean(s.config?.useRealProductImage))
+    );
 
   return (
     <StorefrontProvider
@@ -303,19 +378,25 @@ export default function TemplateRenderer({
         )}
 
         {/* Dedicated Retail / Gym / Electronic Storefront Layouts */}
-        {resolvedTheme.id === 'retail' ? (
-          <RetailStorefrontTemplate
-            products={products}
-            shopName={effectiveShopName}
-            shopPhone={effectiveShopPhone}
-            shopLogo={effectiveShopLogo}
-            currencySymbol={currencySymbol}
-            isPreview={effectiveIsPreview}
-          />
+        {resolvedTheme.id === 'retail' && !useModularForRetail ? (
+          <Suspense fallback={<TemplateFallback />}>
+            <RetailStorefrontTemplate
+              products={products}
+              shopName={effectiveShopName}
+              shopPhone={effectiveShopPhone}
+              shopLogo={effectiveShopLogo}
+              currencySymbol={currencySymbol}
+              isPreview={effectiveIsPreview}
+            />
+          </Suspense>
         ) : resolvedTheme.id === 'gym' ? (
-          <IronGymTemplate />
+          <Suspense fallback={<TemplateFallback />}>
+            <IronGymTemplate />
+          </Suspense>
         ) : resolvedTheme.id === 'electronic' ? (
-          <MonoElectronicTemplate />
+          <Suspense fallback={<TemplateFallback />}>
+            <MonoElectronicTemplate />
+          </Suspense>
         ) : (
           <div className="relative">
             {/* Top Drop Zone (Position 0) in Preview Mode - only visible during active drag */}
@@ -377,6 +458,21 @@ export default function TemplateRenderer({
 
                   case 'category-grid':
                     return <CategoryGridSection key={key} config={config} variant={variant} />;
+
+                  case 'collection-tabs':
+                    return <CollectionTabsSection key={key} config={config} variant={variant} />;
+
+                  case 'stats-strip':
+                    return <StatsStripSection key={key} config={config} variant={variant} />;
+
+                  case 'comparison-table':
+                    return <ComparisonTableSection key={key} config={config} variant={variant} />;
+
+                  case 'promo-countdown':
+                    return <PromoCountdownSection key={key} config={config} variant={variant} />;
+
+                  case 'quick-order-bar':
+                    return <QuickOrderBarSection key={key} config={config} variant={variant} />;
 
                   case 'product-grid':
                     return (
@@ -554,7 +650,9 @@ export default function TemplateRenderer({
 
                       {/* Actual Section Visual Content */}
                       <div className="relative">
-                        {renderContent()}
+                        <Suspense fallback={<SectionFallback />}>
+                          {renderContent()}
+                        </Suspense>
                       </div>
                     </div>
 
@@ -576,25 +674,34 @@ export default function TemplateRenderer({
                 );
               }
 
-              return renderContent();
+              return (
+                <Suspense key={key} fallback={<SectionFallback />}>
+                  {renderContent()}
+                </Suspense>
+              );
             })}
           </div>
         )}
 
-        {/* Global Storefront Overlays */}
-        <ProductDetailModal />
-        <CartDrawer />
-        <CustomerAuthModal />
-        <CustomerAccountDrawer />
+        {/* Global Storefront Overlays (mounted & fetched only when opened) */}
+        <LazyStorefrontOverlays
+          showTrackModal={showTrackModal}
+          onCloseTrackModal={() => setShowTrackModal(false)}
+          shopId={effectiveShopId}
+          shopName={effectiveShopName}
+          currencySymbol={currencySymbol}
+        />
 
-        {/* In-Canvas Visual Inspector Modal */}
-        {editingSection && onUpdateSectionConfig && (
-          <InCanvasInspectorModal
-            isOpen={Boolean(editingSectionId)}
-            onClose={() => setEditingSectionId(null)}
-            section={editingSection}
-            onUpdateConfig={onUpdateSectionConfig}
-          />
+        {/* In-Canvas Visual Inspector Modal (builder preview only) */}
+        {effectiveIsPreview && editingSection && onUpdateSectionConfig && (
+          <Suspense fallback={null}>
+            <InCanvasInspectorModal
+              isOpen={Boolean(editingSectionId)}
+              onClose={() => setEditingSectionId(null)}
+              section={editingSection}
+              onUpdateConfig={onUpdateSectionConfig}
+            />
+          </Suspense>
         )}
       </div>
     </StorefrontProvider>
