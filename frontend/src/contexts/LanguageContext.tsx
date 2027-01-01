@@ -133,8 +133,13 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     }
 
     let isMounted = true;
-    fetch('/api/geo')
-      .then(res => (res.ok ? res.json() : null))
+    fetch('/api/geo', { headers: { Accept: 'application/json' }, credentials: 'omit' })
+      .then(res => {
+        if (!res.ok) return null;
+        const ct = res.headers.get('content-type') || '';
+        if (!ct.includes('application/json') && !ct.includes('+json')) return null;
+        return res.json();
+      })
       .then(data => {
         if (!isMounted || !data || !data.suggestedLanguage) return;
         const resolved = resolveLanguageCode(data.suggestedLanguage);

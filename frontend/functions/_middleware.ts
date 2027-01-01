@@ -149,11 +149,11 @@ const ROUTE_REGISTRY: Record<string, RouteMeta> = {
       'API documentation for developers and hardware integrators. Query catalogs, ingest orders, register webhooks, and pair ESC/POS printers.',
     canonical: `${BASE_URL}/docs/developer-api/`,
   },
-  '/docs/sovereign-commerce-answers': {
+  '/docs/faq': {
     title: 'FeraSetu Architecture & FAQs — Docs | FeraSetu',
     description:
       'Authoritative answers to the 12 core questions about FeraSetu: architecture, 0% commission, offline+online sync, data ownership, and limits.',
-    canonical: `${BASE_URL}/docs/sovereign-commerce-answers/`,
+    canonical: `${BASE_URL}/docs/faq/`,
     faqs: [
       {
         q: 'What is FeraSetu?',
@@ -235,15 +235,131 @@ const STATIC_EXTENSIONS = new Set([
 ]);
 
 interface EventContext {
-  request: Request;
+  request: Request & {
+    cf?: {
+      country?: string;
+      region?: string;
+      regionCode?: string;
+      city?: string;
+    };
+  };
   next: () => Promise<Response>;
+}
+
+const WORKER_GEO_URL = 'https://ferasetu.singhantima203.workers.dev/api/geo';
+const EU_COUNTRY_SET = new Set([
+  'AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI',
+  'FR', 'GR', 'HR', 'HU', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT',
+  'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK',
+]);
+
+function resolveEdgeMarket(countryCode?: string | null): 'IN' | 'UK' | 'US' | 'EU' | 'GLOBAL' {
+  const code = String(countryCode || '').toUpperCase().trim();
+  if (code === 'IN') return 'IN';
+  if (code === 'GB' || code === 'UK') return 'UK';
+  if (code === 'US') return 'US';
+  if (EU_COUNTRY_SET.has(code)) return 'EU';
+  return 'GLOBAL';
+}
+
+const MARKET_META = {
+  IN: { name: 'India', currency: 'INR', symbol: '₹', pricingKey: 'india', locale: 'en-IN' },
+  UK: { name: 'United Kingdom', currency: 'GBP', symbol: '£', pricingKey: 'uk', locale: 'en-GB' },
+  US: { name: 'United States', currency: 'USD', symbol: '$', pricingKey: 'us', locale: 'en-US' },
+  EU: { name: 'Europe', currency: 'EUR', symbol: '€', pricingKey: 'eu', locale: 'en' },
+  GLOBAL: { name: 'Global', currency: 'USD', symbol: '$', pricingKey: 'global', locale: 'en-US' },
+} as const;
+
+async function handleEdgeGeo(request: EventContext['request'], url: URL): Promise<Response> {
+  const cfCountry = (
+    request.headers.get('cf-ipcountry') ||
+    request.cf?.country ||
+    ''
+  ).toUpperCase().trim();
+  const cfRegion = request.headers.get('cf-region') || request.cf?.region || '';
+  const cfRegionCode = request.headers.get('cf-region-code') || request.cf?.regionCode || '';
+  const cfCity = request.headers.get('cf-ipcity') || request.cf?.city || '';
+  const acceptLanguage = request.headers.get('accept-language') || '';
+  const queryMarket = url.searchParams.get('market');
+
+  // Only forward fera_market cookie when user explicitly picked a market via MarketSelector
+  const rawCookie = request.headers.get('cookie') || '';
+  const hasExplicitOverride = /(?:^|; )fera_market_override=true(?:;|$)/.test(rawCookie);
+  const marketCookieMatch = hasExplicitOverride ? rawCookie.match(/(?:^|; )fera_market=([^;]*)/) : null;
+
+  const responseHeaders = new Headers({
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'private, no-store, max-age=0',
+    'Vary': 'CF-IPCountry',
+  });
+
+  if (request.method === 'HEAD') {
+    return new Response(null, { status: 200, headers: responseHeaders });
+  }
+
+  try {
+    const upstreamUrl = new URL(WORKER_GEO_URL);
+    if (queryMarket) upstreamUrl.searchParams.set('market', queryMarket);
+
+    const upstreamHeaders = new Headers({ Accept: 'application/json' });
+    // Pass x-user-* headers because Cloudflare overwrites cf-ipcountry on outbound Worker fetches
+    if (cfCountry) upstreamHeaders.set('x-user-country', cfCountry);
+    if (cfRegion) upstreamHeaders.set('x-user-region', cfRegion);
+    if (cfRegionCode) upstreamHeaders.set('x-user-region-code', cfRegionCode);
+    if (acceptLanguage) upstreamHeaders.set('accept-language', acceptLanguage);
+    if (marketCookieMatch?.[1]) {
+      upstreamHeaders.set('cookie', `fera_market=${marketCookieMatch[1]}`);
+    }
+
+    const upstreamRes = await fetch(upstreamUrl.toString(), {
+      method: 'GET',
+      headers: upstreamHeaders,
+    });
+    const upstreamType = upstreamRes.headers.get('content-type') || '';
+    if (upstreamRes.ok && upstreamType.includes('application/json')) {
+      const body = await upstreamRes.text();
+      return new Response(body, { status: 200, headers: responseHeaders });
+    }
+  } catch {
+    // Fall through to edge-derived JSON using Cloudflare request.cf metadata
+  }
+
+  const effectiveMarket = resolveEdgeMarket(
+    queryMarket || (marketCookieMatch?.[1] ? decodeURIComponent(marketCookieMatch[1]) : null) || cfCountry
+  );
+  const meta = MARKET_META[effectiveMarket];
+  return new Response(
+    JSON.stringify({
+      country: cfCountry || effectiveMarket,
+      market: effectiveMarket,
+      region: effectiveMarket,
+      name: meta.name,
+      currency: meta.currency,
+      symbol: meta.symbol,
+      pricingKey: meta.pricingKey,
+      locale: meta.locale,
+      subdivision: cfRegion || undefined,
+      subdivisionCode: cfRegionCode || undefined,
+      city: cfCity || undefined,
+      source: 'pages-edge-fallback',
+    }),
+    { status: 200, headers: responseHeaders }
+  );
 }
 
 export async function onRequest(context: EventContext): Promise<Response> {
   const url = new URL(context.request.url);
   const pathname = url.pathname;
 
-  // Direct bypass for API routes
+  // Handle /api/geo directly at the Cloudflare Pages edge (Pages ignores external 200 _redirects proxies)
+  if (
+    (pathname === '/api/geo' || pathname === '/api/geo/') &&
+    (context.request.method === 'GET' || context.request.method === 'HEAD')
+  ) {
+    return handleEdgeGeo(context.request, url);
+  }
+
+  // Direct bypass for other API routes
   if (pathname.startsWith('/api/')) {
     return context.next();
   }
@@ -267,6 +383,13 @@ export async function onRequest(context: EventContext): Promise<Response> {
 
   // Normalize route path by stripping trailing slashes for lookup
   const normalizedPath = pathname.replace(/\/$/, '') || '/';
+
+  // Permanent redirect for renamed FAQ documentation slug
+  if (normalizedPath === '/docs/sovereign-commerce-answers') {
+    const redirectUrl = new URL('/docs/faq/', context.request.url);
+    return Response.redirect(redirectUrl.toString(), 301);
+  }
+
   const meta = ROUTE_REGISTRY[normalizedPath];
 
   const response = await context.next();

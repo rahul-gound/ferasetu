@@ -109,18 +109,23 @@ export function MarketProvider({ children }: { children: ReactNode }) {
 
     async function detectGeo() {
       // Prioritized endpoint hierarchy:
-      // 1. Authoritative production Worker API (always returns JSON with country, market, currency)
-      // 2. Relative /api/geo (proxied via Cloudflare Pages _redirects and local dev proxy)
-      // 3. Fallback worker hostname
-      // 4. Privacy-first public IP-country fallback (api.country.is)
+      // 1. Same-origin /api/geo (handled at Cloudflare Pages edge middleware, zero CORS)
+      // 2. Configured VITE_API_URL normalized to always end in /api/geo
+      // 3. Direct production Worker API fallback
       const defaultWorkerGeo = 'https://ferasetu.singhantima203.workers.dev/api/geo';
-      const configuredApi = import.meta.env?.VITE_API_URL
-        ? `${import.meta.env.VITE_API_URL.replace(/\/+$/, '')}/geo`
-        : defaultWorkerGeo;
-      const endpoints = [
-        configuredApi,
-        '/api/geo',
-      ];
+      const rawConfigured = (import.meta.env?.VITE_API_URL || '').replace(/\/+$/, '');
+      const configuredGeo = rawConfigured
+        ? rawConfigured.endsWith('/api')
+          ? `${rawConfigured}/geo`
+          : `${rawConfigured}/api/geo`
+        : null;
+      const endpoints = Array.from(
+        new Set([
+          '/api/geo',
+          ...(configuredGeo ? [configuredGeo] : []),
+          defaultWorkerGeo,
+        ])
+      );
 
       for (const endpoint of endpoints) {
         if (!isMounted || isUserMarketOverride()) return;
