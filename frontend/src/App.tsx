@@ -400,6 +400,7 @@ function AppRoutes() {
           <Route path="/" element={<ErrorBoundary><LandingPage /></ErrorBoundary>} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/docs" element={<DocsPage />} />
+          <Route path="/docs/sovereign-commerce-answers" element={<Navigate to="/docs/faq" replace />} />
           <Route path="/docs/:section" element={<DocsPage />} />
           <Route path="/pricing" element={<PricingPage />} />
           <Route path="/online-dukaan-banaye" element={<OnlineDukaanBanaye />} />
@@ -508,6 +509,7 @@ function AppRoutes() {
           <Route path="support" element={<SupportRouteWrapper />} />
           <Route path="community" element={<CommunityPageWrapper />} />
           <Route path="docs" element={<DocsPage />} />
+          <Route path="docs/sovereign-commerce-answers" element={<Navigate to="/docs/faq" replace />} />
           <Route path="docs/:section" element={<DocsPage />} />
           <Route path="online-dukaan-banaye" element={<OnlineDukaanBanaye />} />
           <Route path="free-online-store" element={<FreeOnlineStore />} />

@@ -170,12 +170,20 @@ function parseRelativeRecency(value: string): number {
   return 999999;
 }
 
+const LEGACY_SEED_IDS = new Set(['disc-1', 'disc-2', 'disc-3', 'disc-4', 'disc-5']);
+
+function normalizeDiscussions(items: DiscussionItem[]): DiscussionItem[] {
+  const realPosts = items.filter((item) => !LEGACY_SEED_IDS.has(item.id));
+  if (realPosts.length > 0) return realPosts;
+  return INITIAL_DISCUSSIONS;
+}
+
 export const INITIAL_DISCUSSIONS: DiscussionItem[] = [
   {
     id: 'disc-team-1',
     channel: 'announcements',
     category: 'Announcements',
-    title: 'From the FeraSetu team: 14-day free trial and 0% commission across all plans',
+    title: '14-day free trial and 0% commission across all plans',
     body: 'Every FeraSetu plan (Starter, Pro, and Business) includes a 14-day free trial and 0% platform commission. Payments settle directly through your connected payment provider.',
     author: 'FeraSetu Team',
     storeName: '',
@@ -183,7 +191,7 @@ export const INITIAL_DISCUSSIONS: DiscussionItem[] = [
     sourceLang: 'en',
     status: 'implemented',
     adminNote: 'Questions about plans or setup? Visit /contact anytime.',
-    createdAt: 'Team update',
+    createdAt: 'Official update',
     upvotes: 0,
     replyCount: 0,
     isStaffVerified: true,
@@ -211,11 +219,11 @@ export const INITIAL_DISCUSSIONS: DiscussionItem[] = [
     id: 'disc-team-3',
     channel: 'feature-requests',
     category: 'Feature requests',
-    title: 'Share feature requests for counter billing, invoices, and WhatsApp orders',
+    title: 'Share feature requests for counter billing, invoices, and online orders',
     body: 'Sign in with your store account to suggest improvements or report what slows you down behind the counter.',
     author: 'FeraSetu Team',
     storeName: '',
-    locality: 'Open thread',
+    locality: 'Open roadmap thread',
     sourceLang: 'en',
     status: 'open',
     createdAt: 'Team thread',
@@ -264,7 +272,7 @@ export default function CommunityPage({ isAdmin = false, isPublicView = false }:
       const saved = localStorage.getItem('fera_community_discussions');
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) return normalizeDiscussions(parsed);
       }
     } catch {
       // fall through to seed
@@ -347,7 +355,7 @@ export default function CommunityPage({ isAdmin = false, isPublicView = false }:
       .get(`/community/discussions?targetLang=${language}`)
       .then((res) => {
         if (res.data?.discussions && Array.isArray(res.data.discussions) && res.data.discussions.length > 0) {
-          setDiscussions(res.data.discussions);
+          setDiscussions(normalizeDiscussions(res.data.discussions));
         }
       })
       .catch(() => {
@@ -1060,7 +1068,7 @@ export default function CommunityPage({ isAdmin = false, isPublicView = false }:
                               <span className="font-semibold text-[#0F172A]">{activeThread.author}</span>
                               {isTeamAuthor && (
                                 <Badge variant="brand" className="px-2 py-0 text-xs font-medium">
-                                  Official
+                                  From the FeraSetu team
                                 </Badge>
                               )}
                             </div>
@@ -1114,7 +1122,9 @@ export default function CommunityPage({ isAdmin = false, isPublicView = false }:
                             >
                               <ArrowUp size={15} strokeWidth={2.2} />
                               <span>{activeThread.hasUserUpvoted ? 'Upvoted' : 'Upvote'}</span>
-                              <span className="font-bold">{activeThread.upvotes}</span>
+                              {activeThread.upvotes > 0 && (
+                                <span className="font-bold">{activeThread.upvotes}</span>
+                              )}
                             </Button>
 
                             <span className="inline-flex items-center gap-1.5 px-2 text-sm text-[#475569] tabular-nums">
@@ -1461,23 +1471,38 @@ export default function CommunityPage({ isAdmin = false, isPublicView = false }:
                             className="group transition-colors hover:bg-[#F8FAFC]"
                           >
                             <div className="flex items-start gap-3.5 p-4 sm:gap-4 sm:p-5">
-                              {/* Upvote Rail */}
-                              <button
-                                type="button"
-                                onClick={(e) => handleToggleUpvote(disc.id, e)}
-                                aria-pressed={Boolean(disc.hasUserUpvoted)}
-                                aria-label={`Upvote ${getDisplayTitle(disc)}. Current votes: ${disc.upvotes}`}
-                                className={`flex min-h-[52px] min-w-[50px] shrink-0 flex-col items-center justify-center rounded-xl border transition-colors cursor-pointer ${
-                                  disc.hasUserUpvoted
-                                    ? 'border-[#BFDBFE] bg-[#EFF5FF] text-[#0052FF]'
-                                    : 'border-[#E5EAF2] bg-white text-[#334155] hover:border-[#BFDBFE] hover:bg-[#EFF5FF]/60 hover:text-[#0052FF]'
-                                }`}
-                              >
-                                <ArrowUp size={15} strokeWidth={2.2} />
-                                <span className="mt-0.5 text-xs font-bold tabular-nums leading-4">
-                                  {disc.upvotes}
-                                </span>
-                              </button>
+                              {/* Upvote Rail (or calm Team indicator when 0 votes on official post) */}
+                              {isTeamPost && disc.upvotes === 0 ? (
+                                <button
+                                  type="button"
+                                  onClick={(e) => handleToggleUpvote(disc.id, e)}
+                                  aria-pressed={Boolean(disc.hasUserUpvoted)}
+                                  aria-label={`Upvote ${getDisplayTitle(disc)}`}
+                                  className="flex min-h-[52px] min-w-[54px] shrink-0 flex-col items-center justify-center rounded-xl border border-[#BFDBFE] bg-[#EFF5FF] text-[#1D4ED8] transition-colors hover:bg-[#DBEAFE] cursor-pointer"
+                                >
+                                  <ShieldCheck size={16} strokeWidth={2} />
+                                  <span className="mt-0.5 text-[11px] font-semibold leading-4">
+                                    Team
+                                  </span>
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={(e) => handleToggleUpvote(disc.id, e)}
+                                  aria-pressed={Boolean(disc.hasUserUpvoted)}
+                                  aria-label={`Upvote ${getDisplayTitle(disc)}. Current votes: ${disc.upvotes}`}
+                                  className={`flex min-h-[52px] min-w-[54px] shrink-0 flex-col items-center justify-center rounded-xl border transition-colors cursor-pointer ${
+                                    disc.hasUserUpvoted
+                                      ? 'border-[#BFDBFE] bg-[#EFF5FF] text-[#0052FF]'
+                                      : 'border-[#E5EAF2] bg-white text-[#334155] hover:border-[#BFDBFE] hover:bg-[#EFF5FF]/60 hover:text-[#0052FF]'
+                                  }`}
+                                >
+                                  <ArrowUp size={15} strokeWidth={2.2} />
+                                  <span className="mt-0.5 text-xs font-bold tabular-nums leading-4">
+                                    {disc.upvotes > 0 ? disc.upvotes : 'Vote'}
+                                  </span>
+                                </button>
+                              )}
 
                               {/* Clickable discussion summary */}
                               <button
@@ -1487,6 +1512,11 @@ export default function CommunityPage({ isAdmin = false, isPublicView = false }:
                                 className="min-w-0 flex-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052FF]/40 rounded-lg cursor-pointer"
                               >
                                 <div className="flex flex-wrap items-center gap-2 mb-1">
+                                  {isTeamPost && (
+                                    <span className="inline-flex items-center gap-1 rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-xs font-semibold text-[#1E40AF]">
+                                      From the FeraSetu team
+                                    </span>
+                                  )}
                                   {disc.isPinned && (
                                     <span className="inline-flex items-center gap-1 text-xs font-medium text-[#C2410C]">
                                       <Pin size={12} strokeWidth={2} />

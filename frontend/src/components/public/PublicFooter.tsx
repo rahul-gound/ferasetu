@@ -64,7 +64,7 @@ export default function PublicFooter() {
                   {market === 'IN' ? 'UPI / Cashfree Payments' : 'Stripe & Card Checkout'}
                 </Link>
               </li>
-              <li><Link to={getLocalizedLink('/docs/sovereign-commerce-answers')} className="hover:text-white transition-colors">FAQs &amp; Architecture</Link></li>
+              <li><Link to={getLocalizedLink('/docs/faq')} className="hover:text-white transition-colors">FAQs &amp; Architecture</Link></li>
               <li><Link to={getLocalizedLink('/community')} className="hover:text-white transition-colors">Community</Link></li>
             </ul>
           </div>

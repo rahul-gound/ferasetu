@@ -18,8 +18,11 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { useMarket } from '../contexts/MarketContext';
 import { PRIMARY_CTA_LABEL, SUPPORT_EMAIL, getMarketCopy } from '../config/plans';
 
-// Official support WhatsApp number can be configured via VITE_SUPPORT_WHATSAPP (digits only, e.g. 9198XXXXXXXX)
-const CONFIGURED_WHATSAPP_NUMBER = String(import.meta.env.VITE_SUPPORT_WHATSAPP || '').replace(/\D/g, '');
+// Official support WhatsApp can be configured via VITE_WHATSAPP_URL, VITE_WHATSAPP_NUMBER, or VITE_SUPPORT_WHATSAPP
+const CONFIGURED_WHATSAPP_URL = String(import.meta.env.VITE_WHATSAPP_URL || '').trim();
+const CONFIGURED_WHATSAPP_NUMBER = String(
+  import.meta.env.VITE_WHATSAPP_NUMBER || import.meta.env.VITE_SUPPORT_WHATSAPP || ''
+).replace(/\D/g, '');
 
 export default function ContactPage() {
   const { user } = useAuth();
@@ -31,10 +34,15 @@ export default function ContactPage() {
   const preSalesMessage = encodeURIComponent(
     `Hi FeraSetu team, I have a question about setting up my online store (${marketCopy.regionName} · ${marketCopy.currency}).`
   );
-  const whatsappHref = CONFIGURED_WHATSAPP_NUMBER
-    ? `https://wa.me/${CONFIGURED_WHATSAPP_NUMBER}?text=${preSalesMessage}`
-    : `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Pre-sales WhatsApp inquiry — FeraSetu')}&body=${preSalesMessage}`;
-  const isWhatsappDirect = Boolean(CONFIGURED_WHATSAPP_NUMBER);
+  const whatsappHref = CONFIGURED_WHATSAPP_URL
+    ? CONFIGURED_WHATSAPP_URL
+    : CONFIGURED_WHATSAPP_NUMBER
+      ? `https://wa.me/${CONFIGURED_WHATSAPP_NUMBER}?text=${preSalesMessage}`
+      : '';
+  const hasWhatsappChannel = Boolean(whatsappHref);
+  const preSalesEmailHref = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(
+    `Pre-sales inquiry — FeraSetu (${marketCopy.regionName})`
+  )}&body=${preSalesMessage}`;
 
   const handleCopyEmail = async () => {
     try {
@@ -74,7 +82,7 @@ export default function ContactPage() {
       {/* Contact Channels */}
       <section className="bg-white py-14 sm:py-20">
         <div className="mx-auto max-w-[1040px] px-5 sm:px-8 space-y-10">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className={`grid grid-cols-1 gap-6 ${hasWhatsappChannel ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
             {/* Email Support Card */}
             <div className="rounded-2xl border border-slate-200 bg-white p-7 sm:p-8 flex flex-col justify-between gap-6">
               <div className="space-y-3">
@@ -116,39 +124,59 @@ export default function ContactPage() {
               </div>
             </div>
 
-            {/* WhatsApp / Pre-sales Inquiry Card */}
+            {/* Pre-sales Inquiry Card */}
             <div className="rounded-2xl border border-slate-200 bg-white p-7 sm:p-8 flex flex-col justify-between gap-6">
               <div className="space-y-3">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF7ED] text-[#9A3412]">
-                  <MessageCircle className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                  <ArrowRight className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
                 </div>
                 <h2 className="font-display text-xl font-bold text-[#0F172A]">
-                  WhatsApp &amp; pre-sales inquiry
+                  Pre-sales inquiry
                 </h2>
                 <p className="text-sm text-[#334155] leading-relaxed">
-                  {isWhatsappDirect
-                    ? 'Chat with us on WhatsApp before starting your trial for help with plans, payment setup, or moving your existing store.'
-                    : 'Send a pre-sales inquiry before starting your trial for help with plans, payment setup, or moving your existing store. Direct WhatsApp chat links here once the verified number is configured.'}
+                  Ask us about plans, {marketCopy.gatewayLabel} payout setup, custom domains, or moving your existing store before starting your trial.
                 </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
-                <Button
-                  asChild
-                  size="default"
-                  variant={isWhatsappDirect ? 'whatsapp' : 'brand'}
-                >
-                  <a
-                    href={whatsappHref}
-                    target={isWhatsappDirect ? '_blank' : undefined}
-                    rel={isWhatsappDirect ? 'noopener noreferrer' : undefined}
-                  >
-                    <MessageCircle className="h-4 w-4" strokeWidth={1.75} />
-                    <span>{isWhatsappDirect ? 'Message on WhatsApp' : 'Send pre-sales inquiry'}</span>
+                <Button asChild size="default" variant="brand">
+                  <a href={preSalesEmailHref}>
+                    <Mail className="h-4 w-4" strokeWidth={1.75} />
+                    <span>Send pre-sales inquiry</span>
                   </a>
                 </Button>
               </div>
             </div>
+
+            {/* Direct WhatsApp Card (rendered only when configured via env var) */}
+            {hasWhatsappChannel && (
+              <div className="rounded-2xl border border-slate-200 bg-white p-7 sm:p-8 flex flex-col justify-between gap-6">
+                <div className="space-y-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                    <MessageCircle className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                  </div>
+                  <h2 className="font-display text-xl font-bold text-[#0F172A]">
+                    WhatsApp chat
+                  </h2>
+                  <p className="text-sm text-[#334155] leading-relaxed">
+                    Chat directly with the FeraSetu team on WhatsApp for quick setup and plan questions.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button asChild size="default" variant="whatsapp">
+                    <a
+                      href={whatsappHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <MessageCircle className="h-4 w-4" strokeWidth={1.75} />
+                      <span>Message on WhatsApp</span>
+                    </a>
+                  </Button>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Existing Merchant Ticket Panel */}

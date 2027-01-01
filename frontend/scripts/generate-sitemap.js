@@ -28,7 +28,7 @@ const PUBLIC_CORE_PAGES = [
   { path: '/docs/orders-delivery-otp/', priority: '0.8', changefreq: 'weekly', lastmod: TODAY },
   { path: '/docs/ferasetu-ai-copilot/', priority: '0.8', changefreq: 'weekly', lastmod: TODAY },
   { path: '/docs/developer-api/', priority: '0.8', changefreq: 'weekly', lastmod: TODAY },
-  { path: '/docs/sovereign-commerce-answers/', priority: '0.9', changefreq: 'weekly', lastmod: TODAY },
+  { path: '/docs/faq/', priority: '0.9', changefreq: 'weekly', lastmod: TODAY },
   { path: '/community/', priority: '0.8', changefreq: 'weekly', lastmod: TODAY },
   { path: '/free-online-store/', priority: '0.8', changefreq: 'weekly', lastmod: TODAY },
   { path: '/shopify-alternative-india/', priority: '0.8', changefreq: 'weekly', lastmod: TODAY },

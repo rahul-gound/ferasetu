@@ -11,3 +11,7 @@
 /eu        /       301
 /europe    /       301
 
+# Permanent redirect for renamed FAQ documentation slug
+/docs/sovereign-commerce-answers   /docs/faq/  301
+/docs/sovereign-commerce-answers/  /docs/faq/  301
+

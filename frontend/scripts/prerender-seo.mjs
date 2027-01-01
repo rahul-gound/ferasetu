@@ -219,11 +219,11 @@ const coreRoutes = [
     lang: 'en',
   },
   {
-    path: '/docs/sovereign-commerce-answers',
-    outPath: 'docs/sovereign-commerce-answers/index.html',
+    path: '/docs/faq',
+    outPath: 'docs/faq/index.html',
     title: 'FeraSetu Architecture & FAQs — Docs | FeraSetu',
     description: 'Authoritative answers to the 12 core questions about FeraSetu: architecture, 0% commission, offline+online sync, data ownership, and limits.',
-    canonical: `${BASE_URL}/docs/sovereign-commerce-answers/`,
+    canonical: `${BASE_URL}/docs/faq/`,
     lang: 'en',
     faq: [
       {
@@ -482,7 +482,7 @@ function generateSemanticBody(route) {
                 <a href="/docs/orders-delivery-otp/" style="color: #475569; text-decoration: none;">Orders, OTP &amp; GST</a>
                 <a href="/docs/ferasetu-ai-copilot/" style="color: #475569; text-decoration: none;">FeraSetu AI Copilot</a>
                 <a href="/docs/developer-api/" style="color: #475569; text-decoration: none;">REST API &amp; Webhooks</a>
-                <a href="/docs/sovereign-commerce-answers/" style="color: #475569; text-decoration: none;">Architecture &amp; FAQs</a>
+                <a href="/docs/faq/" style="color: #475569; text-decoration: none;">Architecture &amp; FAQs</a>
               </div>
             </div>
             <div>

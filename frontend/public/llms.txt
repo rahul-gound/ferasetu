@@ -21,7 +21,7 @@
 - [Wix & Squarespace Alternative](https://ferasetu.com/compare/wix-squarespace-alternative/): Fast mobile checkout and native WhatsApp ordering.
 - [Marketplace Alternative](https://ferasetu.com/compare/marketplace-alternative/): Own customer relationships without 15%–30% marketplace cuts.
 - [Documentation](https://ferasetu.com/docs/): Setup guides, WhatsApp ordering, payments, custom domains, inventory, delivery OTPs, FeraSetu AI Copilot, and REST API.
-- [Architecture & FAQs](https://ferasetu.com/docs/sovereign-commerce-answers/): Authoritative answers to the 12 core questions about FeraSetu.
+- [Architecture & FAQs](https://ferasetu.com/docs/faq/): Authoritative answers to the 12 core questions about FeraSetu.
 - [Community](https://ferasetu.com/community/): Multilingual shopkeeper discussions, feature requests, and product updates.
 
 ## Guides (Hindi / Hinglish)

@@ -28,7 +28,7 @@ test('sitemap.xml has valid format, canonical trailing slashes, includes /commun
   assert.ok(locMatches.includes('https://ferasetu.com/pricing/'));
   assert.ok(locMatches.includes('https://ferasetu.com/compare/marketplace-alternative/'));
   assert.ok(locMatches.includes('https://ferasetu.com/docs/'));
-  assert.ok(locMatches.includes('https://ferasetu.com/docs/sovereign-commerce-answers/'));
+  assert.ok(locMatches.includes('https://ferasetu.com/docs/faq/'));
   assert.ok(locMatches.includes('https://ferasetu.com/community/'));
   assert.ok(locMatches.includes('https://ferasetu.com/free-online-store/'));
   assert.ok(locMatches.includes('https://ferasetu.com/shopify-alternative-india/'));
@@ -228,7 +228,7 @@ test('PublicFooter.tsx contains incoming links for guides, comparisons, docs, co
   assert.match(content, /\/compare\/wix-squarespace-alternative/);
   assert.match(content, /\/compare\/marketplace-alternative/);
   assert.match(content, /\/docs\/payments-zero-commission/);
-  assert.match(content, /\/docs\/sovereign-commerce-answers/);
+  assert.match(content, /\/docs\/faq/);
   assert.match(content, /\/community/);
   assert.match(content, /<MarketSelector\s*\/>/);
 });

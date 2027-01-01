@@ -11,9 +11,11 @@ import {
 import toast from 'react-hot-toast';
 import SEO from '../components/SEO';
 import PublicLayout from '../components/public/PublicLayout';
-import { PRIMARY_CTA_LABEL } from '../config/plans';
+import { PRIMARY_CTA_LABEL, getMarketCopy, type MarketCopy } from '../config/plans';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useAuth } from '../contexts/AuthContext';
+import { useMarket } from '../contexts/MarketContext';
+import type { Market } from '../config/pricing';
 
 interface DocSection {
   id: string;
@@ -41,13 +43,22 @@ interface DocSection {
   }[];
 }
 
-const DOCS_DATA: DocSection[] = [
+function getDocsData(market: Market, marketCopy: MarketCopy): DocSection[] {
+  const isIndia = market === 'IN';
+  const taxWord = market === 'UK' || market === 'EU' ? 'VAT' : isIndia ? 'GST' : 'Sales Tax';
+  const taxInvoice = marketCopy.taxInvoiceLabel;
+  const gatewayLabel = marketCopy.gatewayLabel;
+  const gatewayShort = isIndia ? 'UPI, Cashfree, or Razorpay' : 'Stripe';
+
+  return [
   {
     id: 'quickstart',
     category: 'Getting Started',
     categoryIcon: Zap,
     title: 'Store Setup in Under 2 Minutes',
-    subtitle: 'From zero to your first live digital dukaan with zero coding and 0% commission.',
+    subtitle: isIndia
+      ? 'From zero to your first live digital dukaan with zero coding and 0% commission.'
+      : 'From zero to your first live online store with zero coding and 0% commission.',
     readingTime: '2 min read',
     keywords: ['setup', 'create store', 'quickstart', 'subdomain', 'first product', 'register'],
     summary: 'Step-by-step walkthrough to register your merchant account, select your free shop domain, add initial stock, and start receiving customer orders.',
@@ -134,8 +145,8 @@ const DOCS_DATA: DocSection[] = [
       {
         heading: 'How WhatsApp ordering works',
         paragraphs: [
-          'Over 80% of local customers prefer communicating and ordering over WhatsApp rather than downloading another proprietary app or creating new passwords.',
-          'FeraSetu embeds Jakob’s Law into every storefront: customers browse a fast, responsive mobile catalog, tap items into a bottom thumb-zone cart (48px touch ergonomics), and tap "Order on WhatsApp".'
+          'Many local customers prefer messaging and ordering over WhatsApp rather than downloading another proprietary app or creating new passwords.',
+          'FeraSetu keeps checkout fast on phones: customers browse a responsive catalog, tap items into a bottom thumb-zone cart (48px touch targets), and tap "Order on WhatsApp".'
         ],
         steps: [
           {
@@ -155,7 +166,7 @@ const DOCS_DATA: DocSection[] = [
           }
         ],
         tips: [
-          'Enable the WhatsApp Assistant feature in your dashboard to connect your business WhatsApp number for automated instant replies and payment QR links.'
+          'Enable the WhatsApp Assistant feature in your dashboard to connect your business WhatsApp number for automated instant replies and payment links.'
         ]
       }
     ]
@@ -165,45 +176,55 @@ const DOCS_DATA: DocSection[] = [
     category: 'Finance & Banking',
     categoryIcon: CreditCard,
     title: 'Payments & 0% Platform Commission Guarantee',
-    subtitle: 'Direct bank settlements, instant UPI QR codes, and zero marketplace tolls.',
+    subtitle: isIndia
+      ? 'Direct bank settlements, instant UPI QR codes, and zero marketplace tolls.'
+      : 'Direct bank payouts via Stripe, cash at the counter, and zero marketplace tolls.',
     readingTime: '3 min read',
-    keywords: ['payments', 'upi', 'razorpay', 'cashfree', 'settlement', '0% commission', 'zero fee'],
-    summary: 'Keep 100% of your hard-earned revenue. Compare direct UPI routing with gateway card processing and explore the daily bank settlement ledger.',
+    keywords: isIndia
+      ? ['payments', 'upi', 'razorpay', 'cashfree', 'settlement', '0% commission', 'zero fee']
+      : ['payments', 'stripe', 'cards', 'payouts', 'settlement', '0% commission', 'zero fee'],
+    summary: isIndia
+      ? 'Keep 100% of your hard-earned revenue. Compare direct UPI routing with gateway card processing and explore the daily bank settlement ledger.'
+      : 'Keep 100% of your revenue before standard card processing. Connect Stripe directly to your bank account with zero FeraSetu commission.',
     mediaRequirements: [
       {
         type: 'image',
         filename: 'docs-upi-settlement-ledger.png',
         label: 'Payments Dashboard & Bank Settlement Ledger',
         specs: '1920x1080 PNG • Desktop • High resolution',
-        description: 'Screenshot of the /payments studio showing 0% Platform Commission guarantee pill, Total Captured metrics, and the ICICI/Bank of Baroda settlement ledger.'
+        description: 'Screenshot of the /payments studio showing 0% Platform Commission guarantee pill, Total Captured metrics, and the bank settlement ledger.'
       },
       {
         type: 'video',
         filename: 'docs-upi-qr-payment.mp4',
-        label: 'Dynamic UPI QR Code Generation & Scan',
-        specs: '1080p MP4 • 40 seconds • Soundbox / PhonePe scan demo',
-        description: 'Step-by-step video generating a dynamic order payment QR code in the Orders dashboard and scanning it with a phone UPI app for instant settlement.'
+        label: 'Dynamic Payment QR Code Generation & Scan',
+        specs: '1080p MP4 • 40 seconds',
+        description: 'Step-by-step video generating a dynamic order payment link/QR in the Orders dashboard.'
       }
     ],
     content: [
       {
         heading: 'The FeraSetu Zero Commission Invariant',
         paragraphs: [
-          'Big aggregator marketplaces typically deduct 18% to 30% commission on every order, eroding merchant profit margins. FeraSetu operates on a strict 0% platform commission model.',
-          'Your money belongs to you. Every rupee or dollar transacted flows directly into your linked bank account without intermediate holding delays or hidden platform deductions.'
+          'Big aggregator marketplaces typically deduct 15% to 30% commission on every order, eroding merchant profit margins. FeraSetu operates on a strict 0% platform commission model.',
+          isIndia
+            ? 'Your money belongs to you. Every rupee transacted flows directly into your linked bank account without intermediate holding delays or hidden platform deductions.'
+            : 'Your money belongs to you. Every sale settles directly through Stripe to your linked bank account without intermediate holding delays or hidden platform deductions.'
         ],
         table: {
-          headers: ['Feature', 'Marketplace Apps', 'FeraSetu Dukaan'],
+          headers: ['Feature', 'Marketplace Apps', isIndia ? 'FeraSetu Dukaan' : 'FeraSetu Store'],
           rows: [
             ['Platform Commission', '15% – 30% per order', '0% (Forever)'],
             ['Customer Data Ownership', 'Kept by marketplace', '100% Owned by Merchant'],
-            ['Direct UPI to Bank', 'Rarely supported', 'Instant Direct Routing'],
-            ['Settlement Delay', '7 to 14 business days', 'Direct UPI instant / T+1 gateways'],
+            [isIndia ? 'Direct UPI to Bank' : 'Direct Stripe Payouts', 'Rarely supported', isIndia ? 'Instant Direct Routing' : 'Direct Bank Settlement'],
+            ['Settlement Delay', '7 to 14 business days', isIndia ? 'Direct UPI instant / T+1 gateways' : 'Standard Stripe payout schedule'],
             ['Customer Contact Info', 'Masked / Hidden', 'Full phone & address visibility']
           ]
         },
         tips: [
-          'You can display your dynamic UPI QR code directly on your billing counter screen or print a standee QR from the Marketing & SEO tab.'
+          isIndia
+            ? 'You can display your dynamic UPI QR code directly on your billing counter screen or print a standee QR from the Marketing & SEO tab.'
+            : 'Connect Stripe once under Payments to accept major credit cards, Apple Pay, and Google Pay with zero extra FeraSetu surcharge.'
         ]
       }
     ]
@@ -254,7 +275,7 @@ const DOCS_DATA: DocSection[] = [
           {
             title: 'Standard DNS CNAME Record',
             language: 'dns',
-            code: 'Type:  CNAME\nName:  shop (or @ for apex with CNAME flattening)\nTarget: ingress.ferasetu.com\nTTL:   Auto / 300'
+            code: 'Type:  CNAME\nName:  shop (or @ for apex with CNAME flattening)\nTarget: shops.ferasetu.store\nTTL:   Auto / 300'
           }
         ]
       }
@@ -265,9 +286,13 @@ const DOCS_DATA: DocSection[] = [
     category: 'Store Operations',
     categoryIcon: Package,
     title: 'Multi-Location Inventory & SKU Register',
-    subtitle: 'Real-time stock tracking across retail counters, backrooms, and central godowns.',
+    subtitle: isIndia
+      ? 'Real-time stock tracking across retail counters, backrooms, and central godowns.'
+      : 'Real-time stock tracking across retail counters, backrooms, and warehouses.',
     readingTime: '4 min read',
-    keywords: ['inventory', 'stock', 'barcode', 'sku', 'locations', 'godown', 'transfers'],
+    keywords: isIndia
+      ? ['inventory', 'stock', 'barcode', 'sku', 'locations', 'godown', 'transfers']
+      : ['inventory', 'stock', 'barcode', 'sku', 'locations', 'warehouse', 'shipping', 'transfers'],
     summary: 'Manage inventory with zero headaches. Prevent out-of-stock orders, scan EAN barcodes with device cameras, and transfer stock between facilities.',
     mediaRequirements: [
       {
@@ -289,14 +314,16 @@ const DOCS_DATA: DocSection[] = [
       {
         heading: 'High-Visibility Inventory Control',
         paragraphs: [
-          'Never lose track of physical stock. The FeraSetu Inventory Studio categorizes stock by physical node—such as your Retail Front Till and Central Godown Warehouse.',
+          isIndia
+            ? 'Never lose track of physical stock. The FeraSetu Inventory Studio categorizes stock by physical node—such as your Retail Front Till and Central Godown Warehouse.'
+            : 'Never lose track of physical stock. The FeraSetu Inventory Studio tracks stock across your retail counter, stockroom, and fulfillment warehouse.',
           'Stock numbers sync in real-time. When an online order or counter sale occurs, the available quantity updates across all customer storefront views in <400ms.'
         ],
         steps: [
           {
             step: 1,
             title: 'Register Storage Locations',
-            desc: 'Define your physical points of storage in Inventory & Locations (e.g. "Main Shop Counter", "Basement Stockroom").'
+            desc: 'Define your physical points of storage (e.g. "Main Shop Counter", "Basement Stockroom").'
           },
           {
             step: 2,
@@ -305,8 +332,10 @@ const DOCS_DATA: DocSection[] = [
           },
           {
             step: 3,
-            title: 'Transfer Stock with AI Sidekick',
-            desc: 'Moving units between godown and retail? Use the Transfers page to record item movements with automated verification.'
+            title: 'Transfer Stock Cleanly',
+            desc: isIndia
+              ? 'Moving units between godown and retail? Use the Transfers page to record item movements with automated verification.'
+              : 'Moving units between warehouse and retail? Use the Transfers page to record item movements with automated verification.'
           }
         ]
       }
@@ -316,60 +345,72 @@ const DOCS_DATA: DocSection[] = [
     id: 'orders-delivery-otp',
     category: 'Store Operations',
     categoryIcon: ShieldCheck,
-    title: 'Order Lifecycle, Delivery OTP & GST Invoices',
-    subtitle: 'Fraud-proof customer delivery verification code and 1-click GST tax invoices.',
+    title: isIndia
+      ? 'Order Lifecycle, Delivery OTP & GST Invoices'
+      : `Order Lifecycle, Shipping & ${taxInvoice}s`,
+    subtitle: isIndia
+      ? 'Fraud-proof customer delivery verification code and 1-click GST tax invoices.'
+      : `Delivery verification codes, local pickup/shipping workflows, and 1-click ${marketCopy.taxInvoiceShort}s.`,
     readingTime: '3 min read',
-    keywords: ['orders', 'otp', 'delivery code', 'gst', 'tax invoice', 'hsn', 'returns'],
-    summary: 'Secure every order from placement to doorstep handover. Use 4-digit customer delivery OTPs to prevent false dispute claims and generate compliant PDF invoices.',
+    keywords: isIndia
+      ? ['orders', 'otp', 'delivery code', 'gst', 'tax invoice', 'hsn', 'returns']
+      : ['orders', 'shipping', 'delivery code', 'sales tax', 'vat', 'tax invoice', 'returns'],
+    summary: isIndia
+      ? 'Secure every order from placement to doorstep handover. Use 4-digit customer delivery OTPs to prevent false dispute claims and generate compliant PDF invoices.'
+      : `Track every order from checkout to pickup or shipping delivery. Use 4-digit verification codes to prevent false disputes and download clean ${marketCopy.taxInvoiceShort}s.`,
     mediaRequirements: [
       {
         type: 'image',
         filename: 'docs-order-otp-modal.png',
-        label: 'Delivery OTP Verification Dialog',
+        label: 'Delivery Verification Dialog',
         specs: '1920x1080 PNG • Desktop modal overlay • Crisp typography',
         description: 'Screenshot of the EnterDeliveryCodeModal open over the Orders list with 4-digit input fields, verified checkmark, and Complete Delivery CTA.'
       },
       {
         type: 'image',
         filename: 'docs-tax-invoice-sample.png',
-        label: 'Official GST Compliant Tax Invoice PDF',
+        label: `Sample ${taxInvoice} PDF`,
         specs: '1200x1600 PNG or PDF preview • Document view',
-        description: 'Full sample of a generated tax invoice showing CGST/SGST/IGST breakdown, HSN codes, merchant GSTIN, customer details, and invoice QR.'
+        description: `Full sample of a generated ${marketCopy.taxInvoiceShort} showing tax breakdown, merchant ${marketCopy.taxIdLabel}, customer details, and order total.`
       }
     ],
     content: [
       {
-        heading: 'Doorstep Delivery Handshake (Customer OTP)',
+        heading: isIndia ? 'Doorstep Delivery Handshake (Customer OTP)' : 'Local Delivery & Shipping Handshake',
         paragraphs: [
-          'To protect independent merchants from "package never arrived" fraud or false dispute claims, FeraSetu includes a Delivery OTP handshake.',
-          'When an order is dispatched, the customer receives a private 4-digit code. Upon physical delivery, the delivery driver or shopkeeper inputs the code into the dashboard.'
+          isIndia
+            ? 'To protect independent merchants from "package never arrived" fraud or false dispute claims, FeraSetu includes a Delivery OTP handshake.'
+            : 'To protect independent merchants from "package never arrived" disputes, FeraSetu includes an optional 4-digit delivery confirmation code for local drop-off and pickup orders.',
+          'When an order is dispatched, the customer receives a private 4-digit code. Upon handover, the driver or shopkeeper inputs the code into the dashboard.'
         ],
         steps: [
           {
             step: 1,
             title: 'Order Dispatched',
-            desc: 'The order status shifts to "Out for Delivery" and the customer receives their confidential 4-digit delivery code via SMS/WhatsApp.'
+            desc: 'The order status shifts to "Out for Delivery" and the customer receives their confidential 4-digit delivery code via SMS or email.'
           },
           {
             step: 2,
             title: 'Physical Code Exchange',
-            desc: 'At the customer’s door or retail counter, the merchant or delivery agent asks for the 4-digit code.'
+            desc: 'At the customer’s door or retail counter, the merchant or delivery driver asks for the 4-digit code.'
           },
           {
             step: 3,
             title: 'Irreversible Delivery Locking',
-            desc: 'Entering the code triggers the server-side endpoint POST /api/orders/:id/verify-otp, permanently locking status as "Delivered" and preventing reversal.'
+            desc: 'Entering the code triggers POST /api/orders/:id/verify-otp, permanently locking status as "Delivered" and preventing reversal.'
           }
         ],
         tips: [
-          'Once an order is locked as Delivered, stock deductions are final and tax invoices are locked for accounting audits.'
+          'Once an order is locked as Delivered, stock deductions are final and invoices are locked for accounting records.'
         ]
       },
       {
-        heading: 'Automated GST Tax Invoicing',
+        heading: `Automated ${taxInvoice}s`,
         paragraphs: [
-          'FeraSetu automatically calculates CGST, SGST, and IGST based on customer delivery state and your registered business location.',
-          'Generate professional, government-compliant PDF tax invoices with 1 click directly from the Orders ledger.'
+          isIndia
+            ? 'FeraSetu automatically calculates CGST, SGST, and IGST based on customer delivery state and your registered business location.'
+            : `FeraSetu calculates ${taxWord} rates based on your store region and customer shipping address, generating clean itemized receipts for every order.`,
+          `Download professional PDF ${marketCopy.taxInvoiceShort}s with 1 click directly from the Orders ledger.`
         ]
       }
     ]
@@ -400,7 +441,7 @@ const DOCS_DATA: DocSection[] = [
           'All AI requests are branded as FeraSetu AI and routed through verified backend servers so your store data stays private.'
         ],
         tips: [
-          'Shoppers can ask your storefront AI assistant questions like "Do you have gluten-free flour?" or "Which spices are in stock?", and it replies with direct catalog links.'
+          'Shoppers can ask your storefront AI assistant questions like "Do you have gluten-free flour?" or "Which items are in stock?", and it replies with direct catalog links.'
         ]
       }
     ]
@@ -437,7 +478,7 @@ const DOCS_DATA: DocSection[] = [
             code: 'curl -X GET "https://ferasetu.com/api/v1/products" \\\n  -H "Authorization: Bearer YOUR_MERCHANT_KEY" \\\n  -H "Content-Type: application/json"'
           },
           {
-            title: 'Verify Customer Delivery Code (Doorstep OTP)',
+            title: 'Verify Customer Delivery Code',
             language: 'bash',
             code: 'curl -X POST "https://ferasetu.com/api/orders/ORD-9421/verify-otp" \\\n  -H "Authorization: Bearer YOUR_MERCHANT_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d \'{"delivery_code": "4812"}\''
           }
@@ -446,14 +487,16 @@ const DOCS_DATA: DocSection[] = [
       {
         heading: 'Hardware Integration: ESC/POS Thermal Receipt Printers',
         paragraphs: [
-          'FeraSetu includes native Web Serial, Web USB, and Web Bluetooth drivers for standard 58mm and 80mm thermal bill printers (Epson, TVS, NGX, Everycom).',
+          isIndia
+            ? 'FeraSetu includes native Web Serial, Web USB, and Web Bluetooth drivers for standard 58mm and 80mm thermal bill printers (Epson, TVS, NGX, Everycom).'
+            : 'FeraSetu includes native Web Serial, Web USB, and Web Bluetooth drivers for standard 58mm and 80mm ESC/POS thermal receipt printers (such as Epson and Star Micronics).',
           'No complex drivers or desktop software needed: simply connect your printer via USB or Bluetooth and print instant thermal order receipts directly from your browser tab.'
         ]
       }
     ]
   },
   {
-    id: 'sovereign-commerce-answers',
+    id: 'faq',
     category: 'Core Architecture & FAQ',
     categoryIcon: HelpCircle,
     title: 'FeraSetu Core Architecture & FAQs',
@@ -465,36 +508,46 @@ const DOCS_DATA: DocSection[] = [
       {
         heading: '1. What is FeraSetu?',
         paragraphs: [
-          'FeraSetu (फेरासेतु) is direct online commerce software for independent retail shopkeepers and local grocers.',
+          'FeraSetu is direct online commerce software for independent retail shopkeepers and local grocers.',
           'It enables merchants to operate their own branded online stores with 0% platform commission, direct payment settlement, unmasked customer relationships, and native WhatsApp ordering. FeraSetu is NOT a marketplace, NOT a closed drag-and-drop website builder, and NOT a logistics broker.'
         ]
       },
       {
         heading: '2. Who is FeraSetu Designed For?',
         paragraphs: [
-          'FeraSetu is designed specifically for independent retailers, local kiranas and grocers, direct-to-consumer (D2C) brands, boutique owners, and service entrepreneurs across 48+ regions (India-first, expanding into the United States and Europe).',
+          isIndia
+            ? 'FeraSetu is designed specifically for independent retailers, local kiranas and grocers, direct-to-consumer (D2C) brands, boutique owners, and service entrepreneurs across 48+ regions.'
+            : 'FeraSetu is designed for independent retailers, neighborhood grocers, bodegas, boutiques, direct-to-consumer brands, and service shops across 48+ regions.',
           'It is built for business owners who want to sell online and build digital equity without paying 15% to 30% marketplace commissions or losing control of their customer records.'
         ]
       },
       {
         heading: '3. What Problem Does FeraSetu Solve?',
         paragraphs: [
-          'Marketplaces (like Amazon, Flipkart, or Swiggy) strip merchant identity, mask customer contact details, and extract 15% to 30% tolls on every transaction. Meanwhile, complex platforms like Shopify charge monthly app subscriptions, currency conversion fees, and a 2% surcharge if using non-Shopify payment gateways.',
-          'FeraSetu solves both problems with simple direct commerce tools: 0% platform transaction fees, a 14-day free trial across all paid plans, unmasked customer ownership, and native tools out of the box.'
+          isIndia
+            ? 'Marketplaces (like Amazon, Flipkart, or Swiggy) strip merchant identity, mask customer contact details, and extract 15% to 30% tolls on every transaction. Meanwhile, platforms like Shopify charge monthly app subscriptions, currency conversion fees, and a 2% surcharge if using non-Shopify payment gateways.'
+            : 'Delivery apps and marketplaces strip merchant identity, mask customer contact details, and take 15% to 30% of every sale. Meanwhile, complex platforms like Shopify add monthly app subscriptions and up to 2% extra fees for external payment gateways.',
+          'FeraSetu solves both problems with simple direct commerce tools: 0% platform transaction fees, a 14-day free trial across all paid plans, unmasked customer ownership, and built-in tools out of the box.'
         ]
       },
       {
         heading: '4. How Does FeraSetu Work?',
         paragraphs: [
-          'Merchants sign up in under 2 minutes, choose a free store subdomain (e.g., myshop.ferasetu.store) or connect their custom domain, upload products with images, variants, and HSN codes, and immediately begin receiving customer orders.',
-          'Orders arrive via high-performance web storefronts, dynamic counter UPI QR codes, or native 1-click WhatsApp cart checkout. Inventory across physical locations and customer delivery OTP handshakes are managed from a real-time dashboard.'
+          isIndia
+            ? 'Merchants sign up in under 2 minutes, choose a free store subdomain (e.g., myshop.ferasetu.store) or connect their custom domain, upload products with images, variants, and HSN codes, and immediately begin receiving customer orders.'
+            : 'Merchants sign up in under 2 minutes, choose a free store subdomain (e.g., myshop.ferasetu.store) or connect their custom domain, upload products with photos, variants, and prices, and begin taking customer orders.',
+          isIndia
+            ? 'Orders arrive via high-performance web storefronts, dynamic counter UPI QR codes, or native 1-click WhatsApp cart checkout. Inventory across physical locations and customer delivery OTP handshakes are managed from a real-time dashboard.'
+            : 'Orders arrive through your web storefront, counter billing, or WhatsApp cart links. Stock levels, local pickup, shipping status, and customer records stay synced in one dashboard.'
         ]
       },
       {
         heading: '5. How is FeraSetu Different from Shopify?',
         paragraphs: [
-          'Shopify charges $39 to $399/mo plus up to 2% extra transaction surcharges when using external payment gateways, and requires expensive third-party apps ($10 to $50/mo each) for WhatsApp checkout, GST invoices, and Indian payment gateways.',
-          'FeraSetu charges 0% platform transaction commissions, includes native WhatsApp cart checkout, automated tax invoicing, and custom domain DNS setup built-in, with a 14-day free trial across Starter, Pro, and Business plans.'
+          isIndia
+            ? 'Shopify charges $39 to $399/mo plus up to 2% extra transaction surcharges when using external payment gateways, and requires paid third-party apps for WhatsApp checkout, GST invoices, and Indian payment gateways.'
+            : 'Shopify charges $39 to $399/mo plus up to 2% extra transaction fees for third-party payment gateways, and often requires paid apps for WhatsApp ordering, tax invoices, and counter tools.',
+          'FeraSetu charges 0% platform transaction commissions, includes built-in WhatsApp checkout, automated tax invoicing, and custom domain DNS setup, with a 14-day free trial across Starter, Pro, and Business plans.'
         ]
       },
       {
@@ -508,7 +561,9 @@ const DOCS_DATA: DocSection[] = [
         heading: '7. What Does 0% Platform Commission Actually Mean?',
         paragraphs: [
           'FeraSetu takes 0% of merchant sales revenue across all plans (Starter, Pro, and Business).',
-          'Merchants keep 100% of the money paid by their customers, minus only standard third-party payment gateway processing fees (e.g. standard Cashfree, Razorpay, or Stripe acquiring fees, or 0% on direct peer-to-peer UPI). FeraSetu never extracts a transactional toll.'
+          isIndia
+            ? 'Merchants keep 100% of the money paid by their customers, minus only standard third-party payment gateway processing fees (e.g. standard Cashfree, Razorpay, or Stripe acquiring fees, or 0% on direct peer-to-peer UPI).'
+            : `Merchants keep 100% of the money paid by their customers, minus only standard ${gatewayShort} card processing fees (or 0% on cash and in-person payments).`
         ]
       },
       {
@@ -522,14 +577,18 @@ const DOCS_DATA: DocSection[] = [
         heading: '9. How Do Merchants Receive Orders?',
         paragraphs: [
           'Merchants receive orders through two primary channels:',
-          '1. Directly in their real-time FeraSetu Orders Dashboard with instant notifications, customer delivery verification code (OTP), and 1-click GST invoice generation; and',
+          isIndia
+            ? '1. Directly in their real-time FeraSetu Orders Dashboard with instant notifications, customer delivery verification code (OTP), and 1-click GST invoice generation; and'
+            : `1. Directly in their real-time FeraSetu Orders Dashboard with instant notifications, optional delivery verification codes, and 1-click ${marketCopy.taxInvoiceShort} downloads; and`,
           '2. Via an automated, itemized WhatsApp order message sent directly from the buyer to the shopkeeper\'s WhatsApp business number.'
         ]
       },
       {
         heading: '10. What Payment Methods Are Supported?',
         paragraphs: [
-          'Supported payment methods include: Instant UPI (Google Pay, PhonePe, Paytm, BHIM with dynamic counter QR codes and 0% gateway fees), Credit/Debit Cards, Netbanking, and Wallets via integrated Cashfree/Razorpay gateways (settling T+1 directly into the merchant\'s verified bank account), plus Cash on Delivery (COD) with fraud-prevention heuristics.'
+          isIndia
+            ? 'Supported payment methods include: Instant UPI (Google Pay, PhonePe, Paytm, BHIM with dynamic counter QR codes and 0% gateway fees), Credit/Debit Cards, Netbanking, and Wallets via integrated Cashfree/Razorpay gateways (settling T+1 directly into the merchant\'s verified bank account), plus Cash on Delivery (COD).'
+            : `Supported payment methods include major credit/debit cards, Apple Pay, and Google Pay via ${gatewayLabel} (paid directly to your linked bank account), plus cash or pay-at-pickup at your counter.`
         ]
       },
       {
@@ -537,7 +596,9 @@ const DOCS_DATA: DocSection[] = [
         paragraphs: [
           'FeraSetu maintains complete transparency regarding platform constraints:',
           '1. The Starter plan supports up to 100 products and operates on a .ferasetu.store subdomain (custom domains are included on Pro and Business plans).',
-          '2. FeraSetu is commerce software infrastructure, not a logistics fleet—merchants manage their own local delivery or integrate their existing third-party couriers (e.g. Shiprocket, Dunzo, or Porter).',
+          isIndia
+            ? '2. FeraSetu is commerce software infrastructure, not a logistics fleet—merchants manage their own local delivery or integrate their existing third-party couriers (e.g. Shiprocket, Dunzo, or Porter).'
+            : '2. FeraSetu is commerce software infrastructure, not a shipping carrier—merchants run their own local delivery, offer pickup, or use their preferred shipping carriers.',
           '3. FeraSetu does not provide aggregated buyer marketplace traffic—merchants build and own their direct customer audience via local reputation, WhatsApp, social channels, and search engines.'
         ]
       },
@@ -550,34 +611,46 @@ const DOCS_DATA: DocSection[] = [
       }
     ]
   }
-];
+  ];
+}
 
 export default function DocsPage() {
   const { section: urlSection } = useParams<{ section?: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
   const { translate: t } = useLanguage();
+  const { market } = useMarket();
+  const marketCopy = useMemo(() => getMarketCopy(market), [market]);
+  const isIndia = market === 'IN';
+  const docsData = useMemo(() => getDocsData(market, marketCopy), [market, marketCopy]);
 
-  const [activeSectionId, setActiveSectionId] = useState<string>(urlSection || 'quickstart');
+  const [activeSectionId, setActiveSectionId] = useState<string>(
+    urlSection === 'sovereign-commerce-answers' ? 'faq' : urlSection || 'quickstart'
+  );
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [copiedCodeIndex, setCopiedCodeIndex] = useState<string | null>(null);
 
-  // Sync active section when URL changes
+  // Sync active section when URL changes and redirect legacy FAQ slug cleanly
   useEffect(() => {
-    if (urlSection && DOCS_DATA.some(d => d.id === urlSection)) {
+    if (urlSection === 'sovereign-commerce-answers') {
+      navigate('/docs/faq', { replace: true });
+      setActiveSectionId('faq');
+      return;
+    }
+    if (urlSection && docsData.some(d => d.id === urlSection)) {
       setActiveSectionId(urlSection);
     }
-  }, [urlSection]);
+  }, [urlSection, docsData, navigate]);
 
   const categories = useMemo(() => {
     const set = new Set<string>();
-    DOCS_DATA.forEach(d => set.add(d.category));
+    docsData.forEach(d => set.add(d.category));
     return ['All', ...Array.from(set)];
-  }, []);
+  }, [docsData]);
 
   const filteredDocs = useMemo(() => {
-    return DOCS_DATA.filter(doc => {
+    return docsData.filter(doc => {
       const matchesCat = selectedCategory === 'All' || doc.category === selectedCategory;
       if (!matchesCat) return false;
       if (!searchQuery.trim()) return true;
@@ -588,11 +661,11 @@ export default function DocsPage() {
       const inKeywords = doc.keywords.some(k => k.toLowerCase().includes(q));
       return inTitle || inSubtitle || inSummary || inKeywords;
     });
-  }, [selectedCategory, searchQuery]);
+  }, [docsData, selectedCategory, searchQuery]);
 
   const activeDoc = useMemo(() => {
-    return DOCS_DATA.find(d => d.id === activeSectionId) || DOCS_DATA[0];
-  }, [activeSectionId]);
+    return docsData.find(d => d.id === activeSectionId) || docsData[0];
+  }, [docsData, activeSectionId]);
 
   const handleSelectSection = (id: string) => {
     setActiveSectionId(id);
@@ -602,7 +675,7 @@ export default function DocsPage() {
 
   const handleSelectCategory = (cat: string) => {
     setSelectedCategory(cat);
-    const matching = DOCS_DATA.filter((doc) => {
+    const matching = docsData.filter((doc) => {
       const matchesCat = cat === 'All' || doc.category === cat;
       if (!matchesCat) return false;
       if (!searchQuery.trim()) return true;
@@ -630,7 +703,7 @@ export default function DocsPage() {
   // Compile total required media assets for shopkeeper reference
   const allMediaRequirements = useMemo(() => {
     const list: { docTitle: string; sectionId: string; item: any }[] = [];
-    DOCS_DATA.forEach(d => {
+    docsData.forEach(d => {
       if (d.mediaRequirements) {
         d.mediaRequirements.forEach(m => {
           list.push({ docTitle: d.title, sectionId: d.id, item: m });
@@ -638,13 +711,19 @@ export default function DocsPage() {
       }
     });
     return list;
-  }, []);
+  }, [docsData]);
 
   return (
     <PublicLayout>
       <SEO
         title={activeDoc ? `${activeDoc.title.slice(0, 42)} | FeraSetu` : "Docs & Merchant Help Center | FeraSetu"}
-        description={activeDoc ? activeDoc.summary : "Official FeraSetu docs and guides for independent merchants: setup, offline billing, WhatsApp orders, UPI, Razorpay, Stripe, and custom domains."}
+        description={
+          activeDoc
+            ? activeDoc.summary
+            : isIndia
+              ? 'Official FeraSetu docs and guides for independent merchants: setup, offline billing, WhatsApp orders, UPI, Razorpay, Cashfree, and custom domains.'
+              : 'Official FeraSetu docs and guides for independent merchants: setup, offline billing, online orders, Stripe payouts, sales tax, shipping, and custom domains.'
+        }
         url={activeDoc ? `https://ferasetu.com/docs/${activeDoc.id}/` : "https://ferasetu.com/docs/"}
         type="article"
         breadcrumbs={[
@@ -691,11 +770,16 @@ export default function DocsPage() {
           </div>
 
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight mb-4">
-            Everything You Need to Run Your <span className="text-blue-600">Digital Dukaan</span>
+            Everything You Need to Run Your{' '}
+            <span className="text-[#1D4ED8]">
+              {isIndia ? 'Digital Dukaan' : 'Online Store'}
+            </span>
           </h1>
 
           <p className="max-w-2xl mx-auto text-base sm:text-lg text-slate-600 leading-relaxed mb-8">
-            Clear, jargon-free guides on setting up your store, taking WhatsApp orders, direct 0% commission UPI settlements, and connecting retail hardware.
+            {isIndia
+              ? 'Clear, jargon-free guides on setting up your store, taking WhatsApp orders, direct 0% commission UPI settlements, and connecting retail hardware.'
+              : 'Clear, plain-language guides on setting up your store, taking online orders, direct 0% commission Stripe payouts, and connecting retail hardware.'}
           </p>
 
           {/* Search Box */}
@@ -706,7 +790,11 @@ export default function DocsPage() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search docs (e.g., UPI, GST, OTP)"
+                placeholder={
+                  isIndia
+                    ? 'Search docs (e.g., UPI, GST, OTP)'
+                    : 'Search docs (e.g., Stripe, sales tax, shipping)'
+                }
                 className="w-full pl-12 pr-10 py-3.5 bg-white border border-slate-300 rounded-2xl text-slate-900 placeholder-slate-400 text-sm sm:text-base shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all"
               />
               {searchQuery && (

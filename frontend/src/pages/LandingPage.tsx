@@ -14,7 +14,6 @@ import {
   Minus,
   Plus,
   Share2,
-  ShieldCheck,
   ShoppingBag,
   Store,
   Wallet,
@@ -232,24 +231,20 @@ th { text-align: left; color: #475569; font-size: 12px; text-transform: uppercas
         canonicalPath="/"
       />
 
-      {/* 1. OPENING HERO — Photo-led Square × Coinbase Architectural Split */}
+      {/* 1. OPENING HERO — Nike conviction + Apple restraint */}
       <section className="relative overflow-hidden bg-white border-b border-slate-200">
-        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 pt-12 pb-16 lg:pt-20 lg:pb-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            <div className="lg:col-span-6 space-y-6">
-              <h1 className="font-display text-balance text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold leading-[1.06] tracking-[-0.035em] text-[#0F172A]">
-                Built for physical stores. Offline &amp; online orders in one place.
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8 pt-14 pb-20 lg:pt-24 lg:pb-28">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+            <div className="lg:col-span-6 space-y-7">
+              <h1 className="font-display text-balance text-4xl sm:text-5xl lg:text-[3.75rem] font-extrabold leading-[1.04] tracking-[-0.035em] text-[#0F172A]">
+                Your shop. Your customers. 100% of every sale.
               </h1>
 
-              <p className="text-lg leading-relaxed text-[#334155] max-w-[52ch]">
-                Take fast walk-in counter bills, WhatsApp orders, and website checkouts on{' '}
-                <span className="font-mono text-[15px] font-medium text-[#1D4ED8]">
-                  ferasetu.store
-                </span>{' '}
-                or your own domain. Get paid directly via {marketCopy.gatewayList} with 0% FeraSetu commission.
+              <p className="text-lg sm:text-xl leading-relaxed text-[#334155] max-w-[44ch]">
+                Turn walk-in buyers into repeat online orders with 0% commission and direct bank payouts.
               </p>
 
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1">
                 {user ? (
                   <Button asChild variant="brand" size="xl">
                     <Link to="/products">
@@ -270,23 +265,8 @@ th { text-align: left; color: #475569; font-size: 12px; text-transform: uppercas
                 )}
 
                 <Button asChild variant="outline" size="xl" className="border-[#1D4ED8]/30 text-[#1D4ED8] hover:bg-[#EFF6FF] hover:text-[#1E40AF]">
-                  <a href="#how-it-works">See how it works</a>
+                  <a href="#storefronts">Try the live storefront</a>
                 </Button>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-sm font-medium text-[#334155]">
-                <span className="inline-flex items-center gap-2">
-                  <Store className="h-4 w-4 text-[#1D4ED8]" strokeWidth={2} aria-hidden="true" />
-                  Offline counter billing
-                </span>
-                <span className="inline-flex items-center gap-2">
-                  <Wallet className="h-4 w-4 text-[#C2410C]" strokeWidth={2} aria-hidden="true" />
-                  {marketCopy.gatewayLabel}
-                </span>
-                <span className="inline-flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 text-[#1D4ED8]" strokeWidth={2} aria-hidden="true" />
-                  0% commission
-                </span>
               </div>
             </div>
 
@@ -328,52 +308,52 @@ th { text-align: left; color: #475569; font-size: 12px; text-transform: uppercas
         </div>
       </section>
 
-      {/* 2. OFFLINE + ONLINE ADVANTAGE */}
-      <section className="bg-[#F8FAFC] border-b border-slate-200 py-20 lg:py-24">
+      {/* 2. OWN EVERY SALE */}
+      <section className="bg-[#F8FAFC] border-b border-slate-200 py-20 lg:py-28">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             <div className="lg:col-span-5 space-y-4">
-              <h2 className="font-display text-balance text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.1] text-[#0F172A]">
-                Built for physical shops first
+              <h2 className="font-display text-balance text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.08] text-[#0F172A]">
+                Stop handing 15–30% of your margin to apps.
               </h2>
-              <p className="text-base leading-relaxed text-[#334155]">
-                Most apps treat offline sales as an afterthought. FeraSetu is built around your shop counter first, so walk-in buyers and online orders work together cleanly.
+              <p className="text-base sm:text-lg leading-relaxed text-[#334155] max-w-md">
+                Delivery apps keep the fee and the buyer list. FeraSetu puts both back in your shop.
               </p>
             </div>
 
             <div className="lg:col-span-7 divide-y divide-slate-200 border-y border-slate-200">
-              <div className="py-6 flex gap-5">
+              <div className="py-7 flex gap-5">
                 <div className="mt-2 h-2.5 w-2.5 rounded-full bg-[#C2410C] shrink-0" aria-hidden="true" />
                 <div>
                   <h3 className="font-display text-lg font-bold text-[#0F172A]">
-                    Faster offline &amp; walk-in orders
+                    Faster counter billing
                   </h3>
-                  <p className="text-sm text-[#334155] mt-1.5 leading-relaxed max-w-[58ch]">
-                    {marketCopy.sampleWalkInDesc}
+                  <p className="text-sm sm:text-base text-[#334155] mt-1.5 leading-relaxed max-w-xl">
+                    Take {marketCopy.sampleCounterLabel} payments at the counter and share a {marketCopy.taxInvoiceShort} in seconds.
                   </p>
                 </div>
               </div>
 
-              <div className="py-6 flex gap-5">
+              <div className="py-7 flex gap-5">
                 <div className="mt-2 h-2.5 w-2.5 rounded-full bg-[#1D4ED8] shrink-0" aria-hidden="true" />
                 <div>
                   <h3 className="font-display text-lg font-bold text-[#0F172A]">
-                    Offline &amp; online stock always match
+                    One stock list. Zero double-selling.
                   </h3>
-                  <p className="text-sm text-[#334155] mt-1.5 leading-relaxed max-w-[58ch]">
-                    When you sell an item at your counter, it updates on your online store and order link right away — no double-selling or manual counting.
+                  <p className="text-sm sm:text-base text-[#334155] mt-1.5 leading-relaxed max-w-xl">
+                    Every walk-in sale updates your online storefront automatically.
                   </p>
                 </div>
               </div>
 
-              <div className="py-6 flex gap-5">
+              <div className="py-7 flex gap-5">
                 <div className="mt-2 h-2.5 w-2.5 rounded-full bg-[#0F172A] shrink-0" aria-hidden="true" />
                 <div>
                   <h3 className="font-display text-lg font-bold text-[#0F172A]">
-                    Direct payments &amp; your own customer list
+                    Direct payouts. Your customer list.
                   </h3>
-                  <p className="text-sm text-[#334155] mt-1.5 leading-relaxed max-w-[58ch]">
-                    Receive money via {marketCopy.gatewayList}. Every buyer name, number, and order history stays yours to view or export anytime.
+                  <p className="text-sm sm:text-base text-[#334155] mt-1.5 leading-relaxed max-w-xl">
+                    Get paid via {marketCopy.gatewayList}. Every buyer record stays yours to export anytime.
                   </p>
                 </div>
               </div>
@@ -383,15 +363,15 @@ th { text-align: left; color: #475569; font-size: 12px; text-transform: uppercas
       </section>
 
       {/* 3. INTERACTIVE MINI-STOREFRONT PREVIEW (coded interactive cart + live total) */}
-      <section id="storefronts" className="bg-white py-20 lg:py-24">
+      <section id="storefronts" className="bg-white py-20 lg:py-28">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
             <div className="max-w-xl space-y-3">
-              <h2 className="font-display text-balance text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.1] text-[#0F172A]">
-                Try a sample storefront
+              <h2 className="font-display text-balance text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.08] text-[#0F172A]">
+                Your brand online. Zero marketplace clutter.
               </h2>
               <p className="text-base text-[#334155] leading-relaxed">
-                Pick a shop type and try adding items to the live sample cart on{' '}
+                Pick a shop type and test the sample cart on{' '}
                 <span className="font-mono text-sm text-[#1D4ED8]">ferasetu.store</span>.
               </p>
             </div>
@@ -435,30 +415,25 @@ th { text-align: left; color: #475569; font-size: 12px; text-transform: uppercas
                       https://{activePreview.storeUrl}
                     </span>
                   </div>
-                  <span className="shrink-0 rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#1E40AF]">
-                    Interactive preview
+                  <span className="shrink-0 text-xs font-medium text-[#475569] tabular-nums">
+                    {activeCartItemCount} {activeCartItemCount === 1 ? 'item' : 'items'}
                   </span>
                 </div>
 
                 {/* Coded Storefront Interior */}
-                <div className="p-5 sm:p-6 space-y-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#1D4ED8] text-white">
-                        <ShoppingBag className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="font-display text-base font-bold text-[#0F172A] truncate">
-                          {activePreview.storeName}
-                        </p>
-                        <p className="text-xs text-[#475569]">
-                          Direct checkout · {marketCopy.gatewayLabel}
-                        </p>
-                      </div>
-                    </div>
-                    <span className="text-xs font-semibold text-[#0F172A] tabular-nums">
-                      {activeCartItemCount} {activeCartItemCount === 1 ? 'item' : 'items'} in bag
+                <div className="p-6 sm:p-7 space-y-6">
+                  <div className="flex items-center gap-3 pb-4 border-b border-slate-200">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#1D4ED8] text-white">
+                      <ShoppingBag className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                     </span>
+                    <div className="min-w-0">
+                      <p className="font-display text-base font-bold text-[#0F172A] truncate">
+                        {activePreview.storeName}
+                      </p>
+                      <p className="text-xs text-[#475569]">
+                        {marketCopy.gatewayLabel}
+                      </p>
+                    </div>
                   </div>
 
                   {/* Interactive Sample Catalog Items */}
@@ -523,13 +498,10 @@ th { text-align: left; color: #475569; font-size: 12px; text-transform: uppercas
                   </ul>
 
                   {/* Live Order Total Summary */}
-                  <div className="rounded-2xl bg-white p-4 sm:p-5 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="rounded-2xl bg-white p-5 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                      <p className="text-xs font-semibold text-[#9A3412] bg-[#FFF7ED] inline-flex items-center rounded-full px-2.5 py-0.5 mb-2">
-                        0% platform fee · 100% direct payout
-                      </p>
                       <div className="flex items-baseline gap-2.5">
-                        <span className="text-xs text-[#475569]">Order total</span>
+                        <span className="text-xs font-medium text-[#475569]">Order total</span>
                         <span
                           aria-live="polite"
                           className="font-display text-2xl font-bold text-[#0F172A] tabular-nums"
@@ -537,8 +509,8 @@ th { text-align: left; color: #475569; font-size: 12px; text-transform: uppercas
                           {formatPrice(activeCartSubtotal)}
                         </span>
                       </div>
-                      <p className="text-xs text-[#475569] mt-0.5 tabular-nums">
-                        FeraSetu fee: {formatPrice(0)} · Payout to your bank: {formatPrice(activeCartSubtotal)}
+                      <p className="text-xs text-[#1E40AF] font-medium mt-1 tabular-nums">
+                        {formatPrice(0)} platform fee · {formatPrice(activeCartSubtotal)} direct payout
                       </p>
                     </div>
                     <Button
@@ -598,14 +570,14 @@ th { text-align: left; color: #475569; font-size: 12px; text-transform: uppercas
       </section>
 
       {/* 4. HOW IT WORKS — 3 Distinct Coded UI Step Visuals (zero duplicate stock photos) */}
-      <section id="how-it-works" className="bg-[#F8FAFC] border-y border-slate-200 py-20 lg:py-24">
+      <section id="how-it-works" className="bg-[#F8FAFC] border-y border-slate-200 py-20 lg:py-28">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
-          <div className="max-w-2xl mb-12 space-y-3">
-            <h2 className="font-display text-balance text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.1] text-[#0F172A]">
-              Set up offline &amp; online orders in three steps
+          <div className="max-w-xl mb-14 space-y-3">
+            <h2 className="font-display text-balance text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.08] text-[#0F172A]">
+              Live in three steps. Zero middlemen.
             </h2>
-            <p className="text-base text-[#334155] leading-relaxed">
-              No coding, no plugins, and no confusing tech setup.
+            <p className="text-base text-[#334155]">
+              No coding. No plugins. Ready before your next customer walks in.
             </p>
           </div>
 
@@ -657,7 +629,7 @@ th { text-align: left; color: #475569; font-size: 12px; text-transform: uppercas
                 Add your products
               </h3>
               <p className="text-sm text-[#334155] leading-relaxed">
-                Upload photos, prices, and stock counts one by one or import a CSV spreadsheet for both your counter and website.
+                Upload items or import a CSV once for both counter and web.
               </p>
             </article>
 
@@ -705,10 +677,10 @@ th { text-align: left; color: #475569; font-size: 12px; text-transform: uppercas
               </div>
               <p className="text-xs font-bold text-[#9A3412] mb-1.5">Step 2</p>
               <h3 className="font-display text-xl font-bold text-[#0F172A] mb-2">
-                Connect your bank / payout method
+                Connect direct payouts
               </h3>
               <p className="text-sm text-[#334155] leading-relaxed">
-                Link {marketCopy.gatewayLabel} or accept cash at the counter so every paid order settles straight to your business.
+                Link {marketCopy.gatewayLabel} or take cash so revenue settles straight to you.
               </p>
             </article>
 
@@ -750,10 +722,10 @@ th { text-align: left; color: #475569; font-size: 12px; text-transform: uppercas
               </div>
               <p className="text-xs font-bold text-[#0F172A] mb-1.5">Step 3</p>
               <h3 className="font-display text-xl font-bold text-[#0F172A] mb-2">
-                Share your store link &amp; take orders
+                Share your link. Keep every order.
               </h3>
               <p className="text-sm text-[#334155] leading-relaxed">
-                Send your store link to customers, manage walk-in and web orders on one screen, and download a {marketCopy.taxInvoiceShort} per bill.
+                Take web and walk-in orders on one screen with a {marketCopy.taxInvoiceShort} per bill.
               </p>
             </article>
           </div>
@@ -761,10 +733,10 @@ th { text-align: left; color: #475569; font-size: 12px; text-transform: uppercas
       </section>
 
       {/* 5. COMMISSION CALCULATOR — Deep Navy Anchor */}
-      <section className="bg-[#0B1F3A] text-white py-20 lg:py-24">
+      <section className="bg-[#0B1F3A] text-white py-20 lg:py-28">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-6 space-y-5">
+            <div className="lg:col-span-6 space-y-6">
               <div className="inline-flex items-center rounded-xl border border-[#274670] bg-[#12294A] p-1" role="group" aria-label="Calculator currency region">
                 <button
                   type="button"
@@ -791,11 +763,11 @@ th { text-align: left; color: #475569; font-size: 12px; text-transform: uppercas
                   US · $
                 </button>
               </div>
-              <h2 className="font-display text-balance text-3xl sm:text-4xl lg:text-[2.5rem] font-bold tracking-[-0.03em] leading-[1.08] text-white">
-                Check what 15% commission costs your shop each year
+              <h2 className="font-display text-balance text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-[-0.03em] leading-[1.06] text-white">
+                See what 15% commissions take from you.
               </h2>
-              <p className="text-base text-[#CBD5E1] leading-relaxed max-w-lg">
-                Pick a turnover preset or drag the slider to compare a typical marketplace fee against FeraSetu&rsquo;s 0% platform commission.
+              <p className="text-base text-[#CBD5E1] leading-relaxed max-w-md">
+                Compare a typical marketplace fee against FeraSetu&rsquo;s 0% commission.
               </p>
 
               <div className="flex flex-wrap gap-2 pt-1">
@@ -877,7 +849,7 @@ th { text-align: left; color: #475569; font-size: 12px; text-transform: uppercas
                 </div>
 
                 <p className="text-xs text-[#CBD5E1] leading-relaxed">
-                  Illustrative calculation comparing against a 15% marketplace commission. Standard bank and {marketCopy.gatewayLabel} transaction fees apply on online payments.
+                  Estimate vs. a 15% marketplace cut. Standard {marketCopy.gatewayLabel} processing fees apply on online card payments.
                 </p>
               </div>
             </div>
@@ -886,29 +858,29 @@ th { text-align: left; color: #475569; font-size: 12px; text-transform: uppercas
       </section>
 
       {/* 6. MERCHANT WORKSPACE — Editorial Desk Split with Interactive Invoice Button */}
-      <section id="workspace" className="bg-white py-20 lg:py-24">
+      <section id="workspace" className="bg-white py-20 lg:py-28">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <div className="lg:col-span-5 space-y-6 order-2 lg:order-1">
-              <h2 className="font-display text-balance text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.1] text-[#0F172A]">
-                One workspace for counter and web operations
+              <h2 className="font-display text-balance text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.08] text-[#0F172A]">
+                Run counter and web orders from one screen.
               </h2>
-              <p className="text-base text-[#334155] leading-relaxed">
-                Check today&rsquo;s sales, confirm pending orders, edit product stock, download {marketCopy.taxInvoiceShort}s, and use FeraSetu AI from one dashboard built for phones and desktops.
+              <p className="text-base text-[#334155] leading-relaxed max-w-md">
+                Sales, stock, {marketCopy.taxInvoiceShort}s, and FeraSetu AI — built for phones and desktops.
               </p>
 
               <ul className="space-y-3 text-sm text-[#0F172A]">
                 <li className="flex items-start gap-3">
                   <Check className="h-4 w-4 text-[#1D4ED8] shrink-0 mt-0.5" strokeWidth={2.2} aria-hidden="true" />
-                  <span>Live order status with delivery verification codes</span>
+                  <span>Delivery verification codes on every drop-off</span>
                 </li>
                 <li className="flex items-start gap-3">
                   <Check className="h-4 w-4 text-[#1D4ED8] shrink-0 mt-0.5" strokeWidth={2.2} aria-hidden="true" />
-                  <span>WhatsApp order assistant connected to your real catalog</span>
+                  <span>WhatsApp orders synced to live stock</span>
                 </li>
                 <li className="flex items-start gap-3">
                   <Check className="h-4 w-4 text-[#C2410C] shrink-0 mt-0.5" strokeWidth={2.2} aria-hidden="true" />
-                  <span>FeraSetu AI live storefront canvas with custom domain DNS verification</span>
+                  <span>Custom domain DNS setup on Pro &amp; Business</span>
                 </li>
               </ul>
 
@@ -1001,15 +973,15 @@ th { text-align: left; color: #475569; font-size: 12px; text-transform: uppercas
       </section>
 
       {/* 7. PRICING PREVIEW — Paid Plans with 14-day Free Trial */}
-      <section className="bg-[#F8FAFC] border-y border-slate-200 py-20 lg:py-24">
+      <section className="bg-[#F8FAFC] border-y border-slate-200 py-20 lg:py-28">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
             <div className="max-w-xl space-y-3">
-              <h2 className="font-display text-balance text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.1] text-[#0F172A]">
-                Clear plans with zero sales cut
+              <h2 className="font-display text-balance text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.08] text-[#0F172A]">
+                Flat pricing. Never a cut of your sales.
               </h2>
               <p className="text-base text-[#334155]">
-                Every plan includes a {TRIAL_DAYS}-day free trial. Pick based on catalog size and team needs.
+                Every plan starts with a {TRIAL_DAYS}-day free trial.
               </p>
             </div>
             <Button asChild variant="outline" size="lg">
@@ -1117,9 +1089,9 @@ th { text-align: left; color: #475569; font-size: 12px; text-transform: uppercas
       </section>
 
       {/* 8. COMMON QUESTIONS — Smooth 700ms Accordion */}
-      <section className="bg-white py-20 lg:py-24">
+      <section className="bg-white py-20 lg:py-28">
         <div className="mx-auto max-w-3xl px-5 sm:px-8">
-          <h2 className="font-display text-balance text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#0F172A] mb-10">
+          <h2 className="font-display text-balance text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#0F172A] mb-12">
             Common questions
           </h2>
 
@@ -1162,14 +1134,14 @@ th { text-align: left; color: #475569; font-size: 12px; text-transform: uppercas
       </section>
 
       {/* 9. FINAL CTA — Trust Blue Action Band */}
-      <section className="bg-[#1D4ED8] text-white py-20 lg:py-24">
+      <section className="bg-[#1D4ED8] text-white py-20 lg:py-28">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
           <div className="max-w-xl space-y-3">
-            <h2 className="font-display text-balance text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] leading-[1.08] text-white">
-              Put your shop online on your own terms
+            <h2 className="font-display text-balance text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] leading-[1.06] text-white">
+              Stop paying 15% to reach your own buyers.
             </h2>
             <p className="text-lg text-[#DBEAFE] leading-relaxed">
-              Start your {TRIAL_DAYS}-day free trial on a ferasetu.store address today and keep direct ownership of your customers and revenue.
+              Launch your store on <span className="font-mono text-white">ferasetu.store</span> and keep 100% of every sale.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 shrink-0">
